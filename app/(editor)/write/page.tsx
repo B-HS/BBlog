@@ -35,7 +35,7 @@ const WritePage = () => {
     }, [debouncedContent])
 
     return (
-        <main className='flex h-dvh'>
+        <main className='flex h-dvh flex-col bg-background md:flex-row'>
             <PostForm
                 title={title}
                 categoryId={categoryId}

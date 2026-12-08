@@ -1,36 +1,26 @@
-'use client'
-
-import { Tag } from '@entities/tag'
-import { cn } from '@lib/utils'
-import { buttonVariants } from '@ui/button'
-import { useRouter } from 'next/navigation'
+import { badgeVariants } from '@sharpening/shadcn/components/badge'
+import { cn } from '@sharpening/shadcn/lib/cn'
+import Link from 'next/link'
 import { FC } from 'react'
+import type { Tag } from '@entities/tag'
 
 type PostTagListProps = {
     tags?: Tag[]
 }
 
-export const PostTagList: FC<PostTagListProps> = ({ tags }) => {
-    const router = useRouter()
-    const handleTagClick = (tag: Tag) => {
-        router.push(`/article?tagId=${tag.tagId}`)
-    }
-    return (
-        <section className='flex items-center gap-2 overflow-scroll'>
-            {tags?.map((tag) => (
-                <span
-                    onClick={(e) => {
-                        e.preventDefault()
-                        handleTagClick(tag)
-                    }}
-                    key={tag.tagId}
+export const PostTagList: FC<PostTagListProps> = ({ tags }) => (
+    <ul className='flex flex-wrap items-center gap-1.5'>
+        {tags?.map((tag) => (
+            <li key={tag.tagId}>
+                <Link
+                    href={`/article?tagId=${tag.tagId}`}
                     className={cn(
-                        buttonVariants({ variant: 'outline', size: 'sm' }),
-                        'rounded p-0.5 px-1.5 h-fit text-sm cursor-pointer font-normal leading-tight',
+                        badgeVariants({ variant: 'outline' }),
+                        'font-mono transition-colors outline-none hover:bg-muted/60 focus-visible:border-ring',
                     )}>
-                    {tag.tag}
-                </span>
-            ))}
-        </section>
-    )
-}
+                    #{tag.tag}
+                </Link>
+            </li>
+        ))}
+    </ul>
+)

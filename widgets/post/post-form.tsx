@@ -3,16 +3,16 @@
 import { useGetCategoryList } from '@entities/category.client'
 import { useGetTagList } from '@entities/tag.client'
 import { Editor } from '@features/editor/editor'
-import { Button } from '@ui/button'
-import { ScrollArea } from '@ui/scroll-area'
+import { Button } from '@sharpening/shadcn/components/button'
 import { CategorySelect } from '../category/category-select'
 import { PostImages } from './post-images'
 import { TagSelect } from '../tag/tag-select'
-import { FC, ReactNode } from 'react'
-import { Fragment } from 'react/jsx-runtime'
+import { FC, Fragment, ReactNode } from 'react'
 import { PostHeader } from './post-header'
 import { PostTagList } from './post-tag-list'
 import dayjs from 'dayjs'
+
+const PREVIEW_SCROLL_CLASS = 'min-h-0 flex-1 overflow-y-auto [scrollbar-color:var(--sp-border)_transparent] [scrollbar-width:thin]'
 
 type PostFormProps = {
     title: string
@@ -41,51 +41,53 @@ export const PostForm: FC<PostFormProps> = ({
 }) => {
     const { data: tags } = useGetTagList()
     const { data: category } = useGetCategoryList()
+    const selectedTags = tags?.filter((tag) => tagIds?.includes(tag.tagId)) ?? []
+
     return (
         <Fragment>
-            <div className='w-full md:w-1/2 h-full flex flex-col'>
-                <div className='flex flex-col gap-3 p-3.5'>
-                    <input
-                        placeholder='제목을 입력해주세요'
-                        type='text'
-                        className='shadow-none focus-visible:ring-0 focus-visible:outline-none text-2xl font-bold'
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        aria-label='제목'
-                    />
+            <section
+                aria-label='글 편집'
+                className='flex min-h-0 w-full min-w-0 flex-1 flex-col bg-card md:w-1/2 md:flex-none md:border-e md:border-border'>
+                <input
+                    aria-label='제목'
+                    placeholder='제목을 입력해주세요'
+                    type='text'
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className='h-11 w-full shrink-0 border-b border-border bg-transparent px-4 text-lg font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'
+                />
+                <div className='grid shrink-0 grid-cols-1 gap-3 border-b border-border p-4 sm:grid-cols-2'>
                     <CategorySelect value={categoryId} onChange={setCategoryId} />
                     <TagSelect selectedTagIds={tagIds} onChange={setTagIds} />
                 </div>
-                <hr className='border-border' />
-                <ScrollArea className='flex-1 min-h-0 p-3.5'>
-                    <Editor content={content} setContent={setContent} />
-                </ScrollArea>
-                <hr className='border-border' />
+                <Editor content={content} setContent={setContent} />
                 <PostImages />
-                <hr className='border-border' />
-                <div className='flex gap-2 p-3.5'>
-                    <Button variant='outline' onClick={() => handleSave(false)} className='flex-1'>
+                <div className='flex h-10 shrink-0 items-stretch border-t border-border'>
+                    <Button type='button' variant='ghost' size='bar' onClick={() => handleSave(false)} className='flex-1 border-e border-border'>
                         임시저장
                     </Button>
-                    <Button onClick={() => handleSave(true)} className='flex-1'>
+                    <Button type='button' variant='default' size='bar' onClick={() => handleSave(true)} className='flex-1'>
                         발행
                     </Button>
                 </div>
-            </div>
-            <div className='w-px h-full bg-border' />
-            <div className='w-0 md:w-1/2 h-full overflow-scroll'>
-                <article>
-                    <PostHeader
-                        title={title}
-                        category={category?.find((c) => c.categoryId === categoryId)?.category}
-                        createdAt={dayjs('2025-01-01').toDate()}
-                    />
-                    <div className='prose p-3.5'>{previewContent}</div>
-                    <section className='p-3.5'>
-                        <PostTagList tags={tags?.filter((tag) => tagIds?.includes(tag.tagId)) ?? []} />
-                    </section>
-                </article>
-            </div>
+            </section>
+            <section aria-label='미리보기' className='hidden min-w-0 flex-col bg-card md:flex md:w-1/2'>
+                <div className={PREVIEW_SCROLL_CLASS}>
+                    <article className='min-w-0'>
+                        <PostHeader
+                            title={title}
+                            category={category?.find((c) => c.categoryId === categoryId)?.category}
+                            createdAt={dayjs('2025-01-01').toDate()}
+                        />
+                        <div className='p-4 sm:p-6'>{previewContent}</div>
+                        {selectedTags.length > 0 && (
+                            <div className='border-t border-border p-4'>
+                                <PostTagList tags={selectedTags} />
+                            </div>
+                        )}
+                    </article>
+                </div>
+            </section>
         </Fragment>
     )
 }

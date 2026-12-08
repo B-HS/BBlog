@@ -3,6 +3,9 @@
 import { useGetPost, useUpdatePost } from '@entities/post.client'
 import { toHTMLWithTOC } from '@features/editor/markdown'
 import { useDebounce } from '@lib/hooks/use-debounce'
+import { Alert, AlertDescription, AlertTitle } from '@sharpening/shadcn/components/alert'
+import { Button } from '@sharpening/shadcn/components/button'
+import { Skeleton } from '@sharpening/shadcn/components/skeleton'
 import { PostForm } from '@widgets/post/post-form'
 import { ReactNode, useEffect, useState } from 'react'
 
@@ -16,7 +19,7 @@ const EditPage = ({ params }: { params: Promise<{ id: string }> }) => {
     const [isInitialized, setIsInitialized] = useState(false)
     const debouncedContent = useDebounce(content, 100)
 
-    const { data: post, isLoading } = useGetPost(id)
+    const { data: post, isLoading, isError, refetch } = useGetPost(id)
     const { mutate: updatePost } = useUpdatePost(id)
 
     const handleSave = (isPublished: boolean) => {
@@ -52,16 +55,45 @@ const EditPage = ({ params }: { params: Promise<{ id: string }> }) => {
         params.then(({ id }) => setId(id))
     }, [params])
 
+    if (id && isError) {
+        return (
+            <main className='flex h-dvh flex-col bg-background p-4'>
+                <h1 className='sr-only'>글 수정</h1>
+                <Alert variant='destructive'>
+                    <AlertTitle>글을 불러오지 못했습니다</AlertTitle>
+                    <AlertDescription>네트워크 상태를 확인한 뒤 다시 시도해 주세요.</AlertDescription>
+                    <div className='mt-2'>
+                        <Button variant='outline' size='xs' onClick={() => refetch()}>
+                            다시 시도
+                        </Button>
+                    </div>
+                </Alert>
+            </main>
+        )
+    }
+
     if (!id || isLoading || !isInitialized) {
         return (
-            <main className='flex h-dvh items-center justify-center'>
-                <div>로딩 중...</div>
+            <main role='status' aria-busy='true' aria-label='글 불러오는 중' className='flex h-dvh flex-col bg-background md:flex-row'>
+                <div className='flex min-w-0 flex-1 flex-col gap-3 bg-card p-4 md:border-e md:border-border'>
+                    <Skeleton className='h-6 w-2/3' />
+                    <Skeleton className='h-8 w-full' />
+                    <Skeleton className='h-3 w-full' />
+                    <Skeleton className='h-3 w-5/6' />
+                    <Skeleton className='h-3 w-3/4' />
+                </div>
+                <div className='hidden min-w-0 flex-1 flex-col gap-3 bg-card p-4 md:flex'>
+                    <Skeleton className='h-6 w-1/2' />
+                    <Skeleton className='h-3 w-full' />
+                    <Skeleton className='h-3 w-5/6' />
+                    <Skeleton className='h-3 w-2/3' />
+                </div>
             </main>
         )
     }
 
     return (
-        <main className='flex h-dvh'>
+        <main className='flex h-dvh flex-col bg-background md:flex-row'>
             <PostForm
                 title={title}
                 categoryId={categoryId}

@@ -2,12 +2,11 @@
 
 import { useSession } from '@entities/auth.client'
 import { authClient } from '@lib/auth/auth-client'
-import { Button, buttonVariants } from '@ui/button'
+import { Button } from '@sharpening/shadcn/components/button'
 import { User } from 'better-auth'
 import { LogOut, Pencil } from 'lucide-react'
 import Link from 'next/link'
-import { FC } from 'react'
-import { Fragment } from 'react/jsx-runtime'
+import { FC, Fragment } from 'react'
 
 export const AuthenticatedNavs: FC = () => {
     const { data: session } = useSession()
@@ -17,12 +16,14 @@ export const AuthenticatedNavs: FC = () => {
     return (
         user?.role === 'admin' && (
             <Fragment>
-                <Button variant='ghost' size='icon' onClick={signOut} aria-label='로그아웃'>
+                <Button variant='ghost' size='bar-icon' className='border-s border-border' onClick={signOut} aria-label='로그아웃'>
                     <LogOut />
                 </Button>
-                <Link href='/write' className={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label='글쓰기'>
-                    <Pencil />
-                </Link>
+                <Button asChild variant='ghost' size='bar-icon' className='border-s border-border'>
+                    <Link href='/write' aria-label='글쓰기'>
+                        <Pencil />
+                    </Link>
+                </Button>
             </Fragment>
         )
     )

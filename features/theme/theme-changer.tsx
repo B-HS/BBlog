@@ -1,30 +1,34 @@
 'use client'
 
-import { Button } from '@ui/button'
-import { Loader2, Moon, Sun } from 'lucide-react'
+import { Button } from '@sharpening/shadcn/components/button'
+import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import dynamic from 'next/dynamic'
+import { FC, useSyncExternalStore } from 'react'
 
-export const ThemeChangerComponent = () => {
+const subscribeNothing = () => () => {}
+
+export const ThemeChanger: FC = () => {
     const { setTheme, resolvedTheme } = useTheme()
-    const Icon = resolvedTheme === 'dark' ? Moon : Sun
+    const isHydrated = useSyncExternalStore(
+        subscribeNothing,
+        () => true,
+        () => false,
+    )
+    const isLight = isHydrated && resolvedTheme === 'light'
 
     return (
         <Button
-            variant='ghost'
-            size='icon'
+            variant='outline'
+            size='bar-icon'
+            aria-label={isLight ? '다크 모드로 전환' : '라이트 모드로 전환'}
             onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-            aria-label={`테마 변경 (현재: ${resolvedTheme === 'dark' ? '다크모드' : '라이트모드'})`}>
-            <Icon />
+            className='border-e-0 border-s border-border'>
+            <span className='hidden dark:inline-flex'>
+                <Moon className='size-3.5' />
+            </span>
+            <span className='inline-flex dark:hidden'>
+                <Sun className='size-3.5' />
+            </span>
         </Button>
     )
 }
-
-export const ThemeChanger = dynamic(() => Promise.resolve(ThemeChangerComponent), {
-    ssr: false,
-    loading: () => (
-        <Button variant='ghost' size='icon' aria-label='테마 로딩 중'>
-            <Loader2 className='animate-spin size-5' />
-        </Button>
-    ),
-})

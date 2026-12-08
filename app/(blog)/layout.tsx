@@ -4,8 +4,8 @@ import { FC, Fragment, PropsWithChildren } from 'react'
 const Layout: FC<PropsWithChildren> = ({ children }) => {
     return (
         <Fragment>
-            <LayoutHeader className='max-w-5xl mx-auto' />
-            <main className='antialiased relative max-w-5xl mx-auto pb-10'>{children}</main>
+            <LayoutHeader />
+            <main className='flex min-h-0 flex-1 flex-col'>{children}</main>
         </Fragment>
     )
 }

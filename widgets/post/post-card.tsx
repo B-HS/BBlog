@@ -1,10 +1,10 @@
-import { getPostList } from '@entities/post'
-import { Badge } from '@ui/badge'
-import { cn } from '@lib/utils'
+import { Badge } from '@sharpening/shadcn/components/badge'
+import { Marker } from '@sharpening/shadcn/components/marker'
+import { cn } from '@sharpening/shadcn/lib/cn'
 import dayjs from 'dayjs'
-import { LightbulbIcon } from 'lucide-react'
 import Link from 'next/link'
 import { FC } from 'react'
+import type { getPostList } from '@entities/post'
 import { PostTagList } from './post-tag-list'
 
 type PostCardProps = {
@@ -12,33 +12,40 @@ type PostCardProps = {
 }
 
 export const PostCard: FC<PostCardProps> = ({ post }) => {
+    const updatedDate = dayjs(post.updatedAt).format('YYYY-MM-DD')
+    const tags = post.tags ?? []
+
     return (
         <article
-            key={post.postId}
+            data-slot='post-card'
             className={cn(
-                post.isNotice && 'border bg-border/50',
-                !!post.isHide && 'opacity-25',
-                'p-3 rounded shadow-sm hover:shadow-md transition-all duration-150 flex flex-col gap-1.5 border hover:bg-border/50',
+                'flex flex-col justify-between bg-card transition-colors duration-150 ease-standard hover:bg-[color-mix(in_oklab,var(--sp-muted)_35%,var(--sp-card))]',
+                post.isNotice && 'bg-[color-mix(in_oklab,var(--sp-muted)_25%,var(--sp-card))]',
+                Boolean(post.isHide) && '*:opacity-50',
             )}>
-            <Link href={`/article/${post.postId}`} prefetch={false} className='flex flex-col gap-1.5 cursor-pointer'>
+            <Link
+                href={`/article/${post.postId}`}
+                prefetch={false}
+                className='flex flex-1 flex-col gap-2 p-4 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring'>
                 <header className='flex items-center justify-between gap-2'>
-                    <Badge className='rounded-xs h-fit px-1'>
-                        <span className='flex items-center gap-0.5 h-3'>
-                            {post.isNotice && <LightbulbIcon size={12} fill='#FF0' aria-label='공지사항' />}
-                            {post.categoryName}
-                        </span>
-                    </Badge>
-                    <time className='text-sm text-secondary-foreground/70 line-clamp-1' dateTime={dayjs(post.updatedAt).format('YYYY-MM-DD')}>
-                        {dayjs(post.updatedAt).format('YYYY-MM-DD')}
+                    <div className='flex min-w-0 items-center gap-2'>
+                        <Badge variant={post.isNotice ? 'signal' : 'secondary'}>{post.categoryName}</Badge>
+                        {post.isNotice && <Marker tone='signal' label='NOTICE' />}
+                    </div>
+                    <time dateTime={updatedDate} className='shrink-0 font-mono text-2xs text-muted-foreground tabular-nums'>
+                        {updatedDate}
                     </time>
                 </header>
-
-                <h3 className='text-base font-bold w-fit line-clamp-1'>
-                    {!!post.isHide && '[Deleted] '}
+                <h3 className='line-clamp-2 text-sm leading-snug font-semibold text-foreground'>
+                    {Boolean(post.isHide) && '[Deleted] '}
                     {post.title}
                 </h3>
-                <PostTagList tags={post.tags ?? []} />
             </Link>
+            {tags.length > 0 && (
+                <footer className='border-t border-border bg-muted/20 px-4 py-2'>
+                    <PostTagList tags={tags} />
+                </footer>
+            )}
         </article>
     )
 }

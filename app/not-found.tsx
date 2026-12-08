@@ -1,20 +1,25 @@
-import { Button } from '@ui/button'
+import { Button } from '@sharpening/shadcn/components/button'
 import { ArrowUpLeftFromSquareIcon, BirdIcon } from 'lucide-react'
 import Link from 'next/link'
+import { FC } from 'react'
 
-const NotFound = () => {
+const NotFound: FC = () => {
     return (
-        <section className='w-full text-center space-y-2 p-5'>
-            <BirdIcon className='animate-bounce mx-auto size-16' aria-hidden='true' />
-            <p className='text-5xl font-bold'>Not Found</p>
-            <p>Could not find requested page</p>
-            <Button asChild>
-                <Link href='/' className='space-x-2'>
-                    <ArrowUpLeftFromSquareIcon aria-hidden='true' />
-                    <span>Back to Home</span>
-                </Link>
-            </Button>
-        </section>
+        <main className='flex min-h-44 flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center text-balance'>
+            <div className='grid size-14 place-items-center text-muted-foreground'>
+                <BirdIcon className='size-6' aria-hidden='true' />
+            </div>
+            <h1 className='text-sm font-semibold text-foreground'>Not Found</h1>
+            <p className='max-w-xs text-xs leading-relaxed text-muted-foreground'>Could not find requested page</p>
+            <div className='mt-1'>
+                <Button asChild>
+                    <Link href='/'>
+                        <ArrowUpLeftFromSquareIcon aria-hidden='true' />
+                        <span>Back to Home</span>
+                    </Link>
+                </Button>
+            </div>
+        </main>
     )
 }
 

@@ -1,14 +1,18 @@
+import { PageBar } from '@features/common/page-bar'
+import { GoToTopRail } from '@sharpening/shadcn/components/go-to-top'
 import { LogMessageList } from '@widgets/log/log-message-list'
 import { LogPageHeader } from '@widgets/log/log-page-header'
 
-const LogPage = async () => {
+const LogPage = () => {
     return (
-        <main>
-            <LogPageHeader />
-            <section className='px-6 py-3 sm:px-8 sm:py-6'>
+        <div className='flex min-h-0 flex-1 flex-col'>
+            <PageBar label='LOG' title='Log' />
+            <div className='flex min-h-0 flex-1 flex-col lg:flex-row'>
+                <LogPageHeader />
                 <LogMessageList />
-            </section>
-        </main>
+            </div>
+            <GoToTopRail />
+        </div>
     )
 }
 

@@ -60,7 +60,6 @@ export const INFORMATION_LINKS: LinkItem[] = [
         url: 'https://github.com/B-HS',
         label: '깃허브',
         icon: Github,
-        iconClassName: 'dark:invert',
     },
     {
         url: 'https://resume.gumyo.net',

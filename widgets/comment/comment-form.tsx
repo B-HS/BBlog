@@ -1,11 +1,11 @@
 'use client'
 
-import { useCreateComment } from '@entities/comment.client'
 import { useSession } from '@entities/auth.client'
+import { useCreateComment } from '@entities/comment.client'
 import { authClient } from '@lib/auth/auth-client'
-import { Button } from '@ui/button'
-import { Textarea } from '@ui/textarea'
-import { Checkbox } from '@ui/checkbox'
+import { Button } from '@sharpening/shadcn/components/button'
+import { Checkbox } from '@sharpening/shadcn/components/checkbox'
+import { Textarea } from '@sharpening/shadcn/components/textarea'
 import { Github } from '@ui/icons/github'
 import { FC, useState } from 'react'
 
@@ -43,10 +43,10 @@ export const CommentForm: FC<CommentFormProps> = ({ postId }) => {
 
     if (!user) {
         return (
-            <div className='p-3.5 flex items-center justify-start gap-3 border-b border-border'>
-                <span className='text-sm text-muted-foreground'>댓글을 작성하려면 로그인이 필요합니다.</span>
-                <Button onClick={handleGithubLogin} size='sm' variant='outline' className='gap-2 flex-shrink-0'>
-                    <Github className='size-4' />
+            <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/15 px-4 py-3'>
+                <span className='text-xs text-muted-foreground'>댓글을 작성하려면 로그인이 필요합니다.</span>
+                <Button type='button' size='sm' variant='outline' onClick={handleGithubLogin}>
+                    <Github className='size-3.5' />
                     GitHub 로그인
                 </Button>
             </div>
@@ -54,20 +54,22 @@ export const CommentForm: FC<CommentFormProps> = ({ postId }) => {
     }
 
     return (
-        <div className='p-3.5 flex flex-col gap-2 border-b border-border'>
+        <div className='flex flex-col gap-2 border-b border-border bg-muted/15 p-4'>
             <Textarea
+                aria-label='댓글 입력'
                 placeholder='댓글을 입력하세요'
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                className='min-h-20 resize-none'
+                rows={3}
+                className='min-h-20 resize-none bg-card'
                 disabled={isPending}
             />
-            <div className='flex items-center justify-between'>
-                <label className='flex items-center gap-2 text-sm cursor-pointer'>
-                    <Checkbox checked={isHide} onCheckedChange={(checked: boolean) => setIsHide(checked === true)} disabled={isPending} />
-                    <span className='text-muted-foreground'>비밀글</span>
+            <div className='flex items-center justify-between gap-2'>
+                <label className='inline-flex cursor-pointer items-center gap-2 text-xs leading-none text-muted-foreground'>
+                    <Checkbox checked={isHide} onCheckedChange={(checked) => setIsHide(checked === true)} disabled={isPending} />
+                    <span>비밀글</span>
                 </label>
-                <Button onClick={handleSubmit} disabled={isPending || !comment.trim()} size='sm'>
+                <Button type='button' size='sm' onClick={handleSubmit} disabled={isPending || !comment.trim()}>
                     {isPending ? '작성 중...' : '댓글 작성'}
                 </Button>
             </div>

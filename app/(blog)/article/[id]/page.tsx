@@ -1,13 +1,16 @@
 import { getPost } from '@entities/post'
 import { UserCard } from '@features/common/user-card'
 import { toHTMLWithTOC } from '@features/editor/markdown'
+import { GoToTopRail } from '@sharpening/shadcn/components/go-to-top'
+import { ScrollbarToc } from '@sharpening/shadcn/components/scrollbar-toc'
 import { CommentSection } from '@widgets/comment/comment-section'
-import { ScrollbarToc } from '@widgets/layout/scrollbar-toc'
 import { PostHeader } from '@widgets/post/post-header'
 import { PostTagList } from '@widgets/post/post-tag-list'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Fragment } from 'react'
+
+const TOC_CONTAINER_SELECTOR = "[data-slot='markdown']"
+const TOC_EXCLUDED_HEADING_LEVELS = [1]
 
 export const revalidate = 2592000
 
@@ -68,20 +71,38 @@ const ArticleDetailPage = async ({ params }: { params: Promise<{ id: string }> }
     if (!post) notFound()
 
     const { content } = await toHTMLWithTOC(post.description)
+    const tags = post.tags ?? []
+
     return (
-        <Fragment>
-            <article>
-                <PostHeader title={post.title} category={post.categoryName ?? 'etc.'} createdAt={post.createdAt} />
-                <div className='prose p-3.5 text-primary flex-shrink-0'>{content}</div>
-                <section className='p-3.5'>
-                    <PostTagList tags={post.tags ?? []} />
-                </section>
-                <hr className='border-border' />
-                <UserCard />
-                <CommentSection postId={post.postId} />
-            </article>
-            <ScrollbarToc />
-        </Fragment>
+        <div className='flex min-h-0 flex-1 flex-col'>
+            <div className='flex min-h-0 flex-1 flex-col lg:flex-row'>
+                <article className='flex min-w-0 flex-1 flex-col bg-background'>
+                    <PostHeader title={post.title} category={post.categoryName ?? 'etc.'} createdAt={post.createdAt} />
+                    <div className='flex flex-1 flex-col lg:grid lg:grid-cols-[var(--sp-dim-sidebar-width)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]'>
+                        <div className='min-w-0 bg-card p-4 sm:p-6 lg:col-start-2 lg:row-start-1'>
+                            <div className='max-w-4xl'>{content}</div>
+                        </div>
+                        <aside
+                            aria-label='태그와 작성자'
+                            className='flex flex-col border-t border-border bg-sidebar lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:border-e lg:border-t-0'>
+                            {tags.length > 0 && (
+                                <section className='border-b border-border bg-card p-3'>
+                                    <h2 className='sp-eyebrow mb-2'>Tags</h2>
+                                    <PostTagList tags={tags} />
+                                </section>
+                            )}
+                            <UserCard className='lg:border-b lg:border-border' />
+                        </aside>
+                        <div className='min-w-0 lg:col-start-2 lg:row-start-2'>
+                            <CommentSection postId={post.postId} />
+                        </div>
+                    </div>
+                </article>
+                <div aria-hidden='true' data-slot='scrollbar-toc-rail' className='hidden w-10 shrink-0 border-s border-border bg-sidebar lg:block' />
+            </div>
+            <ScrollbarToc containerSelector={TOC_CONTAINER_SELECTOR} exceptLevel={TOC_EXCLUDED_HEADING_LEVELS} contentKey={post.postId} />
+            <GoToTopRail />
+        </div>
     )
 }
 

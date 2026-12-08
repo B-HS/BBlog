@@ -1,72 +1,57 @@
 'use client'
 
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@ui/pagination'
+import { Paginator } from '@sharpening/shadcn/components/paginator'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { FC } from 'react'
 
 type ArticlePaginatorProps = {
     currentPage: number
     totalPages: number
+    total: number
 }
 
-export const ArticlePaginator: FC<ArticlePaginatorProps> = ({ currentPage, totalPages }) => {
+const ARTICLE_PAGE_SIZE = 12
+
+export const ArticlePaginator: FC<ArticlePaginatorProps> = ({ currentPage, totalPages, total }) => {
     const router = useRouter()
     const searchParams = useSearchParams()
 
-    const handlePageChange = (page: number) => {
-        if (page >= 1 && page <= totalPages) {
-            const params = new URLSearchParams(searchParams)
-            const offset = (page - 1) * 12
-            if (offset > 0) {
-                params.set('offset', String(offset))
-            } else {
-                params.delete('offset')
-            }
-            router.push(`/article?${params.toString()}`)
+    const getHref = (page: number) => {
+        const params = new URLSearchParams(searchParams)
+        const offset = (page - 1) * ARTICLE_PAGE_SIZE
+        if (offset > 0) {
+            params.set('offset', String(offset))
+        } else {
+            params.delete('offset')
         }
+        return `/article?${params.toString()}`
     }
+
+    const handlePageChange = (page: number) => router.push(getHref(page))
 
     if (totalPages <= 1) {
         return null
     }
 
     return (
-        <Pagination className='py-2.5'>
-            <PaginationContent>
-                <PaginationItem>
-                    <PaginationPrevious
-                        size='sm'
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                    />
-                </PaginationItem>
-
-                {[...Array(totalPages)].map((_, index) => {
-                    const pageNumber = index + 1
-                    if (pageNumber === 1 || pageNumber === totalPages || (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)) {
-                        return (
-                            <PaginationItem key={pageNumber}>
-                                <PaginationLink
-                                    size='sm'
-                                    onClick={() => handlePageChange(pageNumber)}
-                                    isActive={pageNumber === currentPage}
-                                    className='cursor-pointer'>
-                                    {pageNumber}
-                                </PaginationLink>
-                            </PaginationItem>
-                        )
-                    }
-                    return null
-                })}
-
-                <PaginationItem>
-                    <PaginationNext
-                        size='sm'
-                        onClick={() => handlePageChange(currentPage + 1)}
-                        className={currentPage === totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
-                    />
-                </PaginationItem>
-            </PaginationContent>
-        </Pagination>
+        <div className='flex min-h-9 flex-wrap items-stretch justify-between gap-2 border-t border-border bg-card ps-4 pe-0'>
+            <span className='flex items-center gap-1 py-1 text-2xs leading-none text-muted-foreground'>
+                총 <span className='font-mono tabular-nums'>{total}</span>편 ·
+                <span className='font-mono tabular-nums'>
+                    {currentPage} / {totalPages}
+                </span>
+                페이지
+            </span>
+            <Paginator
+                currentPage={currentPage}
+                totalPages={totalPages}
+                variant='flush'
+                windowSize={3}
+                hasEdgeButtons={false}
+                getHref={getHref}
+                onPageChange={handlePageChange}
+                className='ms-auto h-9'
+            />
+        </div>
     )
 }

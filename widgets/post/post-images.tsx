@@ -1,14 +1,21 @@
 'use client'
 
 import { useDeleteImage, useGetImageList, useUploadImage } from '@entities/image.client'
+import { SectionBar } from '@features/common/section-bar'
+import { Alert, AlertDescription, AlertTitle } from '@sharpening/shadcn/components/alert'
+import { Button } from '@sharpening/shadcn/components/button'
+import { Skeleton } from '@sharpening/shadcn/components/skeleton'
 import { Image } from '@ui/image'
-import { Button } from '@ui/button'
-import { ChangeEvent, FC, MouseEvent } from 'react'
+import { ChangeEvent, FC, useRef } from 'react'
 import { toast } from 'sonner'
 import { X } from 'lucide-react'
 
+const SKELETON_TILE_IDS = ['image-skeleton-1', 'image-skeleton-2', 'image-skeleton-3']
+const IMAGE_LIST_SCROLL_CLASS = 'max-h-60 overflow-y-auto [scrollbar-color:var(--sp-border)_transparent] [scrollbar-width:thin]'
+
 export const PostImages: FC = () => {
-    const { data } = useGetImageList()
+    const fileInputRef = useRef<HTMLInputElement>(null)
+    const { data, isPending, isError, refetch } = useGetImageList()
     const { mutate: uploadImage } = useUploadImage()
     const { mutate: deleteImage } = useDeleteImage()
 
@@ -26,8 +33,7 @@ export const PostImages: FC = () => {
         }
     }
 
-    const handleDeleteImage = (e: MouseEvent<HTMLButtonElement>, id: string) => {
-        e.stopPropagation()
+    const handleDeleteImage = (id: string) => {
         deleteImage(id, {
             onSuccess: () => toast.success('이미지를 삭제했습니다'),
             onError: () => toast.error('이미지 삭제에 실패했습니다'),
@@ -41,33 +47,61 @@ export const PostImages: FC = () => {
     }
 
     return (
-        <div className='flex flex-col gap-3 p-3.5'>
-            <div className='flex items-center justify-between'>
-                <h3 className='text-sm font-medium'>이미지</h3>
-                <Button size='sm' variant='outline' asChild>
-                    <label className='cursor-pointer'>
-                        파일 선택
-                        <input type='file' className='hidden' accept='image/*' multiple onChange={handleUploadImage} />
-                    </label>
+        <section aria-label='이미지' className='flex shrink-0 flex-col border-t border-border'>
+            <SectionBar title='이미지' count={data?.length}>
+                <Button type='button' variant='ghost' size='bar-sm' onClick={() => fileInputRef.current?.click()}>
+                    파일 선택
                 </Button>
-            </div>
-            <div className='flex flex-wrap gap-2 max-h-60 overflow-y-auto pb-2'>
-                {data?.map((image) => (
-                    <div
-                        key={image.id}
-                        className='group relative size-24 shrink-0 cursor-pointer rounded-sm overflow-hidden border border-border'
-                        onClick={() => copyImageMarkdown(image.url, '')}>
-                        <Image src={image.url} alt='' fill className='object-cover' sizes='96px' />
-                        <button
-                            type='button'
-                            aria-label='이미지 삭제'
-                            onClick={(e) => handleDeleteImage(e, image.id)}
-                            className='absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/80'>
-                            <X className='size-3' />
-                        </button>
+            </SectionBar>
+            <input ref={fileInputRef} type='file' accept='image/*' multiple onChange={handleUploadImage} className='hidden' />
+            {isPending && (
+                <div role='status' aria-busy='true' aria-label='이미지 불러오는 중' className='flex flex-wrap gap-2 p-3'>
+                    {SKELETON_TILE_IDS.map((tileId) => (
+                        <Skeleton key={tileId} className='h-32 w-24' />
+                    ))}
+                </div>
+            )}
+            {isError && (
+                <div className='p-3'>
+                    <Alert variant='destructive'>
+                        <AlertTitle>이미지를 불러오지 못했습니다</AlertTitle>
+                        <AlertDescription>네트워크 상태를 확인한 뒤 다시 시도해 주세요.</AlertDescription>
+                        <div className='mt-2'>
+                            <Button type='button' variant='outline' size='xs' onClick={() => refetch()}>
+                                다시 시도
+                            </Button>
+                        </div>
+                    </Alert>
+                </div>
+            )}
+            {data?.length === 0 && <p className='p-3 text-xs text-muted-foreground'>업로드한 이미지가 없습니다.</p>}
+            {data && data.length > 0 && (
+                <div className={IMAGE_LIST_SCROLL_CLASS}>
+                    <div className='flex flex-wrap gap-2 p-3'>
+                        {data.map((image) => (
+                            <div key={image.id} className='flex w-24 shrink-0 flex-col border border-border bg-card'>
+                                <button
+                                    type='button'
+                                    aria-label='이미지 마크다운 복사'
+                                    onClick={() => copyImageMarkdown(image.url, '')}
+                                    className='relative block h-24 w-full overflow-hidden focus-visible:-outline-offset-1'>
+                                    <Image src={image.url} alt='' fill className='object-cover' sizes='96px' />
+                                </button>
+                                <div className='flex items-center justify-end border-t border-border p-1'>
+                                    <Button
+                                        type='button'
+                                        variant='ghost'
+                                        size='icon-xs'
+                                        aria-label='이미지 삭제'
+                                        onClick={() => handleDeleteImage(image.id)}>
+                                        <X />
+                                    </Button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                ))}
-            </div>
-        </div>
+                </div>
+            )}
+        </section>
     )
 }

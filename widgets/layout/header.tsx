@@ -1,40 +1,34 @@
-'use client'
-
-import { Github } from '@ui/icons/github'
 import { ThemeChanger } from '@features/theme/theme-changer'
-import { buttonVariants } from '@ui/button'
-import { cn } from '@lib/utils'
-import { Book, MessageCircleMore } from 'lucide-react'
+import { Button } from '@sharpening/shadcn/components/button'
+import { Github } from '@ui/icons/github'
+import { AuthenticatedNavs } from '@widgets/layout/auth-nav'
+import { SiteNav } from '@widgets/layout/site-nav'
 import Link from 'next/link'
-import { FC, Suspense } from 'react'
-import { AuthenticatedNavs } from './auth-nav'
+import { FC } from 'react'
 
-type LayoutHeaderProps = {
-    className?: string
-}
-
-export const LayoutHeader: FC<LayoutHeaderProps> = ({ className }) => {
+export const LayoutHeader: FC = () => {
     return (
-        <header className={cn('sticky top-0 z-50 h-12 px-2 lg:px-1 flex items-center justify-between backdrop-blur-xs bg-background/50', className)}>
-            <Link href='/'>
-                <h1 className='font-extrabold text-xl'>Hyunseok</h1>
-            </Link>
-            <nav className='flex items-center gap-1'>
-                <AuthenticatedNavs />
-                <ThemeChanger />
+        <header
+            data-slot='site-header'
+            data-sticky-chrome='header'
+            className='sticky top-0 z-30 flex h-header-mobile shrink-0 items-stretch justify-between border-b border-border bg-sidebar px-0 md:h-header'>
+            <div className='flex h-full min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
                 <Link
-                    href='https://github.com/B-HS'
-                    className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'dark:invert' })}
-                    aria-label='GitHub 프로필'>
-                    <Github />
+                    href='/'
+                    className='inline-flex h-full w-36 shrink-0 items-center border-e border-border px-3.5 font-mono text-xs leading-none font-semibold tracking-tight text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring md:w-rail'>
+                    Hyunseok
                 </Link>
-                <Link href='/log' className={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label='로그 페이지'>
-                    <MessageCircleMore />
-                </Link>
-                <Link href='/article' className={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label='아티클 목록'>
-                    <Book />
-                </Link>
-            </nav>
+                <SiteNav />
+            </div>
+            <div className='flex h-full shrink-0 items-stretch gap-0'>
+                <AuthenticatedNavs />
+                <Button asChild variant='ghost' size='bar-icon' className='border-s border-border'>
+                    <a href='https://github.com/B-HS' aria-label='GitHub 프로필'>
+                        <Github className='size-3.5' />
+                    </a>
+                </Button>
+                <ThemeChanger />
+            </div>
         </header>
     )
 }

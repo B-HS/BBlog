@@ -3,7 +3,6 @@
 import { Bold, Code, Image, Italic, Link, Redo, Strikethrough, Underline, Undo } from 'lucide-react'
 import { useState, type FC, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { Fragment } from 'react/jsx-runtime'
 import { EditorButton } from './editor-button'
 import { useContentEditable } from './hooks/use-content-editable'
 import { useHistory } from './hooks/use-history'
@@ -14,6 +13,10 @@ import { useShortcuts } from './hooks/use-shortcuts'
 import { useWrapSelection } from './hooks/use-wrap-selection'
 import { detectMarkdownStyle, type MarkdownStyles } from './utils/detect-markdown-style'
 import { getCursorPosition } from './utils/get-cursor-position'
+
+const TOOLBAR_CLASS =
+    'flex h-9 shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-border bg-muted/30 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+const EDITABLE_SCROLL_CLASS = 'min-h-0 flex-1 overflow-y-auto bg-background [scrollbar-color:var(--sp-border)_transparent] [scrollbar-width:thin]'
 
 type EditorProps = {
     content: string
@@ -138,29 +141,52 @@ export const Editor: FC<EditorProps> = ({ content, setContent, postId }) => {
     }
 
     return (
-        <Fragment>
-            <div className='flex items-center border-b sticky top-0 bg-background border'>
-                <EditorButton icon={Undo} onClick={handleUndoClick} />
-                <EditorButton icon={Redo} onClick={handleRedoClick} />
-                <EditorButton icon={Bold} onClick={() => wrapSelection('**', '**', styles.isBold)} isActive={styles.isBold} />
-                <EditorButton icon={Italic} onClick={() => wrapSelection('*', '*', styles.isItalic)} isActive={styles.isItalic} />
-                <EditorButton icon={Underline} onClick={() => wrapSelection('<u>', '</u>', styles.isUnderline)} isActive={styles.isUnderline} />
+        <div data-slot='editor' className='flex min-h-0 flex-1 flex-col'>
+            <div role='toolbar' aria-label='서식 도구' className={TOOLBAR_CLASS}>
+                <EditorButton icon={Undo} label='실행 취소' shortcut='Ctrl/⌘+Z' onClick={handleUndoClick} />
+                <EditorButton icon={Redo} label='다시 실행' shortcut='Ctrl/⌘+Y' onClick={handleRedoClick} />
+                <EditorButton
+                    icon={Bold}
+                    label='굵게'
+                    shortcut='Ctrl/⌘+B'
+                    onClick={() => wrapSelection('**', '**', styles.isBold)}
+                    isActive={styles.isBold}
+                />
+                <EditorButton
+                    icon={Italic}
+                    label='기울임'
+                    shortcut='Ctrl/⌘+I'
+                    onClick={() => wrapSelection('*', '*', styles.isItalic)}
+                    isActive={styles.isItalic}
+                />
+                <EditorButton
+                    icon={Underline}
+                    label='밑줄'
+                    shortcut='Ctrl/⌘+U'
+                    onClick={() => wrapSelection('<u>', '</u>', styles.isUnderline)}
+                    isActive={styles.isUnderline}
+                />
                 <EditorButton
                     icon={Strikethrough}
+                    label='취소선'
+                    shortcut='Ctrl/⌘+D'
                     onClick={() => wrapSelection('~~', '~~', styles.isStrikethrough)}
                     isActive={styles.isStrikethrough}
                 />
-                <EditorButton icon={Code} onClick={() => wrapSelection('```', '```', styles.isCode)} isActive={styles.isCode} />
-                <EditorButton icon={Link} onClick={handleLink} isActive={styles.isLink} />
-                <EditorButton icon={Image} onClick={handleImageButtonClick} disabled={isUploading} />
+                <EditorButton icon={Code} label='코드' onClick={() => wrapSelection('```', '```', styles.isCode)} isActive={styles.isCode} />
+                <EditorButton icon={Link} label='링크' onClick={handleLink} isActive={styles.isLink} />
+                <EditorButton icon={Image} label='이미지 업로드' onClick={handleImageButtonClick} disabled={isUploading} />
             </div>
-            <input ref={fileInputRef} type='file' accept='image/*' onChange={handleFileSelect} style={{ display: 'none' }} />
-            <article className='flex gap-2 justify-center mx-auto py-2 px-0.5 size-full' onClick={() => editorRef.current?.focus()}>
+            <input ref={fileInputRef} type='file' accept='image/*' onChange={handleFileSelect} className='hidden' />
+            <div className={EDITABLE_SCROLL_CLASS}>
                 <div
                     ref={editorRef}
+                    role='textbox'
+                    aria-multiline='true'
+                    aria-label='마크다운 편집기'
                     contentEditable
                     suppressContentEditableWarning
-                    className='prose size-full outline-none whitespace-pre-wrap'
+                    className='min-h-full w-full p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground focus-visible:-outline-offset-1'
                     onInput={handleInput}
                     onBlur={handleBlur}
                     onKeyDown={handleCombinedKeyDown}
@@ -170,7 +196,7 @@ export const Editor: FC<EditorProps> = ({ content, setContent, postId }) => {
                     onCompositionStart={handleCompositionStart}
                     onCompositionEnd={handleCompositionEnd}
                 />
-            </article>
-        </Fragment>
+            </div>
+        </div>
     )
 }

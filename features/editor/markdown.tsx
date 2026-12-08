@@ -1,8 +1,12 @@
+import { CodeBlock } from '@sharpening/shadcn/components/code-block'
+import { Separator } from '@sharpening/shadcn/components/separator'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/shadcn/components/table'
+import { cn } from '@sharpening/shadcn/lib/cn'
 import { Image } from '@ui/image'
-import { CodeBlock } from '../common/code-block'
 import type { Element, Root } from 'hast'
 import { defaultSchema, type Schema } from 'hast-util-sanitize'
 import { toString } from 'hast-util-to-string'
+import { Check } from 'lucide-react'
 import { ComponentProps, ReactElement, ReactNode } from 'react'
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
@@ -17,9 +21,41 @@ import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
-import { cn } from '@lib/utils'
 
 type TocItem = { depth: number; id: string; text: string }
+
+const MARKDOWN_ROOT_CLASS = 'sp-prose flex flex-col gap-3.5 text-sm leading-relaxed text-foreground'
+
+const HEADING_CLASS = {
+    h1: 'mt-6 border-b border-border pb-2 text-xl font-semibold tracking-tight text-foreground first:mt-0',
+    h2: 'mt-6 border-b border-border pb-1.5 text-lg font-semibold tracking-tight text-foreground first:mt-0',
+    h3: 'mt-5 text-base font-semibold tracking-tight text-foreground first:mt-0',
+    h4: 'mt-4 text-sm font-semibold text-foreground first:mt-0',
+    h5: 'mt-3 text-xs font-semibold text-foreground first:mt-0',
+    h6: 'mt-3 text-2xs font-semibold tracking-[0.04em] text-muted-foreground uppercase first:mt-0',
+} as const
+
+const ALIGN_CLASS = {
+    left: 'text-left',
+    center: 'text-center',
+    right: 'text-right',
+} as const
+
+type CellAlign = keyof typeof ALIGN_CLASS
+
+const LINK_CLASS = 'text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground'
+const HEADING_LINK_CLASS = 'text-inherit no-underline'
+const HEADING_LINK_TOKEN = 'heading-link'
+const TASK_LIST_ITEM_TOKEN = 'task-list-item'
+const LANGUAGE_TOKEN_PREFIX = 'language-'
+const FALLBACK_LANGUAGE = 'text'
+const LIST_CLASS = 'flex flex-col gap-1.5 ps-5 text-sm leading-relaxed [li>&]:mt-1.5'
+const CHECKBOX_CLASS =
+    'me-2 inline-flex size-4 shrink-0 items-center justify-center rounded-[var(--sp-radius-control)] border border-border align-middle'
+
+const hasClassToken = (className: string | undefined, token: string) => className?.split(' ').includes(token) ?? false
+
+const isCellAlign = (align: string | undefined): align is CellAlign => align === 'left' || align === 'center' || align === 'right'
 
 export const toHTMLWithTOC = async (markdown: string) => {
     const toc: TocItem[] = []
@@ -68,20 +104,6 @@ export const toHTMLWithTOC = async (markdown: string) => {
                 const depth = Number(tag.slice(1))
                 const text = toString(node).trim()
                 toc.push({ depth, id, text })
-            }
-        })
-    }
-    const rehypeWrapTables = () => (tree: Root) => {
-        visit(tree, 'element', (node: Element, index, parent) => {
-            if (node.tagName === 'table' && parent && Array.isArray(parent.children) && typeof index === 'number') {
-                parent.children[index] = {
-                    type: 'element',
-                    tagName: 'div',
-                    properties: {
-                        className: ['table-wrapper'],
-                    },
-                    children: [node],
-                } as Element
             }
         })
     }
@@ -142,16 +164,68 @@ export const toHTMLWithTOC = async (markdown: string) => {
             properties: { className: ['heading-link'], ariaHidden: 'false', tabIndex: 0 },
         })
         .use(rehypeCollectToc)
-        .use(rehypeWrapTables)
         .use(rehypeHighlight, { detect: true })
         .use(rehypeReact, {
             jsx,
             jsxs,
             Fragment,
+            tableCellAlignToStyle: false,
             components: {
+                h1: (props: ComponentProps<'h1'>) => <h1 {...props} className={HEADING_CLASS.h1} />,
+                h2: (props: ComponentProps<'h2'>) => <h2 {...props} className={HEADING_CLASS.h2} />,
+                h3: (props: ComponentProps<'h3'>) => <h3 {...props} className={HEADING_CLASS.h3} />,
+                h4: (props: ComponentProps<'h4'>) => <h4 {...props} className={HEADING_CLASS.h4} />,
+                h5: (props: ComponentProps<'h5'>) => <h5 {...props} className={HEADING_CLASS.h5} />,
+                h6: (props: ComponentProps<'h6'>) => <h6 {...props} className={HEADING_CLASS.h6} />,
+                p: (props: ComponentProps<'p'>) => <p {...props} className='leading-relaxed' />,
+                a: ({ className, ...props }: ComponentProps<'a'>) => (
+                    <a {...props} className={cn(className, hasClassToken(className, HEADING_LINK_TOKEN) ? HEADING_LINK_CLASS : LINK_CLASS)} />
+                ),
+                strong: (props: ComponentProps<'strong'>) => <strong {...props} className='font-semibold text-foreground' />,
+                em: (props: ComponentProps<'em'>) => <em {...props} className='italic' />,
+                del: (props: ComponentProps<'del'>) => <del {...props} className='text-muted-foreground line-through' />,
+                blockquote: (props: ComponentProps<'blockquote'>) => (
+                    <blockquote
+                        {...props}
+                        className='flex flex-col gap-1 border border-border border-s-4 border-s-border bg-muted/30 px-3.5 py-2.5 text-xs text-muted-foreground'
+                    />
+                ),
+                ul: ({ className, ...props }: ComponentProps<'ul'>) => <ul {...props} className={cn(className, LIST_CLASS, 'list-disc')} />,
+                ol: ({ className, ...props }: ComponentProps<'ol'>) => <ol {...props} className={cn(className, LIST_CLASS, 'list-decimal')} />,
+                li: ({ className, ...props }: ComponentProps<'li'>) => (
+                    <li {...props} className={hasClassToken(className, TASK_LIST_ITEM_TOKEN) ? cn(className, '-ms-5 list-none') : className} />
+                ),
+                input: (props: ComponentProps<'input'>) => {
+                    if (props.type !== 'checkbox') return <input {...props} />
+                    return (
+                        <>
+                            <span
+                                aria-hidden='true'
+                                className={cn(CHECKBOX_CLASS, props.checked ? 'border-primary bg-primary text-primary-foreground' : 'bg-card')}>
+                                {props.checked && <Check className='size-3' />}
+                            </span>
+                            <span className='sr-only'>{props.checked ? '완료: ' : '미완료: '}</span>
+                        </>
+                    )
+                },
+                hr: () => <Separator className='my-2' />,
+                table: ({ children }: ComponentProps<'table'>) => (
+                    <div className='border border-border bg-card'>
+                        <Table>{children}</Table>
+                    </div>
+                ),
+                thead: TableHeader,
+                tbody: TableBody,
+                tr: TableRow,
+                th: ({ align, ...props }: ComponentProps<'th'>) => (
+                    <TableHead {...props} className={isCellAlign(align) ? ALIGN_CLASS[align] : undefined} />
+                ),
+                td: ({ align, ...props }: ComponentProps<'td'>) => (
+                    <TableCell {...props} className={isCellAlign(align) ? ALIGN_CLASS[align] : undefined} />
+                ),
                 img: (props: ComponentProps<typeof Image>) => (
                     <span
-                        className={cn('relative size-full inline-block', props.className)}
+                        className={cn('relative inline-block size-full border border-border bg-sidebar', props.className)}
                         style={{ width: '100%', height: props.height || '300px' }}>
                         <Image
                             src={props.src || ''}
@@ -163,14 +237,24 @@ export const toHTMLWithTOC = async (markdown: string) => {
                         />
                     </span>
                 ),
-                pre: (props: { children: ReactElement<{ className: string; children: ReactNode }> }) => {
-                    const language = props.children.props.className.replace('language-', '') || 'text'
-                    const codeText = props.children.props.children || ''
-                    return <CodeBlock language={language.toUpperCase()} code={codeText} />
+                pre: ({ children }: { children: ReactElement<{ className?: string; children?: ReactNode }> }) => {
+                    const language =
+                        children.props.className
+                            ?.split(' ')
+                            .find((token) => token.startsWith(LANGUAGE_TOKEN_PREFIX))
+                            ?.replace(LANGUAGE_TOKEN_PREFIX, '') ?? FALLBACK_LANGUAGE
+                    return <CodeBlock language={language}>{children.props.children}</CodeBlock>
                 },
             },
         })
         .process(markdown)
 
-    return { content: file.result, toc } as { content: ReactNode; toc: TocItem[] }
+    return {
+        content: (
+            <div data-slot='markdown' className={MARKDOWN_ROOT_CLASS}>
+                {file.result}
+            </div>
+        ),
+        toc,
+    }
 }

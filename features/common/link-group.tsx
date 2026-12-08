@@ -1,6 +1,4 @@
-import { buttonVariants } from '@ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/tooltip'
-import Link from 'next/link'
+import { LinkGroup as SharpeningLinkGroup } from '@sharpening/shadcn/components/link-group'
 import { FC } from 'react'
 import type { LinkItem } from '@lib/constants'
 
@@ -9,24 +7,15 @@ type LinkGroupProps = {
     links: LinkItem[]
 }
 
-export const LinkGroup: FC<LinkGroupProps> = ({ title, links }) => {
-    return (
-        <div className='flex flex-col gap-2'>
-            <h2 className='font-bold text-2xl'>{title}</h2>
-            <div className='flex gap-2 flex-wrap'>
-                {links.map((link) => (
-                    <Tooltip key={link.url}>
-                        <TooltipTrigger asChild>
-                            <Link
-                                href={link.url}
-                                className={buttonVariants({ variant: 'outline', size: 'icon-lg', className: '[&>svg]:size-5.5!' })}>
-                                <link.icon className={link.iconClassName} />
-                            </Link>
-                        </TooltipTrigger>
-                        <TooltipContent>{link.label}</TooltipContent>
-                    </Tooltip>
-                ))}
-            </div>
-        </div>
-    )
-}
+export const LinkGroup: FC<LinkGroupProps> = ({ title, links }) => (
+    <section className='border-b border-border bg-card p-3'>
+        <h2 className='sp-eyebrow mb-2'>{title}</h2>
+        <SharpeningLinkGroup
+            aria-label={title}
+            links={links.map((link) => ({ id: link.url, label: link.label, href: link.url, icon: <link.icon />, isExternal: false }))}
+            variant='bordered'
+            showLabels
+            className='w-full flex-col [&>a]:border-e-0 [&>a]:border-b [&>a]:last:border-b-0'
+        />
+    </section>
+)
