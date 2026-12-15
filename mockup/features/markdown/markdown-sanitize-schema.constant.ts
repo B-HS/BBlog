@@ -1,0 +1,36 @@
+import { defaultSchema, type Schema } from 'hast-util-sanitize'
+
+export const MARKDOWN_SANITIZE_SCHEMA: Schema = {
+    ...defaultSchema,
+    tagNames: [...(defaultSchema.tagNames ?? []), 'picture', 'source'],
+    attributes: {
+        ...defaultSchema.attributes,
+        code: [...(defaultSchema.attributes?.code ?? []), ['className', /^language-/]],
+        span: [...(defaultSchema.attributes?.span ?? []), ['className', /^hljs-?[\w-]*/]],
+        a: [
+            ...(defaultSchema.attributes?.a ?? []),
+            'rel',
+            ['rel', 'nofollow'],
+            ['rel', 'noopener'],
+            ['rel', 'noreferrer'],
+            ['target', '_blank'],
+            ['target', '_self'],
+            ['target', '_parent'],
+            ['target', '_top'],
+            ['ariaHidden', 'true'],
+            ['ariaHidden', 'false'],
+            ['tabIndex', -1],
+            ['tabIndex', 0],
+            ['className', 'heading-link'],
+        ],
+        h1: ['id'],
+        h2: ['id'],
+        h3: ['id'],
+        h4: ['id'],
+        h5: ['id'],
+        h6: ['id'],
+        img: [...(defaultSchema.attributes?.img ?? []), 'loading', 'decoding', 'style', 'width', 'height', 'className'],
+        picture: ['style'],
+        source: ['media', 'srcSet', 'type'],
+    },
+}

@@ -1,9 +1,14 @@
-import { RoutePlaceholder } from '@widgets/route-placeholder/route-placeholder'
+import type { Metadata } from 'next'
+import { GoToTopRail } from '@sharpening/shadcn/components/go-to-top'
+import { MockupIndex } from '@widgets/mockup-index/mockup-index'
+
+export const metadata: Metadata = { title: '시안 목차' }
 
 const MockupIndexPage = () => (
-    <main className='flex flex-1 flex-col'>
-        <RoutePlaceholder title='시안 목차' />
-    </main>
+    <>
+        <MockupIndex />
+        <GoToTopRail />
+    </>
 )
 
 export default MockupIndexPage

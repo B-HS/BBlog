@@ -19,11 +19,11 @@ export const RoutePlaceholder: FC<RoutePlaceholderProps> = async ({ title }) => 
         <section data-slot='route-placeholder' className='flex flex-col gap-3 p-4 sm:p-6'>
             <Typography variant='eyebrow'>PLACEHOLDER</Typography>
             <Typography variant='h1'>{title}</Typography>
-            <dl data-slot='mock-variant' className='grid w-fit grid-cols-[auto_auto] gap-x-4 gap-y-1 text-xs'>
+            <dl data-slot='mock-variant' className='grid max-w-full grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs'>
                 {rows.map((row) => (
                     <Fragment key={row.label}>
                         <dt className='text-muted-foreground'>{row.label}</dt>
-                        <dd data-variant-key={row.label} className='font-mono'>
+                        <dd data-variant-key={row.label} className='font-mono break-all'>
                             {row.value}
                         </dd>
                     </Fragment>
