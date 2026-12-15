@@ -65,7 +65,7 @@
 - [x] b. 첫 시도의 결정 · QA 기록을 `docs/history/2026-12-09-sharpening-first-attempt/` 로 복원
 - [x] c. 조사 3종: bblog 화면 현황, b-hub 블로그 API, Sharpening 브리프 (`docs/memory/redesign-v2/01~03`)
 - [x] d. 기획안: 페이지별 명세, API 변경 제안(필수 2 · 권장 6 · 선택 2), fixture 타입 계약, 시안 제작 계획 (`docs/memory/redesign-v2/04-plan.md`)
-- [ ] e. 시안 앱 기반: `mockup/` 스캐폴드, Sharpening 설치(`vendor/sharpening/`), 테마, 공용 크롬, fixture, 변형 파서, 스크린샷 스크립트
+- [x] e. 시안 앱 기반: `mockup/` 스캐폴드, Sharpening 설치(`vendor/sharpening/`), 테마, 공용 크롬, fixture, 변형 전달, 스크린샷 도구 (커밋 `60c1a83` · `83b28be`, 사용 계약 `docs/memory/redesign-v2/05-mockup-contracts.md`)
 - [ ] f. 페이지 시안: `/`, `/article`, `/article/[id]`, `/log`, `/write`, `/edit/[id]`, `/login`, not-found, 로딩 · 빈 상태 · 오류, 시안 목차 `/mockup`
 - [ ] g. 검증: 시안 앱 타입체크 · 빌드, 폭 · 테마별 스크린샷, Sharpening 규칙 리뷰와 수정
 - [ ] h. 루트 앱 빌드가 `mockup/` 의 영향을 받지 않는지 확인 후 커밋 · 푸시
@@ -93,6 +93,7 @@
 - 2026-09-06: 작업 6 완료 — Analytics 컴포넌트 추가, bun 전환(lockfile 마이그레이션), @vercel/analytics 2.0.1. tsc/prettier/bun run build 통과. 커밋 d43c1b6 + 83dee78 + docs, vercel 직접 푸시.
 - 2026-09-06: bun 전환 후 Vercel 배포 실패(lockfileVersion 2 미지원) → bun.lock 을 v1 로 재생성, 커밋 4fb4dfa. 운영 규칙: bun.lock 은 lockfileVersion 1 유지.
 - 2026-12-15: 작업 7 시작 — 첫 시도 브랜치 삭제 후 `vercel` 에서 `style/sharpening` 재생성, 첫 시도 기록 복원, 조사 · 기획 Workflow 실행.
+- 2026-12-16: 작업 7-1 e 완료 — 시안 앱 뼈대와 공용 부품(fixture · 데이터 함수, 헤더 · 푸터 · 공용 위젯, 마크다운 본문, 시안 목차, 스크린샷 도구). 시안 앱 typecheck · build 통과, 루트 tsc 는 `mockup/` 을 읽지 않음. 페이지 5묶음 제작 Workflow 실행.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
