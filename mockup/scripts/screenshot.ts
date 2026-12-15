@@ -26,6 +26,7 @@ const ID_DIGITS = 2
 const LOCAL_PROTOCOLS = new Set(['data:', 'blob:', 'about:'])
 const HEADER_SELECTOR = "[data-slot='site-header'], header[data-sticky-chrome='header']"
 const PAGE_BAR_SELECTOR = "[data-slot='page-bar']"
+const DEV_ONLY_NOT_FOUND_LOGS = ['Encountered a script tag while rendering React component', "Failed to execute 'measure' on 'Performance'"]
 
 type Theme = (typeof DEFAULT_THEMES)[number]
 
@@ -44,7 +45,75 @@ type InteractionStep = {
     isFullPage?: boolean
 }
 
-const INTERACTION_STEPS: Record<number, readonly InteractionStep[]> = {}
+const click = (selector: string): StepAction => ({ type: 'click', selector })
+const wait = (ms: number): StepAction => ({ type: 'wait', ms })
+
+const NARROW = [380]
+const NARROW_TABLET = [380, 768]
+const BELOW_XL = [380, 768, 1024]
+const ABOVE_LG = [1280, 2560]
+const COMMON = [380, 1280]
+
+const INTERACTION_STEPS: Record<number, readonly InteractionStep[]> = {
+    9: [
+        { name: 'tag-picker-open', actions: [click("[data-picker-trigger='article-tags']")], widths: COMMON },
+        { name: 'category-nextjs', actions: [click("[data-slot='article-category-cell'][data-category-id='2']")], widths: COMMON },
+    ],
+    10: [{ name: 'status-draft', actions: [click("[data-filter='article-status'] [data-status='draft']")], widths: COMMON }],
+    12: [{ name: 'tag-picker-selected', actions: [click("[data-picker-trigger='article-tags']")], widths: COMMON }],
+    14: [
+        { name: 'condition-remove-first', actions: [click("[data-slot='article-condition-remove']")], widths: COMMON },
+        { name: 'condition-reset', actions: [click("[data-action='reset-filter']")], widths: COMMON },
+    ],
+    23: [{ name: 'toc-open', actions: [click("[data-slot='post-toc'] [data-slot='collapsible-trigger']")], widths: NARROW_TABLET }],
+    24: [
+        { name: 'comment-edit', actions: [click("[aria-label='댓글 수정']")], widths: COMMON },
+        { name: 'comment-delete-dialog', actions: [click("[aria-label='댓글 삭제']")], widths: COMMON },
+    ],
+    25: [
+        { name: 'post-admin-menu', actions: [click("[aria-label='글 관리 더보기']")], widths: COMMON },
+        { name: 'post-delete-dialog', actions: [click("[aria-label='글 관리 더보기']"), click("[data-action='delete-post']")], widths: COMMON },
+        { name: 'comment-manage-menu', actions: [click("[aria-label$='님의 댓글 관리']")], widths: COMMON },
+        {
+            name: 'comment-manage-delete-dialog',
+            actions: [click("[aria-label$='님의 댓글 관리']"), click("[data-action='delete-comment']")],
+            widths: COMMON,
+        },
+    ],
+    31: [{ name: 'draft-admin-menu', actions: [click("[aria-label='글 관리 더보기']")], widths: COMMON }],
+    40: [
+        { name: 'lightbox-open', actions: [click("[data-slot='log-image-trigger']")], widths: COMMON },
+        { name: 'lightbox-next', actions: [click("[data-slot='log-image-trigger']"), click("[aria-label='다음 이미지']")], widths: COMMON },
+        { name: 'profile-info-open', actions: [click("[data-slot='log-profile-toggle']")], widths: NARROW },
+        { name: 'load-more', actions: [click("[data-slot='log-load-more']"), wait(1200)], widths: COMMON },
+    ],
+    42: [
+        { name: 'delete-dialog', actions: [click("[data-slot='log-delete']")], widths: COMMON },
+        { name: 'composer-attach', actions: [click("[data-slot='log-attach']"), wait(1200)], widths: COMMON },
+    ],
+    48: [{ name: 'retry', actions: [click("[data-slot='log-feed-end'] button"), wait(1200)], widths: COMMON }],
+    50: [
+        { name: 'tab-preview', actions: [click("[data-slot='editor-tab-preview']")], widths: NARROW_TABLET },
+        { name: 'tab-settings', actions: [click("[data-slot='editor-tab-settings']")], widths: BELOW_XL },
+        { name: 'publish-invalid', actions: [click("[data-slot='editor-save-publish']")], widths: COMMON },
+        { name: 'category-combobox-open', actions: [click('button#editor-category')], widths: ABOVE_LG },
+    ],
+    51: [{ name: 'tab-settings', actions: [click("[data-slot='editor-tab-settings']")], widths: BELOW_XL }],
+    56: [
+        { name: 'tab-settings', actions: [click("[data-slot='editor-tab-settings']")], widths: BELOW_XL },
+        { name: 'tab-preview', actions: [click("[data-slot='editor-tab-preview']")], widths: NARROW_TABLET },
+        { name: 'tag-combobox-open', actions: [click('button#editor-tags')], widths: ABOVE_LG },
+        { name: 'image-tile-menu', actions: [click("[data-slot='editor-image-tile']")], widths: ABOVE_LG },
+        { name: 'post-delete-dialog', actions: [click("[data-slot='editor-post-delete']")], widths: ABOVE_LG },
+        {
+            name: 'image-tile-menu-mobile',
+            actions: [click("[data-slot='editor-tab-settings']"), click("[data-slot='editor-image-tile']")],
+            widths: NARROW_TABLET,
+        },
+    ],
+    57: [{ name: 'tab-preview', actions: [click("[data-slot='editor-tab-preview']")], widths: NARROW_TABLET }],
+    65: [{ name: 'retry', actions: [click("[data-slot='login-error-actions'] button"), wait(1200)], widths: COMMON }],
+}
 
 type Capture = { entry: MockScreenEntry; width: number; theme: Theme; step: InteractionStep | null }
 
@@ -251,11 +320,20 @@ const runCapture = async (browser: Browser, capture: Capture) => {
         page.on('console', (message) => {
             const isDocumentStatusLog = message.text().startsWith('Failed to load resource') && message.location().url === targetUrl
 
-            if (message.type() === 'error' && !isDocumentStatusLog) {
+            const isDevOnlyNotFoundLog = entry.expectedStatus === 404 && DEV_ONLY_NOT_FOUND_LOGS.some((fragment) => message.text().includes(fragment))
+
+            if (message.type() === 'error' && !isDocumentStatusLog && !isDevOnlyNotFoundLog) {
                 consoleErrors.push(message.text())
             }
         })
-        page.on('pageerror', (error) => consoleErrors.push(error.message))
+        page.on('pageerror', (error) => {
+            const isDevOnlyNotFoundError =
+                entry.expectedStatus === 404 && DEV_ONLY_NOT_FOUND_LOGS.some((fragment) => error.message.includes(fragment))
+
+            if (!isDevOnlyNotFoundError) {
+                consoleErrors.push(error.message)
+            }
+        })
 
         const response = await page.goto(targetUrl, { waitUntil: 'load', timeout: NAVIGATION_TIMEOUT_MS })
 

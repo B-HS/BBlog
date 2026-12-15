@@ -1,0 +1,36 @@
+import type { FC } from 'react'
+import { Marker } from '@sharpening/shadcn/components/marker'
+import type { PostListItem } from '@entities/post.type'
+import { formatDate } from '@lib/format/date'
+import { HOME_NOTICE_CELL_CLASS } from '@widgets/home/home-layout.constant'
+import { LinkRow } from '@widgets/link-row/link-row'
+import { LinkRowList } from '@widgets/link-row/link-row-list'
+import { SectionBar } from '@widgets/section-bar/section-bar'
+
+const TITLE_ID = 'home-notice-title'
+
+type HomeNoticeSectionProps = {
+    posts: readonly PostListItem[]
+    total: number
+}
+
+export const HomeNoticeSection: FC<HomeNoticeSectionProps> = ({ posts, total }) => (
+    <section data-slot='home-notice' aria-labelledby={TITLE_ID} className={HOME_NOTICE_CELL_CLASS}>
+        <SectionBar eyebrow='NOTICE' title='공지' titleId={TITLE_ID} count={total} action={{ label: '공지 전체', href: '/article?notice=true' }} />
+        <LinkRowList>
+            {posts.map((post) => (
+                <LinkRow
+                    key={post.postId}
+                    href={`/article/${post.postId}`}
+                    leading={<Marker label='NOTICE' />}
+                    title={post.title}
+                    trailing={
+                        <time dateTime={post.createdAt} className='font-mono tabular-nums'>
+                            {formatDate(post.createdAt)}
+                        </time>
+                    }
+                />
+            ))}
+        </LinkRowList>
+    </section>
+)

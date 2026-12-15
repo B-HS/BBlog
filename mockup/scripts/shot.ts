@@ -19,7 +19,7 @@ const shotArgsSchema = z.object({
     out: z.string().min(1),
     full: z.boolean().default(false),
     click: z.array(z.string().min(1)).default([]),
-    wait: z.coerce.number().int().nonnegative().default(0),
+    wait: z.coerce.number().int().nonnegative().default(800),
 })
 
 const { values } = parseArgs({
