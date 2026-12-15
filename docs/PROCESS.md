@@ -67,19 +67,20 @@
 - [x] d. 기획안: 페이지별 명세, API 변경 제안(필수 2 · 권장 6 · 선택 2), fixture 타입 계약, 시안 제작 계획 (`docs/memory/redesign-v2/04-plan.md`)
 - [x] e. 시안 앱 기반: `mockup/` 스캐폴드, Sharpening 설치(`vendor/sharpening/`), 테마, 공용 크롬, fixture, 변형 전달, 스크린샷 도구 (커밋 `60c1a83` · `83b28be`, 사용 계약 `docs/memory/redesign-v2/05-mockup-contracts.md`)
 - [x] f. 페이지 시안 1차: `/`, `/article`, `/article/[id]`, `/log`, `/write`, `/edit/[id]`, `/login`, not-found, 로딩 · 빈 상태 · 오류, 시안 목차 `/mockup` (커밋 `60be18b`, 보고 `docs/memory/redesign-v2/07-pages-report.md`)
-- [ ] g. 검증: 시안 앱 타입체크 · 빌드, 폭 · 테마별 스크린샷, Sharpening 규칙 리뷰와 수정
-- [ ] h. 루트 앱 빌드가 `mockup/` 의 영향을 받지 않는지 확인 후 커밋 · 푸시
+- [x] g. 검증: 시안 앱 타입체크 · 빌드 통과, 기본 검사 542건 · 세로선 검사 1,111건(폭 15종) · 세로가 큰 뷰포트 816건 실패 0, 독립 리뷰 지적 12건 중 9건 수정 (`docs/memory/redesign-v2/08-revision-1-report.md`)
+- [x] h. 루트 앱은 `mockup/` 의 영향을 받지 않음(루트 `tsc --noEmit` 통과, 푸시한 커밋 `2afd5b4` 의 Vercel 빌드 성공), 커밋 · 푸시
 
 ### 7-2. 수정 · 컨펌 (진행 중)
 
-- [ ] a. 검토 1차 반영 (`docs/memory/redesign-v2/06-review-round-1.md`)
-    - [ ] R1-0 푸터는 홈에만
-    - [ ] R1-1 글 목록: 필터 레일 + 목록형, 쪽 크기 24, 화면 아래에 붙는 하단 바
-    - [ ] R1-2 홈에서 주인 카드 제거
-    - [ ] R1-3 로그: 위에 프로필, 아래에 무한 스크롤 피드
-    - [ ] R1-4 본문 `max-w-4xl` 제거
-    - [ ] R1-5 세로선을 공용 트랙으로 정렬, 세로선 검사 도구 추가 (`docs/feedback/2026-12-16-collinear-lines-and-user-viewport.md`)
-    - [ ] 공통: 폭 1440 과 세로가 큰 뷰포트로 전 화면 확인
+- [x] a. 검토 1차 반영 (`docs/memory/redesign-v2/06-review-round-1.md`, 결과 `08-revision-1-report.md`)
+    - [x] R1-0 푸터는 홈에만 (ABOUT · TOOLS 두 칸과 저작권 줄)
+    - [x] R1-1 글 목록: 필터 레일 + 목록형, 쪽 크기 24, 화면 아래에 붙는 하단 바
+    - [x] R1-2 홈에서 주인 카드 제거 (왼쪽 열 488px + 최근 글 카드)
+    - [x] R1-3 로그: 위에 프로필, 아래에 무한 스크롤 피드
+    - [x] R1-4 본문 `max-w-4xl` 제거 (2560px 이상의 댓글 열 배치는 사용자 결정 대기)
+    - [x] R1-5 세로선을 공용 트랙(`mockup/lib/layout/site-track.constant.ts`)으로 정렬, 세로선 검사 도구 추가(`bun run shots --no-shots --audit-lines`) (`docs/feedback/2026-12-16-collinear-lines-and-user-viewport.md`)
+    - [x] 공통: 폭 1440 과 세로가 큰 뷰포트로 전 화면 확인
+- [ ] a-2. 검토 2차: 사용자가 수정본 확인
 - [ ] b. 기획안의 결정 대기 항목과 API 변경 제안 채택 여부 확정
 
 ### 7-3. 구현 (대기)
@@ -102,6 +103,7 @@
 - 2026-12-15: 작업 7 시작 — 첫 시도 브랜치 삭제 후 `vercel` 에서 `style/sharpening` 재생성, 첫 시도 기록 복원, 조사 · 기획 Workflow 실행.
 - 2026-12-16: 작업 7-1 e 완료 — 시안 앱 뼈대와 공용 부품(fixture · 데이터 함수, 헤더 · 푸터 · 공용 위젯, 마크다운 본문, 시안 목차, 스크린샷 도구). 시안 앱 typecheck · build 통과, 루트 tsc 는 `mockup/` 을 읽지 않음. 페이지 5묶음 제작 Workflow 실행.
 - 2026-12-16: 작업 7-1 f 완료 — 페이지 시안 1차(타입체크 · 빌드 통과, 전체 URL 검사 526건 실패 0). 제작 중 사용자 검토 의견 6건 접수, 수정 Workflow 실행(공용 트랙 · 세로선 검사 도구 -> 화면 5묶음 -> 독립 리뷰 -> 수정 · 통합).
+- 2026-12-16: 검토 1차 반영 완료 — 세로선을 공용 트랙으로 정렬, 홈 · 목록 · 로그 · 상세 · 에디터 · 로그인 재구성. 시안 앱 typecheck · build 통과, 세로선 검사 1,111건 실패 0(예외 0). 사용자 결정 대기 항목은 `08-revision-1-report.md` 마지막 절과 `04-plan.md` 8절.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
