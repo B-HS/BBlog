@@ -80,8 +80,23 @@
     - [x] R1-4 본문 `max-w-4xl` 제거 (2560px 이상의 댓글 열 배치는 사용자 결정 대기)
     - [x] R1-5 세로선을 공용 트랙(`mockup/lib/layout/site-track.constant.ts`)으로 정렬, 세로선 검사 도구 추가(`bun run shots --no-shots --audit-lines`) (`docs/feedback/2026-12-16-collinear-lines-and-user-viewport.md`)
     - [x] 공통: 폭 1440 과 세로가 큰 뷰포트로 전 화면 확인
-- [ ] a-2. 검토 2차: 사용자가 수정본 확인
+- [ ] a-2. 검토 2차 반영 (`docs/memory/redesign-v2/09-review-round-2.md`)
+    - [ ] R2-1 상세의 왼쪽 패널(작성자 카드 · 이전/다음 · 같은 카테고리 글) 폭을 488px 에서 레일 폭 256px(`WRITTEN` 칸과 같은 폭)로 줄이기. 아직 반영하지 않았다
+    - [x] R2-2 글쓰기 진입점은 변경 없음(admin 헤더의 `글쓰기` 셀 유지, 아바타 메뉴에는 넣지 않음)
+- [ ] a-3. 1차 반영 보고에서 물은 세 가지에 대한 답: 2560px 이상 상세의 댓글 열, 로그인 왼쪽 열의 빈 곳, 2560px 이상 로그 행 (`08-revision-1-report.md` 마지막 절의 '남은 문제'. 답이 없으면 지금 상태 유지)
 - [ ] b. 기획안의 결정 대기 항목과 API 변경 제안 채택 여부 확정
+
+### 다음 세션에서 이어 갈 때 (2026-12-16 인계)
+
+- 상태: 브랜치 `style/sharpening` 은 원격과 같다. 시안 앱의 마지막 검증 상태는 커밋 `dfe951b`(타입체크 · 빌드 통과, 세로선 검사 1,111건 실패 0)이고, 그 뒤로는 문서만 바뀌었다. 진행 중인 Workflow 와 개발 서버는 없다.
+- 바로 할 일: 7-2 a-2 의 R2-1. 지시 내용은 `09-review-round-2.md` 2절에 있다. 고칠 곳은 `mockup/widgets/post-detail/`, `mockup/widgets/owner/`, `mockup/app/(site)/article/[id]/` 이다.
+- 시안 보기: `cd mockup && bun run dev` 뒤 `http://localhost:3100/mockup`. 처음이면 `cd mockup && bun install`.
+- 검증 명령(`mockup/` 에서, 개발 서버가 떠 있어야 한다): `bun run typecheck`, `bun run build`, `bun run shots --no-shots`(기본 검사), `bun run shots --no-shots --audit-lines`(세로선, 폭 15종), `bun run shots --viewport-shots`(세로가 큰 화면). 한 화면만 볼 때는 `bun run shot --url '/article/41?as=guest' --width 1440 --height 900 --theme dark --out screenshots/tmp/a.png --audit-lines`.
+- 읽는 순서: `docs/acknowledge/2026-12-15-redesign-v2.md`(지시와 결정) -> `docs/memory/redesign-v2/04-plan.md`(기획안) -> `06` · `09`(검토 의견. 기획안보다 우선) -> `08`(공용 트랙 · 검사 도구의 사용 계약과 남은 문제) -> `docs/feedback/2026-12-16-collinear-lines-and-user-viewport.md`.
+- 작업 방식: 메인 세션은 오케스트레이션만 하고 실작업은 Workflow 의 opus · sonnet 에이전트가 한다. Agent 도구의 서브에이전트는 쓰지 않는다(합의 문서의 사용자 지시 4).
+- 화면 확인 기준: 사용자 화면은 폭 약 1440px, 세로 900px 초과다. 세로선이 몇 px 어긋난 것, 화면 아래의 빈 영역, 폭 제한으로 한쪽이 빈 화면을 결함으로 본다.
+- 남은 정리: `mockup/mockup/`(잘못된 위치의 빌드 산출물, gitignore 대상)은 `rm -rf` 가 권한 규칙으로 막혀 사용자가 직접 지워야 한다. 루트의 `AGENTS.md` 는 `next dev` 가 만든 미추적 파일이다.
+- 컨펌 뒤: 시안 목차(`/mockup`) 아래의 b-hub 변경 제안 10건과 기획안 8절의 결정 대기 11건을 정하고 7-3 구현으로 간다.
 
 ### 7-3. 구현 (대기)
 
@@ -104,6 +119,7 @@
 - 2026-12-16: 작업 7-1 e 완료 — 시안 앱 뼈대와 공용 부품(fixture · 데이터 함수, 헤더 · 푸터 · 공용 위젯, 마크다운 본문, 시안 목차, 스크린샷 도구). 시안 앱 typecheck · build 통과, 루트 tsc 는 `mockup/` 을 읽지 않음. 페이지 5묶음 제작 Workflow 실행.
 - 2026-12-16: 작업 7-1 f 완료 — 페이지 시안 1차(타입체크 · 빌드 통과, 전체 URL 검사 526건 실패 0). 제작 중 사용자 검토 의견 6건 접수, 수정 Workflow 실행(공용 트랙 · 세로선 검사 도구 -> 화면 5묶음 -> 독립 리뷰 -> 수정 · 통합).
 - 2026-12-16: 검토 1차 반영 완료 — 세로선을 공용 트랙으로 정렬, 홈 · 목록 · 로그 · 상세 · 에디터 · 로그인 재구성. 시안 앱 typecheck · build 통과, 세로선 검사 1,111건 실패 0(예외 0). 사용자 결정 대기 항목은 `08-revision-1-report.md` 마지막 절과 `04-plan.md` 8절.
+- 2026-12-16: 검토 2차 의견 2건 접수(`09-review-round-2.md`). R2-2 는 변경 없음으로 정리, R2-1 은 Workflow 를 시작했다가 사용자의 세션 전환 요청으로 멈췄다(파일 변경 없음). 인계 내용을 위 '다음 세션에서 이어 갈 때'에 기록.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
