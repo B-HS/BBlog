@@ -55,6 +55,32 @@
 - [x] f. 배포 실패 대응 — Vercel bun 1.3.14 가 lockfileVersion 2 를 못 읽어 락파일 무시·next 16.3.4 로 상승·빌드 실패. v1 형식으로 재생성해 커밋 4fb4dfa (상세: [docs/bug/2026-09-06-vercel-bun-lockfile-version.md](./bug/2026-09-06-vercel-bun-lockfile-version.md))
 - [ ] g. 배포 후 Vercel 대시보드에서 Analytics 페이지뷰 수집 확인 (사용자)
 
+## 작업 7 — Sharpening 재디자인 v2 (2026-12-15 ~, 브랜치 style/sharpening)
+
+> 합의: [docs/acknowledge/2026-12-15-redesign-v2.md](./acknowledge/2026-12-15-redesign-v2.md). 순서는 시안 -> 수정 · 컨펌 -> 구현(b-hub API 포함). 메인 세션은 오케스트레이션, 실작업은 Workflow 의 opus · sonnet 에이전트.
+
+### 7-1. 시안 (진행 중)
+
+- [x] a. 기존 `style/sharpening` 브랜치 삭제(로컬 `640bec9`, 원격 `c98df3a`), `vercel` 에서 같은 이름으로 새 브랜치 생성
+- [x] b. 첫 시도의 결정 · QA 기록을 `docs/history/2026-12-09-sharpening-first-attempt/` 로 복원
+- [x] c. 조사 3종: bblog 화면 현황, b-hub 블로그 API, Sharpening 브리프 (`docs/memory/redesign-v2/01~03`)
+- [x] d. 기획안: 페이지별 명세, API 변경 제안(필수 2 · 권장 6 · 선택 2), fixture 타입 계약, 시안 제작 계획 (`docs/memory/redesign-v2/04-plan.md`)
+- [ ] e. 시안 앱 기반: `mockup/` 스캐폴드, Sharpening 설치(`vendor/sharpening/`), 테마, 공용 크롬, fixture, 변형 파서, 스크린샷 스크립트
+- [ ] f. 페이지 시안: `/`, `/article`, `/article/[id]`, `/log`, `/write`, `/edit/[id]`, `/login`, not-found, 로딩 · 빈 상태 · 오류, 시안 목차 `/mockup`
+- [ ] g. 검증: 시안 앱 타입체크 · 빌드, 폭 · 테마별 스크린샷, Sharpening 규칙 리뷰와 수정
+- [ ] h. 루트 앱 빌드가 `mockup/` 의 영향을 받지 않는지 확인 후 커밋 · 푸시
+
+### 7-2. 수정 · 컨펌 (대기)
+
+- [ ] a. 사용자 검토 의견 반영
+- [ ] b. 기획안의 결정 대기 항목과 API 변경 제안 채택 여부 확정
+
+### 7-3. 구현 (대기)
+
+- [ ] a. b-hub API 추가 · 수정
+- [ ] b. bblog 루트 앱에 Sharpening 적용, 시안 위젯 이전, 실제 API 연결
+- [ ] c. 검증 후 두 저장소 함께 푸시, `mockup/` 제거
+
 ## 진행 로그
 
 - 2026-07-10: 정찰 완료(기준선 tsc PASS · 테스트 없음), 합의 문서 기록, 체크리스트 작성.
@@ -66,6 +92,7 @@
 - 2026-09-06: 작업 5(에디터 undo undefined 버그) 완료 — use-history ref 재작성 + 단축키 중복 제거 + edit 페이지 초기화 게이트. 하네스 재현·검증, tsc/prettier/build 통과. 커밋 4599bc8(fix) + docs 커밋, PR 로 vercel 에 머지.
 - 2026-09-06: 작업 6 완료 — Analytics 컴포넌트 추가, bun 전환(lockfile 마이그레이션), @vercel/analytics 2.0.1. tsc/prettier/bun run build 통과. 커밋 d43c1b6 + 83dee78 + docs, vercel 직접 푸시.
 - 2026-09-06: bun 전환 후 Vercel 배포 실패(lockfileVersion 2 미지원) → bun.lock 을 v1 로 재생성, 커밋 4fb4dfa. 운영 규칙: bun.lock 은 lockfileVersion 1 유지.
+- 2026-12-15: 작업 7 시작 — 첫 시도 브랜치 삭제 후 `vercel` 에서 `style/sharpening` 재생성, 첫 시도 기록 복원, 조사 · 기획 Workflow 실행.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
