@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@import '@sharpening/shadcn/theme';
+@import '@sharpening/css/reset';
+@import '@sharpening/css/layout';
+@import '@sharpening/css/components';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css' layer(base);
+@import '@fontsource/jetbrains-mono/400.css' layer(base);
+@import '@fontsource/jetbrains-mono/500.css' layer(base);
+@import '@fontsource/jetbrains-mono/600.css' layer(base);
