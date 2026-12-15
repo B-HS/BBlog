@@ -19,29 +19,28 @@ export const PostDetailPageBar: FC<PostDetailPageBarProps> = ({ post, isAdmin = 
     const trailItems = post?.categoryName
         ? [LIST_TRAIL_ITEM, { label: post.categoryName, href: `/article?categoryId=${post.categoryId}` }]
         : [LIST_TRAIL_ITEM]
-    const actions =
-        post && isAdmin ? (
-            <>
-                <Button
-                    asChild
-                    variant='ghost'
-                    size='bar-sm'
-                    className='w-10 border-s border-border px-0 text-muted-foreground hover:text-foreground sm:w-auto sm:px-3.5'>
-                    <Link href={`/edit/${post.postId}`} aria-label='글 수정'>
-                        <PenLine aria-hidden='true' />
-                        <span className='hidden sm:inline'>수정</span>
-                    </Link>
-                </Button>
-                <PostAdminMenu
-                    postId={post.postId}
-                    initialFlags={{ isNotice: post.isNotice, isComment: post.isComment, isHide: post.isHide }}
-                    commentCount={post.commentCount ?? 0}
-                />
-            </>
-        ) : undefined
 
     return (
-        <PageBar eyebrow='ARTICLE' actions={actions}>
+        <PageBar
+            eyebrow='ARTICLE'
+            endActions={
+                post && isAdmin
+                    ? [
+                          <Button key='edit' asChild variant='ghost' size='bar-sm' className='text-muted-foreground hover:text-foreground'>
+                              <Link href={`/edit/${post.postId}`} aria-label='글 수정'>
+                                  <PenLine aria-hidden='true' />
+                                  <span className='hidden sm:inline'>수정</span>
+                              </Link>
+                          </Button>,
+                          <PostAdminMenu
+                              key='more'
+                              postId={post.postId}
+                              initialFlags={{ isNotice: post.isNotice, isComment: post.isComment, isHide: post.isHide }}
+                              commentCount={post.commentCount ?? 0}
+                          />,
+                      ]
+                    : undefined
+            }>
             <PageBarTrail items={trailItems} back={BACK_LINK} />
         </PageBar>
     )

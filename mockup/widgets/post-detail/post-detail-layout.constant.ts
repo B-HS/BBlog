@@ -1,11 +1,23 @@
-export const POST_DETAIL_BAND_CLASS_NAME = 'grid min-w-0 gap-px bg-border xl:grid-cols-12'
+import { cn } from '@sharpening/shadcn/lib/cn'
+import { SITE_SPLIT } from '@lib/layout/site-track.constant'
 
-export const POST_DETAIL_SPAN_CLASS_NAME = {
-    HEAD: 'xl:col-span-8 4xl:col-span-6 5xl:col-span-4',
-    FACTS: 'xl:col-span-4 4xl:col-span-6 5xl:col-span-8',
-    BODY: 'xl:col-span-8 4xl:col-span-6 4xl:row-start-1 5xl:col-span-4',
-    COMMENTS: 'xl:col-span-12 4xl:col-span-3 4xl:col-start-7 4xl:row-start-1 5xl:col-span-4 5xl:col-start-5',
-    ASIDE: 'xl:col-span-4 4xl:col-span-3 4xl:col-start-10 4xl:row-start-1 5xl:col-span-4 5xl:col-start-9',
+export const POST_DETAIL_GRID_CLASS_NAME = cn(
+    'grid min-w-0 flex-1 grid-rows-[auto_auto_auto_1fr] gap-px bg-border lg:grid-rows-[auto_1fr]',
+    'lg:grid-cols-[calc(var(--sp-dim-sidebar-width)_-_var(--sp-space-gutter))_minmax(0,1fr)]',
+    SITE_SPLIT.XL_RAIL_CELL_GRID,
+)
+
+export const POST_DETAIL_AREA_CLASS_NAME = {
+    BODY: 'lg:col-start-2 lg:row-start-1',
+    ASIDE: 'lg:col-start-1 lg:row-span-2 lg:row-start-1',
+    COMMENTS: 'lg:col-start-2 lg:row-start-2',
 } as const
 
+export const POST_DETAIL_ASIDE_CLASS_NAME = 'flex min-w-0 flex-col bg-sidebar'
+export const POST_DETAIL_ASIDE_STICKY_CLASS_NAME = 'flex min-w-0 flex-col border-border bg-card lg:sticky lg:top-header lg:border-b'
+
+export const POST_DETAIL_RAIL_CLASS_NAME = 'hidden w-10 shrink-0 border-s border-border bg-sidebar lg:block'
+
 export const POST_DETAIL_BODY_SLOT = 'post-detail-body'
+
+export const POST_DETAIL_PAGE_ID = 'article-detail'

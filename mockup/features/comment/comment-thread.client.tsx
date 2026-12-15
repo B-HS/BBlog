@@ -2,18 +2,18 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { TriangleAlert } from 'lucide-react'
-import { useState, type FC } from 'react'
+import { use, useState, type FC, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import type { z } from 'zod'
 import { Alert, AlertDescription, AlertTitle } from '@sharpening/shadcn/components/alert'
 import { Empty } from '@sharpening/shadcn/components/empty'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import { CommentClosedNotice } from '@features/comment/comment-closed-notice'
+import { CommentCountContext } from '@features/comment/comment-count-context.client'
 import { CommentForm } from '@features/comment/comment-form.client'
 import type { commentFormSchema } from '@features/comment/comment-form-schema'
 import { CommentItem } from '@features/comment/comment-item.client'
 import { CommentListSkeleton } from '@features/comment/comment-list-skeleton'
-import { CommentSectionBar } from '@features/comment/comment-section-bar'
 import { CommentSignInPrompt } from '@features/comment/comment-sign-in-prompt'
 import { COMMENT_MOCK_LATENCY_MS, COMMENT_SECTION_ID, COMMENT_TITLE_ID, COMMENT_TOAST } from '@features/comment/comment.constant'
 import type { CommentView, CommentViewer } from '@features/comment/comment-view.type'
@@ -25,6 +25,7 @@ import { MOCK_QUERY_KEY, type MockState } from '@lib/mock/variant.constant'
 type CommentFormValues = z.infer<typeof commentFormSchema>
 
 type CommentThreadProps = {
+    sectionBar: ReactNode
     initialComments: readonly CommentView[]
     viewer: CommentViewer | null
     isClosed: boolean
@@ -40,12 +41,13 @@ const KST_SUFFIX = '+09:00'
 
 const waitForMockLatency = () => new Promise((resolve) => setTimeout(resolve, COMMENT_MOCK_LATENCY_MS))
 
-export const CommentThread: FC<CommentThreadProps> = ({ initialComments, viewer, isClosed, blockState, signInHref, className }) => {
+export const CommentThread: FC<CommentThreadProps> = ({ sectionBar, initialComments, viewer, isClosed, blockState, signInHref, className }) => {
     const [comments, setComments] = useState(initialComments)
 
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
+    const commentCount = use(CommentCountContext)
 
     const isLoading = blockState === 'loading'
     const isError = blockState === 'error'
@@ -70,6 +72,7 @@ export const CommentThread: FC<CommentThreadProps> = ({ initialComments, viewer,
             isEdited: false,
         }
         setComments((previous) => [created, ...previous])
+        commentCount.changeCount(1)
         toast.success(COMMENT_TOAST.CREATED)
     }
 
@@ -88,6 +91,7 @@ export const CommentThread: FC<CommentThreadProps> = ({ initialComments, viewer,
     const handleDelete = async (commentId: number) => {
         await waitForMockLatency()
         setComments((previous) => previous.filter((item) => item.commentId !== commentId))
+        commentCount.changeCount(-1)
         toast.success(COMMENT_TOAST.DELETED)
     }
 
@@ -127,7 +131,7 @@ export const CommentThread: FC<CommentThreadProps> = ({ initialComments, viewer,
                 <Empty
                     title='아직 댓글이 없습니다'
                     description={isClosed ? '댓글이 닫힌 글입니다.' : '첫 댓글을 남겨 주세요.'}
-                    className='min-h-36'
+                    className='min-h-36 flex-1'
                 />
             )
         }
@@ -155,14 +159,14 @@ export const CommentThread: FC<CommentThreadProps> = ({ initialComments, viewer,
             aria-busy={isLoading}
             data-slot='comment-thread'
             className={cn('flex min-w-0 flex-col bg-card', className)}>
-            <CommentSectionBar count={isListReady ? comments.length : undefined} isCounting={isLoading} />
-            <div className='flex flex-1 flex-col gap-px bg-border xl:grid xl:grid-cols-12 4xl:flex'>
-                <div data-slot='comment-composer' className='min-w-0 bg-card xl:col-span-4 xl:col-start-9 xl:row-start-1'>
-                    <div className='xl:sticky xl:top-header'>{composer()}</div>
-                </div>
-                <div data-slot='comment-list' className='flex min-w-0 flex-1 flex-col bg-card xl:col-span-8 xl:row-start-1'>
-                    {list()}
-                </div>
+            <CommentCountContext value={{ ...commentCount, count: isListReady ? comments.length : undefined, isCounting: isLoading }}>
+                {sectionBar}
+            </CommentCountContext>
+            <div data-slot='comment-composer' className='min-w-0 border-b border-border'>
+                {composer()}
+            </div>
+            <div data-slot='comment-list' className='flex min-w-0 flex-1 flex-col'>
+                {list()}
             </div>
         </section>
     )

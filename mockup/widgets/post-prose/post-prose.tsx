@@ -7,7 +7,7 @@ type PostProseProps = {
 }
 
 export const PostProse: FC<PostProseProps> = ({ children, className }) => (
-    <div data-slot='post-prose' className={cn('sp-prose min-w-0 max-w-4xl', className)}>
+    <div data-slot='post-prose' className={cn('sp-prose min-w-0', className)}>
         {children}
     </div>
 )

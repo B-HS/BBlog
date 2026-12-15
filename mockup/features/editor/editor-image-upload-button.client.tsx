@@ -3,7 +3,9 @@
 import { useRef, type ChangeEvent, type FC } from 'react'
 import { Upload } from 'lucide-react'
 import { Button } from '@sharpening/shadcn/components/button'
+import { cn } from '@sharpening/shadcn/lib/cn'
 import { useEditorSession } from '@features/editor/use-editor-session'
+import { SITE_TRACK } from '@lib/layout/site-track.constant'
 
 export const EditorImageUploadButton: FC = () => {
     const inputRef = useRef<HTMLInputElement>(null)
@@ -33,11 +35,12 @@ export const EditorImageUploadButton: FC = () => {
                 variant='ghost'
                 size='bar-sm'
                 data-slot='editor-image-upload'
+                aria-label='이미지 올리기'
                 disabled={imageListState !== 'ready'}
                 onClick={() => inputRef.current?.click()}
-                className='border-s border-border px-3.5 text-muted-foreground hover:text-foreground'>
+                className={cn('border-s border-border text-muted-foreground hover:text-foreground', SITE_TRACK.TEXT)}>
                 <Upload aria-hidden='true' />
-                이미지 올리기
+                <span className='hidden sm:inline'>올리기</span>
             </Button>
         </>
     )

@@ -78,7 +78,7 @@ export const PostAdminMenu: FC<PostAdminMenuProps> = ({ postId, initialFlags, co
                         variant='ghost'
                         size='bar-icon'
                         aria-label='글 관리 더보기'
-                        className='border-s border-border text-muted-foreground hover:text-foreground'>
+                        className='text-muted-foreground hover:text-foreground'>
                         {pendingFlag ? <Spinner label='저장 중' className='size-3.5' /> : <Ellipsis aria-hidden='true' className='size-4' />}
                     </Button>
                 </DropdownMenuTrigger>

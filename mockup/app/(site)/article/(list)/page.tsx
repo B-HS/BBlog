@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { getCategoryList } from '@entities/category.mock'
 import { getTagList } from '@entities/tag.mock'
 import { parseArticleListQuery } from '@features/article-list/parse-article-list-query'
+import { SiteMain } from '@lib/layout/site-main'
 import { getMockVariant } from '@lib/mock/variant'
 import { ARTICLE_LIST_PAGE_BAR } from '@widgets/article-list/article-list-page.constant'
 import { ArticleListSkeleton } from '@widgets/article-list/article-list-skeleton'
 import { ArticleListView } from '@widgets/article-list/article-list-view'
-import { SitePageFrame } from '@widgets/article-list/site-page-frame'
 import { PageBar } from '@widgets/page-bar/page-bar'
 import { RouteErrorPanel } from '@widgets/state/route-error-panel'
 
@@ -36,10 +36,10 @@ const ArticleListPage = async ({ searchParams }: PageProps<'/article'>) => {
 
     if (state === 'error') {
         return (
-            <SitePageFrame>
+            <SiteMain data-page='article-list'>
                 <PageBar eyebrow={ARTICLE_LIST_PAGE_BAR.EYEBROW} title={ARTICLE_LIST_PAGE_BAR.TITLE} />
                 <RouteErrorPanel />
-            </SitePageFrame>
+            </SiteMain>
         )
     }
 

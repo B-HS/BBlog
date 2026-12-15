@@ -24,7 +24,7 @@ export class EditorPreviewBoundary extends Component<EditorPreviewBoundaryProps,
         if (!this.state.hasError) return this.props.children
 
         return (
-            <Alert variant='warning' className='max-w-4xl gap-1.5'>
+            <Alert variant='warning' className='gap-1.5'>
                 <p className='flex items-center gap-1.5 text-xs leading-none font-semibold text-foreground [&_svg]:block [&_svg]:size-3.5 [&_svg]:shrink-0'>
                     <TriangleAlert aria-hidden='true' className='text-warning' />
                     미리보기를 그리지 못했습니다

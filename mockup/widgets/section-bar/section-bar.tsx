@@ -5,15 +5,18 @@ import { Button } from '@sharpening/shadcn/components/button'
 import { Typography } from '@sharpening/shadcn/components/typography'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import { CountText } from '@features/state/count-text'
+import { SITE_TRACK } from '@lib/layout/site-track.constant'
+
+const DEFAULT_ACTION_LABEL = '전체'
 
 type SectionBarProps = {
     title: string
     titleId?: string
     headingTag?: 'h2' | 'h3'
     eyebrow?: string
-    count?: number
+    count?: ReactNode
     countUnit?: string
-    action?: { label: string; href: string }
+    action?: { href: string; label?: string; ariaLabel?: string }
     end?: ReactNode
     className?: string
 }
@@ -39,23 +42,23 @@ export const SectionBar: FC<SectionBarProps> = ({
             <Heading id={titleId} className='min-w-0 truncate text-xs leading-normal font-semibold text-foreground'>
                 {title}
             </Heading>
-            {count === undefined ? null : <CountText value={count} unit={countUnit} />}
+            {typeof count === 'number' ? <CountText value={count} unit={countUnit} /> : count}
         </div>
         {action || end ? (
             <div className='flex shrink-0 items-stretch'>
+                {end}
                 {action ? (
                     <Button
                         asChild
                         variant='ghost'
                         size='bar-sm'
-                        className='border-s border-border px-3.5 text-muted-foreground hover:text-foreground'>
-                        <Link href={action.href}>
-                            {action.label}
+                        className={cn('border-s border-border px-1.5 text-muted-foreground hover:text-foreground', SITE_TRACK.LINK)}>
+                        <Link href={action.href} aria-label={action.ariaLabel}>
+                            <span className='min-w-0 truncate'>{action.label ?? DEFAULT_ACTION_LABEL}</span>
                             <ArrowRight aria-hidden='true' className='size-3' />
                         </Link>
                     </Button>
                 ) : null}
-                {end}
             </div>
         ) : null}
     </div>

@@ -32,9 +32,7 @@ export const EditorInspector: FC<EditorInspectorProps> = ({ post, commentCount }
 
     return (
         <VirtualScroll mode='container' className={cn('flex-1', EDITOR_LAYOUT_CLASS.SCROLL)} viewportClassName={EDITOR_LAYOUT_CLASS.SCROLL_VIEWPORT}>
-            <div
-                data-slot='editor-inspector'
-                className='grid grid-cols-1 gap-px bg-border md:grid-cols-[var(--sp-dim-sidebar-width)_minmax(0,1fr)] lg:grid-cols-1 5xl:grid-cols-2 md:[&>section:last-child:nth-child(odd)]:col-span-2 lg:[&>section:last-child:nth-child(odd)]:col-span-1 5xl:[&>section:last-child:nth-child(odd)]:col-span-2'>
+            <div data-slot='editor-inspector' className={EDITOR_LAYOUT_CLASS.INSPECTOR_GRID}>
                 <section aria-labelledby='editor-section-classify' className={SECTION_CLASS_NAME}>
                     <SectionBar eyebrow='01' title='분류' titleId='editor-section-classify' />
                     <div className='flex flex-col gap-4 p-3.5'>
@@ -58,9 +56,9 @@ export const EditorInspector: FC<EditorInspectorProps> = ({ post, commentCount }
                             titleId='editor-section-info'
                             action={{ label: '글 보기', href: `/article/${post.postId}` }}
                         />
-                        <dl className='grid grid-cols-3 gap-px border-b border-border bg-border'>
+                        <dl className='flex flex-col'>
                             {facts.map((fact) => (
-                                <div key={fact.label} className='flex min-w-0 flex-col gap-1.5 bg-card px-3.5 py-2.5'>
+                                <div key={fact.label} className='flex min-w-0 items-center justify-between gap-3 border-b border-border px-3.5 py-2'>
                                     <Typography asChild variant='eyebrow' className='font-mono'>
                                         <dt>{fact.label}</dt>
                                     </Typography>

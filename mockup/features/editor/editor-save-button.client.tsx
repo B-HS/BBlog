@@ -10,13 +10,12 @@ import { useEditorSession } from '@features/editor/use-editor-session'
 type EditorSaveButtonProps = {
     intent: SaveIntent
     label: string
-    mobileLabel?: string
+    visibleLabel?: string
     icon: ReactNode
     variant: 'outline' | 'signal'
-    isLabelHiddenOnMobile?: boolean
 }
 
-export const EditorSaveButton: FC<EditorSaveButtonProps> = ({ intent, label, mobileLabel, icon, variant, isLabelHiddenOnMobile = false }) => {
+export const EditorSaveButton: FC<EditorSaveButtonProps> = ({ intent, label, visibleLabel, icon, variant }) => {
     const { savingIntent, requestSave } = useEditorSession()
 
     const isSavingThis = savingIntent === intent
@@ -26,24 +25,16 @@ export const EditorSaveButton: FC<EditorSaveButtonProps> = ({ intent, label, mob
         <Button
             type='button'
             variant={variant}
-            size='bar-sm'
+            size={visibleLabel ? 'bar-sm' : 'bar-icon'}
             data-slot={`editor-save-${intent}`}
+            aria-label={label}
             aria-busy={isSavingThis}
             aria-disabled={isSavingThis}
             disabled={isSavingOther}
             onClick={() => requestSave(intent)}
-            className={cn('border-s border-border px-3.5', isSavingThis && 'cursor-progress')}>
+            className={cn(isSavingThis && 'cursor-progress')}>
             {isSavingThis ? <Spinner aria-hidden='true' className='size-3.5 text-current' /> : icon}
-            {mobileLabel ? (
-                <>
-                    <span aria-hidden='true' className='sm:hidden'>
-                        {mobileLabel}
-                    </span>
-                    <span className='max-sm:sr-only'>{label}</span>
-                </>
-            ) : (
-                <span className={cn(isLabelHiddenOnMobile && 'max-sm:sr-only')}>{label}</span>
-            )}
+            {visibleLabel ? <span className='hidden sm:inline'>{visibleLabel}</span> : null}
         </Button>
     )
 }

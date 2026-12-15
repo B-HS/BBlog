@@ -41,10 +41,12 @@ const HOW_TO_CELLS = [
     },
 ] as const
 
-export const MockupHowTo: FC = () => (
-    <section className='border-b border-border'>
+type MockupHowToProps = { id: string }
+
+export const MockupHowTo: FC<MockupHowToProps> = ({ id }) => (
+    <section id={id} className='min-w-0 border-b border-border last:border-b-0'>
         <MockupSectionBar eyebrow='HOW TO' title='시안 보는 법' end={<span className='font-mono'>?as · ?state · ?block</span>} />
-        <div className='grid gap-px bg-border sm:grid-cols-2 xl:grid-cols-4'>
+        <div className='grid gap-px bg-border lg:grid-cols-2'>
             {HOW_TO_CELLS.map((cell) => (
                 <div key={cell.eyebrow} className='flex min-w-0 flex-col gap-3 bg-card p-4'>
                     <div className='flex items-baseline justify-between gap-2'>

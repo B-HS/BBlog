@@ -33,7 +33,9 @@ export const PostRelatedList: FC<PostRelatedListProps> = async ({ post, classNam
                 eyebrow='MORE IN'
                 title={post.categoryName}
                 titleId={RELATED_TITLE_ID}
-                action={{ label: `${pagination.total}편 전체`, href: `/article?categoryId=${post.categoryId}` }}
+                count={pagination.total}
+                countUnit='편'
+                action={{ href: `/article?categoryId=${post.categoryId}`, ariaLabel: `${post.categoryName} 글 전체` }}
             />
             <LinkRowList>
                 {related.map((item) => (

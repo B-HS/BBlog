@@ -6,17 +6,19 @@ import { MockupSectionBar } from '@widgets/mockup-index/mockup-section-bar'
 
 const countScreensUsing = (apiId: MockApiId) => MOCK_SCREENS.filter((screen) => screen.apiIds.some((item) => item === apiId)).length
 
-export const MockupApiSection: FC = () => (
-    <section data-slot='mockup-api-section' className='min-w-0 border-b border-border last:border-b-0'>
+type MockupApiSectionProps = { id: string }
+
+export const MockupApiSection: FC<MockupApiSectionProps> = ({ id }) => (
+    <section id={id} data-slot='mockup-api-section' className='min-w-0 border-b border-border last:border-b-0'>
         <MockupSectionBar eyebrow='API' title='API 변경 제안' count={MOCK_API_PROPOSALS.length} end={<span className='font-mono'>b-hub</span>} />
-        <div className='grid gap-px border-b border-border bg-border sm:grid-cols-3'>
+        <ul className='flex flex-col border-b border-border'>
             {MOCK_API_PRIORITY_DEFINITIONS.map((item) => (
-                <div key={item.priority} className='flex min-w-0 flex-col items-start gap-2 bg-card px-3.5 py-3'>
-                    <MockupPriorityBadge priority={item.priority} />
-                    <p className='text-xs leading-relaxed text-muted-foreground'>{item.definition}</p>
-                </div>
+                <li key={item.priority} className='flex min-w-0 items-start gap-3 border-b border-border px-3.5 py-2.5 last:border-b-0'>
+                    <MockupPriorityBadge priority={item.priority} className='shrink-0' />
+                    <p className='min-w-0 text-xs leading-relaxed text-muted-foreground'>{item.definition}</p>
+                </li>
             ))}
-        </div>
+        </ul>
         <Table className='table-fixed min-w-250'>
             <TableHeader>
                 <TableRow>

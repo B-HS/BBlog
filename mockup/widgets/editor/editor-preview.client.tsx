@@ -1,11 +1,13 @@
 'use client'
 
 import { useDeferredValue, type FC } from 'react'
+import { FileText } from 'lucide-react'
 import { useFormContext, useWatch } from 'react-hook-form'
+import { Empty } from '@sharpening/shadcn/components/empty'
 import { Typography } from '@sharpening/shadcn/components/typography'
 import { VirtualScroll } from '@sharpening/shadcn/components/virtual-scroll'
 import { cn } from '@sharpening/shadcn/lib/cn'
-import { createExcerpt, countReadingMinutes } from '@entities/post-summary.util'
+import { countReadingMinutes } from '@entities/post-summary.util'
 import type { EditorFormValues } from '@features/editor/editor-form.schema'
 import { EDITOR_LAYOUT_CLASS } from '@features/editor/editor-layout-class.constant'
 import { EditorPreviewBoundary } from '@features/editor/editor-preview-boundary.client'
@@ -32,7 +34,7 @@ export const EditorPreview: FC = () => {
 
     return (
         <>
-            <div data-slot='editor-preview-bar' className={cn(EDITOR_LAYOUT_CLASS.PANE_BAR, 'hidden xl:flex')}>
+            <div data-slot='editor-preview-bar' className={cn(EDITOR_LAYOUT_CLASS.PANE_BAR, EDITOR_LAYOUT_CLASS.PANE_BAR_VISIBILITY)}>
                 <Typography asChild variant='eyebrow' className='font-mono'>
                     <span>PREVIEW</span>
                 </Typography>
@@ -42,7 +44,7 @@ export const EditorPreview: FC = () => {
                 mode='container'
                 className={cn('flex-1', EDITOR_LAYOUT_CLASS.SCROLL)}
                 viewportClassName={EDITOR_LAYOUT_CLASS.SCROLL_VIEWPORT}>
-                <div data-slot='editor-preview' className='flex flex-col'>
+                <div data-slot='editor-preview' className='flex flex-1 flex-col'>
                     <PostHead
                         titleTag='h2'
                         isPreview
@@ -55,19 +57,24 @@ export const EditorPreview: FC = () => {
                             isNotice,
                             isHide,
                             isPublished: savedPost.status === 'published',
-                            excerpt: createExcerpt(deferredDescription),
                             readingMinutes: countReadingMinutes(deferredDescription),
                         }}
                     />
-                    <article className='min-w-0 border-t border-border bg-card p-4 sm:p-6'>
+                    <article className='flex min-w-0 flex-1 flex-col border-t border-border bg-card p-4 sm:p-6'>
                         {hasBody ? (
                             <EditorPreviewBoundary resetKey={deferredDescription}>
                                 <PostProse>{renderMarkdown(deferredDescription).content}</PostProse>
                             </EditorPreviewBoundary>
                         ) : (
-                            <p className='text-xs text-muted-foreground'>본문을 쓰면 여기에 결과가 보입니다.</p>
+                            <Empty
+                                data-slot='editor-preview-empty'
+                                icon={<FileText aria-hidden='true' className='size-5' />}
+                                title='본문이 비어 있습니다'
+                                description='본문을 쓰면 여기에 결과가 보입니다.'
+                                className='flex-1 p-0'
+                            />
                         )}
-                        {tags.length > 0 && <PostTagList tags={tags} isPreview className='mt-10 max-w-4xl' />}
+                        {tags.length > 0 && <PostTagList tags={tags} isPreview className='mt-10' />}
                     </article>
                 </div>
             </VirtualScroll>

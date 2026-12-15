@@ -9,7 +9,9 @@ import type { SessionUser } from '@entities/session.type'
 import { appendViewerQuery } from '@features/login/append-viewer-query'
 import { buildLoginPath } from '@features/login/build-login-path'
 import { RetryButton } from '@features/state/retry-button.client'
+import { LoginBenefitList } from '@widgets/login/login-benefit-list'
 import { LOGIN_FACTS } from '@widgets/login/login-benefits.constant'
+import { LoginFactList } from '@widgets/login/login-fact-list'
 
 const TITLE_ID = 'login-title'
 const SIGNED_IN_VIEWER = 'user'
@@ -57,7 +59,7 @@ export const LoginAuthPanel: FC<LoginAuthPanelProps> = ({ user, nextPath, isErro
                         <AlertDescription>돌아가거나 로그아웃할 수 있습니다.</AlertDescription>
                     </Alert>
                 ) : null}
-                <div className='flex flex-col gap-2 sm:flex-row'>
+                <div className='flex flex-col gap-2 sm:flex-row md:flex-col xl:flex-row'>
                     {user ? (
                         <>
                             <Button asChild size='lg'>
@@ -91,14 +93,8 @@ export const LoginAuthPanel: FC<LoginAuthPanelProps> = ({ user, nextPath, isErro
                     )}
                 </div>
             </div>
+            <LoginBenefitList />
         </div>
-        <dl className='grid grid-cols-3 border-t border-border bg-muted/20'>
-            {LOGIN_FACTS.map((fact) => (
-                <div key={fact.id} className='flex min-w-0 flex-col gap-0.5 border-s border-border px-3.5 py-2.5 first:border-s-0'>
-                    <dt className='sp-eyebrow truncate'>{fact.label}</dt>
-                    <dd className='truncate text-xs leading-normal font-semibold text-foreground'>{fact.value}</dd>
-                </div>
-            ))}
-        </dl>
+        <LoginFactList items={LOGIN_FACTS} />
     </section>
 )

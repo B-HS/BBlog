@@ -7,6 +7,7 @@ import { Button } from '@sharpening/shadcn/components/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/shadcn/components/tooltip'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import { HEADER_CELL_STATE_CLASS } from '@features/site-header/header-cell-state-class.constant'
+import { SITE_TRACK } from '@lib/layout/site-track.constant'
 
 const THEME_SEQUENCE = ['system', 'light', 'dark'] as const
 
@@ -45,7 +46,7 @@ export const ThemeCycle: FC = () => {
                     aria-label={actionLabel}
                     data-theme-mode={currentMode}
                     onClick={() => setTheme(nextMode)}
-                    className={cn('border-s border-border', HEADER_CELL_STATE_CLASS.IDLE)}>
+                    className={cn(SITE_TRACK.ICON, 'border-s border-border', HEADER_CELL_STATE_CLASS.IDLE)}>
                     <Icon aria-hidden='true' className='size-3.5' />
                 </Button>
             </TooltipTrigger>

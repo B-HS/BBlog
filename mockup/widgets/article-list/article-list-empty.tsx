@@ -15,7 +15,7 @@ const NO_POSTS_TITLE = {
 const NO_POSTS_DESCRIPTION = '글이 올라오면 이곳에 최신순으로 쌓입니다.'
 const NO_MATCH_TITLE = '조건에 맞는 글이 없습니다'
 const NO_MATCH_DESCRIPTION = '조건을 하나씩 빼거나 필터를 초기화해 보세요.'
-const EMPTY_CLASS = 'flex-1 border-b border-border'
+const EMPTY_CLASS = 'flex-1'
 
 type ArticleListEmptyProps = { kind: 'no-match'; resetHref: string } | { kind: 'no-posts'; status?: ArticleListStatus; canWrite: boolean }
 

@@ -9,9 +9,7 @@ import type { ArticleFilterOption, ArticleListQuery } from '@features/article-li
 import { buildArticleListHref } from '@features/article-list/build-article-list-href'
 import { buildArticleListResetHref } from '@features/article-list/build-article-list-reset-href'
 import { CountText } from '@features/state/count-text'
-
-const COARSE_POINTER_TOUCH_TARGET =
-    'pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-(--sp-dim-touch-min) pointer-coarse:after:-translate-1/2'
+import { COARSE_POINTER_TOUCH_TARGET } from '@lib/layout/touch-target.constant'
 
 type ConditionItem = { id: string; label: string; name: string; isMono: boolean; removeHref: string }
 
@@ -101,7 +99,11 @@ export const ArticleConditionBar: FC<ArticleConditionBarProps> = ({ query, categ
                     <p className='text-2xs leading-none whitespace-nowrap text-muted-foreground'>
                         결과 <CountText value={total} unit='편' />
                     </p>
-                    <Button asChild variant='ghost' size='xs' className='text-muted-foreground hover:text-foreground'>
+                    <Button
+                        asChild
+                        variant='ghost'
+                        size='xs'
+                        className={cn('relative text-muted-foreground hover:text-foreground', COARSE_POINTER_TOUCH_TARGET)}>
                         <Link href={buildArticleListResetHref(query.status)} scroll={false} data-action='reset-filter'>
                             <RotateCcw aria-hidden='true' />
                             초기화

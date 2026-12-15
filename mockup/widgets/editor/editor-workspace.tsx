@@ -4,14 +4,12 @@ import type { SavedPostStatus } from '@features/editor/editor.type'
 import { EDITOR_LAYOUT_CLASS } from '@features/editor/editor-layout-class.constant'
 import { EditorPanes } from '@features/editor/editor-panes.client'
 import { EditorProvider } from '@features/editor/editor-provider.client'
-import { EditorSaveActions } from '@features/editor/editor-save-actions.client'
 import { EditorSaveAlert } from '@features/editor/editor-save-alert.client'
-import { EditorStatusBadges } from '@features/editor/editor-status-badges.client'
 import { EditorTitleField } from '@features/editor/editor-title-field.client'
 import { MarkdownEditor } from '@features/editor/markdown-editor.client'
 import { EditorInspector } from '@widgets/editor/editor-inspector'
+import { EditorPageBar } from '@widgets/editor/editor-page-bar.client'
 import { EditorPreview } from '@widgets/editor/editor-preview.client'
-import { PageBar } from '@widgets/page-bar/page-bar'
 
 type EditorWorkspaceProps = Omit<ComponentProps<typeof EditorProvider>, 'children' | 'mode' | 'postId' | 'initialSavedPost'> & {
     post: PostDetail | null
@@ -30,9 +28,7 @@ export const EditorWorkspace: FC<EditorWorkspaceProps> = ({ post, ...providerPro
         postId={post?.postId ?? null}
         initialSavedPost={{ status: toSavedStatus(post), isHide: post?.isHide ?? false }}>
         <div data-slot='editor' className={EDITOR_LAYOUT_CLASS.SHELL}>
-            <PageBar eyebrow={post ? `EDIT · #${post.postId}` : 'NEW POST'} title={post ? '글 수정' : '새 글'} actions={<EditorSaveActions />}>
-                <EditorStatusBadges />
-            </PageBar>
+            <EditorPageBar eyebrow={post ? `EDIT · #${post.postId}` : 'NEW POST'} title={post ? '글 수정' : '새 글'} />
             <EditorSaveAlert />
             <EditorPanes
                 write={

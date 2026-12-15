@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { FC } from 'react'
+import { cn } from '@sharpening/shadcn/lib/cn'
 import { getAdminPostCounts } from '@entities/home.mock'
 import { BRAND_LABEL } from '@entities/owner.constant'
 import { getSession } from '@entities/session.mock'
@@ -8,6 +9,7 @@ import { SiteNav } from '@features/site-header/site-nav.client'
 import { ThemeCycle } from '@features/site-header/theme-cycle.client'
 import { ViewerMenu } from '@features/site-header/viewer-menu.client'
 import { WriteCell } from '@features/site-header/write-cell.client'
+import { SITE_TRACK } from '@lib/layout/site-track.constant'
 
 export const SiteHeader: FC = async () => {
     const session = await getSession()
@@ -25,7 +27,10 @@ export const SiteHeader: FC = async () => {
                 <Link
                     href='/'
                     data-slot='site-header-brand'
-                    className='inline-flex h-full w-36 shrink-0 items-center border-e border-border px-3.5 font-mono text-xs leading-none font-semibold tracking-tight text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring md:w-rail'>
+                    className={cn(
+                        'inline-flex h-full shrink-0 items-center border-e border-border px-3.5 font-mono text-xs leading-none font-semibold tracking-tight text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',
+                        SITE_TRACK.RAIL,
+                    )}>
                     {BRAND_LABEL}
                 </Link>
                 <SiteNav />

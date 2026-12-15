@@ -1,16 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { TableOfContents } from 'lucide-react'
 import { Button } from '@sharpening/shadcn/components/button'
 import { GoToTopRail } from '@sharpening/shadcn/components/go-to-top'
 import { ScrollbarToc } from '@sharpening/shadcn/components/scrollbar-toc'
-import { Typography } from '@sharpening/shadcn/components/typography'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import type { PostDetail } from '@entities/post.type'
 import { renderMarkdown } from '@features/markdown/render-markdown'
+import { SiteMain } from '@lib/layout/site-main'
+import { SITE_SPLIT } from '@lib/layout/site-track.constant'
+import { PageBar } from '@widgets/page-bar/page-bar'
 import { PostHead } from '@widgets/post-head/post-head'
 import { PostHeadFacts } from '@widgets/post-head/post-head-facts'
 import { PostTagList } from '@widgets/post-head/post-tag-list'
 import { PostProse } from '@widgets/post-prose/post-prose'
+import { SectionBar } from '@widgets/section-bar/section-bar'
 
 export const metadata: Metadata = { title: '본문 견본' }
 
@@ -111,7 +115,7 @@ const SAMPLE_MARKDOWN = [
     '',
     `${CODE_FENCE}tsx`,
     'export const PostProse: FC<PostProseProps> = ({ children, className }) => (',
-    "    <div data-slot='post-prose' className={cn('sp-prose min-w-0 max-w-4xl', className)}>",
+    "    <div data-slot='post-prose' className={cn('sp-prose min-w-0', className)}>",
     '        {children}',
     '    </div>',
     ')',
@@ -150,6 +154,10 @@ const SAMPLE_MARKDOWN = [
     "alt 의 `{width:N height:N class:'...'}` 는 크기와 허용된 클래스로 읽고 alt 에서 지운다. 허용 목록 밖의 `rounded-xl` 은 버려진다.",
     '',
     '![헤어라인 격자의 선 소유자 표시 {width:480 class:\'w-fit mx-auto rounded-xl\'}](/fixtures/gallery/hairline-grid.svg "폭 480px, 틀을 내용 폭에 맞춘 이미지")',
+    '',
+    '허용되지 않은 호스트의 주소나 쿼리가 붙은 로컬 경로는 next/image 로 넘기지 않고 대체 표시를 그린다. 렌더 오류로 화면 전체가 깨지지 않는다.',
+    '',
+    '![허용 목록 밖 호스트의 이미지](https://example.com/diagram.png "허용 목록 밖 호스트")',
     '',
     '## 구분선과 각주',
     '',
@@ -229,115 +237,98 @@ const PIPELINE_STEPS = [
     { name: 'rehype-react', role: 'pre 를 CodeBlock 으로' },
 ]
 
-const SECTION_BAR_CLASS_NAME = 'flex h-9 items-center gap-2.5 border-b border-border px-3.5'
-const VARIANT_LABEL_CLASS_NAME = 'bg-card px-3.5 py-2.5 text-2xs text-muted-foreground xl:col-span-12'
-const HEAD_SPAN_CLASS_NAME = 'xl:col-span-8 4xl:col-span-6 5xl:col-span-4'
-const FACTS_SPAN_CLASS_NAME = 'xl:col-span-4 4xl:col-span-6 5xl:col-span-8'
-const BODY_SPAN_CLASS_NAME = 'xl:col-span-8 4xl:col-span-6 5xl:col-span-4'
+const PROSE_GRID_CLASS_NAME = cn('grid min-w-0 gap-px bg-border xl:grid-flow-row-dense', SITE_SPLIT.XL_RAIL_CELL_GRID)
+const MAIN_COLUMN_CLASS_NAME = 'xl:col-start-2'
+const SIDE_COLUMN_CLASS_NAME = 'xl:col-start-1'
+const VARIANT_LABEL_CLASS_NAME = 'bg-card px-3.5 py-2.5 text-2xs text-muted-foreground xl:col-span-2'
 
 const ProseSamplePage = () => {
     const { content, toc } = renderMarkdown(SAMPLE_POST.description)
 
     return (
-        <main className='flex flex-1 flex-col'>
-            <div className='flex h-sub-bar items-stretch justify-between border-b border-border bg-card'>
-                <div className='flex w-36 shrink-0 items-center border-e border-border px-3.5 md:w-rail'>
-                    <Typography variant='eyebrow' className='font-mono'>
-                        PROSE
-                    </Typography>
-                </div>
-                <div className='flex min-w-0 flex-1 items-center gap-3 px-3.5'>
-                    <p className='truncate text-xs font-semibold'>본문 타이포 견본</p>
+        <>
+            <SiteMain>
+                <PageBar
+                    eyebrow='PROSE'
+                    endActions={[
+                        <Button key='index' asChild variant='ghost' size='bar-sm' className='text-muted-foreground hover:text-foreground'>
+                            <Link href='/mockup' aria-label='시안 목차'>
+                                <TableOfContents aria-hidden='true' />
+                                <span className='hidden sm:inline'>시안 목차</span>
+                            </Link>
+                        </Button>,
+                    ]}>
+                    <p className='min-w-0 truncate text-xs font-semibold'>본문 타이포 견본</p>
                     <span className='hidden shrink-0 text-2xs text-muted-foreground sm:inline'>
                         헤딩 <span className='font-mono tabular-nums'>{toc.length}</span>
                     </span>
-                </div>
-                <Button asChild variant='ghost' size='bar-sm' className='border-s border-border'>
-                    <Link href='/mockup'>시안 목차</Link>
-                </Button>
-            </div>
-            <div className='flex flex-1 items-stretch'>
-                <div className='grid min-w-0 flex-1 gap-px bg-border xl:grid-cols-12'>
-                    <PostHead post={SAMPLE_POST} hasFactsColumn className={HEAD_SPAN_CLASS_NAME} />
-                    <PostHeadFacts post={SAMPLE_POST} className={cn('hidden xl:flex', FACTS_SPAN_CLASS_NAME)} />
-                    <article className={cn('min-w-0 bg-card p-4 sm:p-6', BODY_SPAN_CLASS_NAME)}>
-                        <PostProse>{content}</PostProse>
-                        <PostTagList tags={SAMPLE_POST.tags} className='mt-10 max-w-4xl' />
-                    </article>
-                    <aside
-                        aria-label='견본 정보'
-                        className='flex min-w-0 flex-col bg-card xl:col-span-4 4xl:col-span-6 4xl:grid 4xl:grid-cols-2 4xl:gap-px 4xl:bg-border 5xl:col-span-8'>
-                        <section aria-labelledby='prose-sample-toc' className='flex min-w-0 flex-col bg-card'>
-                            <div className={SECTION_BAR_CLASS_NAME}>
-                                <Typography variant='eyebrow' className='font-mono'>
-                                    TOC
-                                </Typography>
-                                <h2 id='prose-sample-toc' className='text-xs font-semibold'>
-                                    추출된 목차
-                                </h2>
-                                <span className='font-mono text-2xs text-muted-foreground tabular-nums'>{toc.length}</span>
-                            </div>
-                            <ol className='flex flex-col'>
-                                {toc.map((item) => (
-                                    <li key={item.id} className='border-b border-border last:border-b-0'>
-                                        <a
-                                            href={`#${item.id}`}
-                                            className='flex min-w-0 items-baseline gap-2.5 px-3.5 py-2 text-xs transition-colors hover:bg-muted/60'>
-                                            <span className='w-5 shrink-0 font-mono text-3xs text-muted-foreground tabular-nums'>H{item.depth}</span>
-                                            <span className={cn('min-w-0 truncate', item.depth > 3 && 'text-muted-foreground')}>{item.text}</span>
-                                        </a>
-                                    </li>
-                                ))}
-                            </ol>
+                </PageBar>
+                <div className='flex flex-1 items-stretch'>
+                    <div className={cn(PROSE_GRID_CLASS_NAME, 'flex-1')}>
+                        <PostHead post={SAMPLE_POST} hasFactsColumn className={MAIN_COLUMN_CLASS_NAME} />
+                        <PostHeadFacts post={SAMPLE_POST} className={cn('hidden xl:flex', SIDE_COLUMN_CLASS_NAME)} />
+                        <article className={cn('min-w-0 bg-card p-4 sm:p-6', MAIN_COLUMN_CLASS_NAME)}>
+                            <PostProse>{content}</PostProse>
+                            <PostTagList tags={SAMPLE_POST.tags} className='mt-10' />
+                        </article>
+                        <aside aria-label='견본 정보' className={cn('flex min-w-0 flex-col bg-card', SIDE_COLUMN_CLASS_NAME)}>
+                            <section aria-labelledby='prose-sample-toc' className='flex min-w-0 flex-col bg-card'>
+                                <SectionBar eyebrow='TOC' title='추출된 목차' titleId='prose-sample-toc' count={toc.length} />
+                                <ol className='flex flex-col'>
+                                    {toc.map((item) => (
+                                        <li key={item.id} className='border-b border-border last:border-b-0'>
+                                            <a
+                                                href={`#${item.id}`}
+                                                className='flex min-w-0 items-baseline gap-2.5 px-3.5 py-2 text-xs transition-colors hover:bg-muted/60'>
+                                                <span className='w-5 shrink-0 font-mono text-3xs text-muted-foreground tabular-nums'>
+                                                    H{item.depth}
+                                                </span>
+                                                <span className={cn('min-w-0 truncate', item.depth > 3 && 'text-muted-foreground')}>{item.text}</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </section>
+                            <section aria-labelledby='prose-sample-pipeline' className='flex min-w-0 flex-col border-t border-border bg-card'>
+                                <SectionBar eyebrow='PIPELINE' title='렌더 단계' titleId='prose-sample-pipeline' count={PIPELINE_STEPS.length} />
+                                <ol className='flex flex-col'>
+                                    {PIPELINE_STEPS.map((step, index) => (
+                                        <li
+                                            key={step.name}
+                                            className='flex min-w-0 items-baseline gap-2.5 border-b border-border px-3.5 py-2 last:border-b-0'>
+                                            <span className='w-5 shrink-0 font-mono text-3xs text-muted-foreground tabular-nums'>{index + 1}</span>
+                                            <span className='shrink-0 font-mono text-2xs'>{step.name}</span>
+                                            <span className='min-w-0 flex-1 truncate text-2xs text-muted-foreground'>{step.role}</span>
+                                            {step.isNew && <span className='shrink-0 font-mono text-3xs text-signal'>NEW</span>}
+                                        </li>
+                                    ))}
+                                </ol>
+                            </section>
+                        </aside>
+                        <section aria-labelledby='post-head-variants' className={cn(PROSE_GRID_CLASS_NAME, 'xl:col-span-2')}>
+                            <SectionBar eyebrow='VARIANTS' title='글 머리 변형' titleId='post-head-variants' className='border-b-0 xl:col-span-2' />
+                            <p className={VARIANT_LABEL_CLASS_NAME}>
+                                관리자 화면 · 공지 · 초안 · 숨김 배지, 요약 없음, 댓글 0, 수정일이 작성일과 같음
+                            </p>
+                            <PostHead post={ADMIN_VARIANT_POST} titleTag='h3' hasFactsColumn className={MAIN_COLUMN_CLASS_NAME} />
+                            <PostHeadFacts post={ADMIN_VARIANT_POST} className={cn('hidden xl:flex', SIDE_COLUMN_CLASS_NAME)} />
+                            <p className={VARIANT_LABEL_CLASS_NAME}>에디터 미리보기 · 제목과 카테고리 비어 있음, 링크 없음, 사실 칸 없이 메타 줄</p>
+                            <PostHead post={PREVIEW_VARIANT_POST} titleTag='h3' isPreview className='xl:col-span-2' />
+                            <p className={VARIANT_LABEL_CLASS_NAME}>상세 · 요약 숨김(isExcerptShown=false), 본문 첫 문단과 겹치지 않게</p>
+                            <PostHead post={SAMPLE_POST} titleTag='h3' isExcerptShown={false} hasFactsColumn className={MAIN_COLUMN_CLASS_NAME} />
+                            <PostHeadFacts post={SAMPLE_POST} className={cn('hidden xl:flex', SIDE_COLUMN_CLASS_NAME)} />
                         </section>
-                        <section
-                            aria-labelledby='prose-sample-pipeline'
-                            className='flex min-w-0 flex-col border-t border-border bg-card 4xl:border-t-0'>
-                            <div className={SECTION_BAR_CLASS_NAME}>
-                                <Typography variant='eyebrow' className='font-mono'>
-                                    PIPELINE
-                                </Typography>
-                                <h2 id='prose-sample-pipeline' className='text-xs font-semibold'>
-                                    렌더 단계
-                                </h2>
-                                <span className='font-mono text-2xs text-muted-foreground tabular-nums'>{PIPELINE_STEPS.length}</span>
-                            </div>
-                            <ol className='flex flex-col'>
-                                {PIPELINE_STEPS.map((step, index) => (
-                                    <li
-                                        key={step.name}
-                                        className='flex min-w-0 items-baseline gap-2.5 border-b border-border px-3.5 py-2 last:border-b-0'>
-                                        <span className='w-5 shrink-0 font-mono text-3xs text-muted-foreground tabular-nums'>{index + 1}</span>
-                                        <span className='shrink-0 font-mono text-2xs'>{step.name}</span>
-                                        <span className='min-w-0 flex-1 truncate text-2xs text-muted-foreground'>{step.role}</span>
-                                        {step.isNew && <span className='shrink-0 font-mono text-3xs text-signal'>NEW</span>}
-                                    </li>
-                                ))}
-                            </ol>
-                        </section>
-                    </aside>
-                    <section aria-labelledby='post-head-variants' className='grid gap-px bg-border xl:col-span-12 xl:grid-cols-12'>
-                        <div className={cn(SECTION_BAR_CLASS_NAME, 'border-b-0 bg-card xl:col-span-12')}>
-                            <Typography variant='eyebrow' className='font-mono'>
-                                VARIANTS
-                            </Typography>
-                            <h2 id='post-head-variants' className='text-xs font-semibold'>
-                                글 머리 변형
-                            </h2>
-                        </div>
-                        <p className={VARIANT_LABEL_CLASS_NAME}>관리자 화면 · 공지 · 초안 · 숨김 배지, 요약 없음, 댓글 0, 수정일이 작성일과 같음</p>
-                        <PostHead post={ADMIN_VARIANT_POST} titleTag='h3' className={HEAD_SPAN_CLASS_NAME} />
-                        <PostHeadFacts post={ADMIN_VARIANT_POST} className={FACTS_SPAN_CLASS_NAME} />
-                        <p className={VARIANT_LABEL_CLASS_NAME}>에디터 미리보기 · 제목과 카테고리 비어 있음, 링크 없음</p>
-                        <PostHead post={PREVIEW_VARIANT_POST} titleTag='h3' isPreview className={HEAD_SPAN_CLASS_NAME} />
-                        <PostHeadFacts post={PREVIEW_VARIANT_POST} isPreview className={FACTS_SPAN_CLASS_NAME} />
-                    </section>
+                    </div>
+                    <div
+                        aria-hidden='true'
+                        data-slot='scrollbar-toc-rail'
+                        className='hidden w-10 shrink-0 border-s border-border bg-sidebar lg:block'
+                    />
                 </div>
-                <div aria-hidden='true' data-slot='scrollbar-toc-rail' className='hidden w-10 shrink-0 border-s border-border bg-sidebar lg:block' />
-            </div>
-            <ScrollbarToc />
+                <ScrollbarToc />
+            </SiteMain>
             <GoToTopRail />
-        </main>
+        </>
     )
 }
 

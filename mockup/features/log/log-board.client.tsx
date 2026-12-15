@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, type FC } from 'react'
+import { MessageSquareText } from 'lucide-react'
+import { use, useState, type FC } from 'react'
 import { toast } from 'sonner'
 import {
     AlertDialog,
@@ -19,12 +20,12 @@ import { LogComposer } from '@features/log/log-composer.client'
 import type { LogEntry } from '@features/log/log-entry.type'
 import { LogEntryRow } from '@features/log/log-entry-row.client'
 import { LogFeedEnd, type LogFeedEndStatus } from '@features/log/log-feed-end.client'
-import { LOG_MOCK_LATENCY_MS, LOG_MOCK_PUBLISHED_AT_LABEL, LOG_TOAST } from '@features/log/log-feed.constant'
+import { LOG_MOCK_LATENCY_MS, LOG_MOCK_PUBLISHED_AT, LOG_MOCK_PUBLISHED_AT_LABEL, LOG_TOAST } from '@features/log/log-feed.constant'
+import { LogTotalContext } from '@features/log/log-total-context.client'
 
 type LogBoardProps = {
     firstPage: LogEntry[]
     laterPages: LogEntry[][]
-    totalCount: number
     block: MockState
     canWrite: boolean
     canDelete: boolean
@@ -41,22 +42,11 @@ const toInitialStatus = (block: MockState): LogFeedEndStatus => {
     return block === 'error' ? 'error' : 'idle'
 }
 
-export const LogBoard: FC<LogBoardProps> = ({
-    firstPage,
-    laterPages,
-    totalCount,
-    block,
-    canWrite,
-    canDelete,
-    authorName,
-    avatarSrc,
-    firstEntryLabel,
-}) => {
+export const LogBoard: FC<LogBoardProps> = ({ firstPage, laterPages, block, canWrite, canDelete, authorName, avatarSrc, firstEntryLabel }) => {
     const initialPageCount = block === 'empty' ? laterPages.length + 1 : 1
 
     const [entries, setEntries] = useState<LogEntry[]>([firstPage, ...laterPages.slice(0, initialPageCount - 1)].flat())
     const [loadedPageCount, setLoadedPageCount] = useState(initialPageCount)
-    const [total, setTotal] = useState(totalCount)
     const [status, setStatus] = useState<LogFeedEndStatus>(toInitialStatus(block))
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
     const [lightbox, setLightbox] = useState<{ isOpen: boolean; images: LightboxImageItem[]; initialIndex: number }>({
@@ -65,6 +55,7 @@ export const LogBoard: FC<LogBoardProps> = ({
         initialIndex: 0,
     })
 
+    const { total, changeTotal } = use(LogTotalContext)
     const hasMore = loadedPageCount < laterPages.length + 1
 
     const handleLoadMore = () => {
@@ -85,12 +76,13 @@ export const LogBoard: FC<LogBoardProps> = ({
         const published: LogEntry = {
             id: `published-${entries.length}-${total}`,
             authorName,
+            createdAt: LOG_MOCK_PUBLISHED_AT,
             createdAtLabel: LOG_MOCK_PUBLISHED_AT_LABEL,
             body,
             images,
         }
         setEntries((previous) => [published, ...previous])
-        setTotal((previous) => previous + 1)
+        changeTotal(1)
     }
 
     const handleConfirmDelete = () => {
@@ -99,7 +91,7 @@ export const LogBoard: FC<LogBoardProps> = ({
         }
 
         setEntries((previous) => previous.filter((entry) => entry.id !== pendingDeleteId))
-        setTotal((previous) => Math.max(0, previous - 1))
+        changeTotal(-1)
         setPendingDeleteId(null)
         toast.success(LOG_TOAST.DELETED)
     }
@@ -116,13 +108,14 @@ export const LogBoard: FC<LogBoardProps> = ({
             {canWrite ? <LogComposer authorName={authorName} avatarSrc={avatarSrc} onPublish={handlePublish} /> : null}
             {entries.length === 0 ? (
                 <Empty
+                    icon={<MessageSquareText aria-hidden='true' className='size-6' />}
                     title='아직 로그가 없습니다'
                     description={canWrite ? '위 입력창에서 첫 로그를 남겨 보세요.' : '로그가 올라오면 이곳에 시간순으로 쌓입니다.'}
                     className='min-h-72 flex-1'
                 />
             ) : (
                 <>
-                    <ul aria-label='로그 목록' className='flex flex-col bg-card'>
+                    <ul aria-label='로그 목록' className='flex flex-1 flex-col bg-card'>
                         {entries.map((entry) => (
                             <LogEntryRow
                                 key={entry.id}

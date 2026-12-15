@@ -15,13 +15,8 @@ export const PostCardSkeleton: FC<PostCardSkeletonProps> = ({ hasTags = true, cl
                     <Skeleton className='h-5 w-20' />
                     <Skeleton className='h-3 w-24' />
                 </div>
-                <div className='flex flex-col text-sm leading-snug'>
-                    <div className='flex h-lh items-center'>
-                        <Skeleton className='h-3.5 w-full' />
-                    </div>
-                    <div className='flex h-lh items-center'>
-                        <Skeleton className='h-3.5 w-3/5' />
-                    </div>
+                <div className='flex h-lh items-center text-sm leading-snug'>
+                    <Skeleton className='h-3.5 w-4/5' />
                 </div>
                 <div className='flex flex-col text-xs leading-relaxed'>
                     <div className='flex h-lh items-center'>

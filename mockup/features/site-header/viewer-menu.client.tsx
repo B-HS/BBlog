@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { Check, EyeOff, FilePenLine, LogOut } from 'lucide-react'
+import { Check, ChevronDown, EyeOff, FilePenLine, LogOut } from 'lucide-react'
 import type { FC } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/shadcn/components/avatar'
 import { Badge } from '@sharpening/shadcn/components/badge'
@@ -21,6 +21,7 @@ import type { SessionUser } from '@entities/session.type'
 import { HEADER_CELL_STATE_CLASS } from '@features/site-header/header-cell-state-class.constant'
 import { removeMockQuery } from '@features/site-header/remove-mock-query'
 import { CountText } from '@features/state/count-text'
+import { SITE_TRACK } from '@lib/layout/site-track.constant'
 import { MOCK_QUERY_KEY, type MockViewer } from '@lib/mock/variant.constant'
 
 const ARTICLE_PATH = '/article'
@@ -69,11 +70,14 @@ export const ViewerMenu: FC<ViewerMenuProps> = ({ user, adminPostCounts }) => {
                     variant='ghost'
                     size='bar-icon'
                     aria-label={`계정 메뉴, ${user.name}`}
-                    className={cn('border-s border-border', HEADER_CELL_STATE_CLASS.IDLE)}>
+                    className={cn(SITE_TRACK.TEXT, 'group/viewer border-s border-border', HEADER_CELL_STATE_CLASS.IDLE)}>
                     <Avatar className='size-6'>
                         {user.image ? <AvatarImage src={user.image} alt='' /> : null}
                         <AvatarFallback className='text-3xs'>{initials}</AvatarFallback>
                     </Avatar>
+                    <span aria-hidden='true' className='hidden sm:flex'>
+                        <ChevronDown className='size-3 transition-transform duration-180 group-data-[state=open]/viewer:rotate-180' />
+                    </span>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-64'>

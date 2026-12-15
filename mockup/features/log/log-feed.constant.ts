@@ -1,5 +1,6 @@
 export const LOG_BODY_MAX_LENGTH = 10000
 export const LOG_MOCK_LATENCY_MS = 700
+export const LOG_MOCK_PUBLISHED_AT = '2026-12-15T03:00:00.000Z'
 export const LOG_MOCK_PUBLISHED_AT_LABEL = '2026.12.15 12:00'
 export const LOG_SCROLL_INTENT_EVENTS = ['scroll', 'wheel', 'touchmove', 'keydown'] as const
 

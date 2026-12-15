@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { EyeOff, FilePenLine } from 'lucide-react'
+import { ArrowUpRight, EyeOff, FilePenLine } from 'lucide-react'
 import type { FC } from 'react'
 import { UserCard } from '@sharpening/shadcn/components/user-card'
 import { cn } from '@sharpening/shadcn/lib/cn'
@@ -7,14 +7,9 @@ import type { getAdminPostCounts } from '@entities/home.mock'
 import type { HomeStats } from '@entities/home.type'
 import { BLOG_OWNER } from '@entities/owner.constant'
 import { CountText } from '@features/state/count-text'
-
-const OWNER_LINKS = BLOG_OWNER.links.map((link) => ({
-    id: link.id,
-    label: link.label,
-    href: link.href,
-    isExternal: link.isExternal,
-    icon: <link.icon aria-hidden='true' />,
-}))
+import { formatLinkHost } from '@lib/format/link-host'
+import { LinkRow } from '@widgets/link-row/link-row'
+import { LinkRowList } from '@widgets/link-row/link-row-list'
 
 const ADMIN_STATUS_LINKS = [
     { status: 'draft', label: '초안', Icon: FilePenLine, countKey: 'draftCount' },
@@ -44,9 +39,25 @@ export const OwnerCard: FC<OwnerCardProps> = ({ stats, adminPostCounts, classNam
                       ]
                     : undefined
             }
-            links={OWNER_LINKS}
             className='border-0'
         />
+        <LinkRowList aria-label={`${BLOG_OWNER.name} 링크`} className='border-t border-border'>
+            {BLOG_OWNER.links.map((link) => (
+                <LinkRow
+                    key={link.id}
+                    href={link.href}
+                    isExternal={link.isExternal}
+                    leading={<link.icon aria-hidden='true' className='size-3.5 text-muted-foreground' />}
+                    title={link.label}
+                    trailing={
+                        <>
+                            <span className='font-mono'>{formatLinkHost(link.href)}</span>
+                            {link.isExternal ? <ArrowUpRight aria-hidden='true' className='size-3' /> : null}
+                        </>
+                    }
+                />
+            ))}
+        </LinkRowList>
         {adminPostCounts ? (
             <nav aria-label='관리' className='flex h-9 items-stretch border-t border-border'>
                 {ADMIN_STATUS_LINKS.map(({ status, label, Icon, countKey }) => (

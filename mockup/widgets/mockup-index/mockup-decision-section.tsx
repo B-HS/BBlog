@@ -4,6 +4,7 @@ import type { MockDecision } from '@lib/mock/mock-screens.constant'
 import { MockupSectionBar } from '@widgets/mockup-index/mockup-section-bar'
 
 type MockupDecisionSectionProps = {
+    id: string
     eyebrow: string
     title: string
     note: string
@@ -12,8 +13,8 @@ type MockupDecisionSectionProps = {
     rows: readonly MockDecision[]
 }
 
-export const MockupDecisionSection: FC<MockupDecisionSectionProps> = ({ eyebrow, title, note, topicHeading, valueHeading, rows }) => (
-    <section data-slot='mockup-decision-section' className='min-w-0 bg-card'>
+export const MockupDecisionSection: FC<MockupDecisionSectionProps> = ({ id, eyebrow, title, note, topicHeading, valueHeading, rows }) => (
+    <section id={id} data-slot='mockup-decision-section' className='min-w-0 border-b border-border last:border-b-0'>
         <MockupSectionBar eyebrow={eyebrow} title={title} count={rows.length} end={note} />
         <Table className='table-fixed min-w-200'>
             <TableHeader>

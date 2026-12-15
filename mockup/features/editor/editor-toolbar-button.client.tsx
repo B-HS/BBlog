@@ -14,6 +14,7 @@ type EditorToolbarButtonProps = {
     isActive?: boolean
     isDisabled?: boolean
     onClick: () => void
+    className: string
     children: ReactNode
 }
 
@@ -24,6 +25,7 @@ export const EditorToolbarButton: FC<EditorToolbarButtonProps> = ({
     isActive,
     isDisabled = false,
     onClick,
+    className,
     children,
 }) => {
     const isMac = useIsMacPlatform()
@@ -44,7 +46,8 @@ export const EditorToolbarButton: FC<EditorToolbarButtonProps> = ({
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={onClick}
                     className={cn(
-                        'w-9 border-e border-border',
+                        'border-border',
+                        className,
                         isActive
                             ? 'bg-foreground text-background hover:bg-foreground/90'
                             : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',

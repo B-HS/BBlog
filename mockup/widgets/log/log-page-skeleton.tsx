@@ -1,39 +1,43 @@
 import type { FC } from 'react'
 import { Skeleton } from '@sharpening/shadcn/components/skeleton'
+import { cn } from '@sharpening/shadcn/lib/cn'
+import { MESSAGE_PAGE_SIZE } from '@entities/message.constant'
+import { LOG_PROFILE } from '@entities/owner.constant'
+import { SiteMain } from '@lib/layout/site-main'
+import { SITE_TRACK } from '@lib/layout/site-track.constant'
 import { PageBar } from '@widgets/page-bar/page-bar'
 
-const SKELETON_ROW_COUNT = 5
-const SKELETON_INFO_COUNT = 4
-
 export const LogPageSkeleton: FC = () => (
-    <>
+    <SiteMain data-page='log'>
         <PageBar eyebrow='LOG' title='로그' />
-        <div data-slot='log-page-skeleton' aria-busy='true' className='grid flex-1 gap-px bg-border xl:grid-cols-12'>
-            <div aria-hidden='true' className='bg-background xl:col-span-4 4xl:col-span-3'>
-                <div className='flex flex-col border-border bg-card xl:border-b'>
-                    <div className='md:hidden'>
-                        <div className='flex items-center gap-3 px-3.5 py-3'>
+        <div data-slot='log-page-skeleton' aria-busy='true' className='flex flex-1 flex-col'>
+            <div aria-hidden='true' className='flex shrink-0 flex-col border-b border-border bg-card'>
+                <div className='md:hidden'>
+                    <div className='flex items-center gap-3 px-3.5 py-3'>
+                        <Skeleton className='size-10 shrink-0' />
+                        <div className='flex flex-1 flex-col gap-2'>
+                            <Skeleton className='h-lh w-32 text-sm' />
+                            <Skeleton className='h-lh w-20 text-xs' />
+                        </div>
+                    </div>
+                    <Skeleton className='h-9 border-t border-border' />
+                </div>
+                <div className='hidden flex-col md:flex'>
+                    <Skeleton className='h-32 border-b border-border' />
+                    <div className='flex items-stretch'>
+                        <div className={cn('flex shrink-0 items-center gap-3 border-e border-border px-3.5 py-3', SITE_TRACK.RAIL)}>
                             <Skeleton className='size-10 shrink-0' />
                             <div className='flex flex-1 flex-col gap-2'>
-                                <Skeleton className='h-lh w-32 text-sm' />
-                                <Skeleton className='h-lh w-20 text-xs' />
+                                <Skeleton className='h-lh w-28 text-sm' />
+                                <Skeleton className='h-lh w-16 text-xs' />
                             </div>
                         </div>
-                        <Skeleton className='h-9 border-t border-border' />
-                    </div>
-                    <div className='hidden md:grid md:grid-cols-[var(--sp-dim-sidebar-width)_minmax(0,1fr)] xl:grid-cols-1'>
-                        <Skeleton className='h-28 md:col-span-2 xl:col-span-1 xl:aspect-3/1 xl:h-auto' />
-                        <div className='flex items-start gap-3 border-b border-border p-4 md:border-e xl:border-e-0'>
-                            <Skeleton className='size-14 shrink-0' />
-                            <div className='flex flex-1 flex-col gap-2'>
-                                <Skeleton className='h-lh w-32 text-sm' />
-                                <Skeleton className='h-lh w-20 text-xs' />
-                            </div>
-                        </div>
-                        <div className='flex flex-col'>
-                            {Array.from({ length: SKELETON_INFO_COUNT }, (_, index) => (
-                                <div key={index} className='flex items-center justify-between gap-3 border-b border-border px-3 py-2 last:border-b-0'>
-                                    <Skeleton className='h-lh w-14 text-xs' />
+                        <div className='grid min-w-0 flex-1 grid-cols-2 gap-px bg-border xl:flex xl:gap-0 xl:bg-card'>
+                            {Array.from({ length: LOG_PROFILE.infoItems.length }, (_, index) => (
+                                <div
+                                    key={index}
+                                    className='flex min-w-0 flex-col justify-center gap-1.5 bg-card px-3.5 py-3 xl:not-last:w-bar-cell xl:not-last:shrink-0 xl:not-last:border-e xl:not-last:border-border xl:last:flex-1'>
+                                    <Skeleton className='h-lh w-12 text-2xs' />
                                     <Skeleton className='h-lh w-28 text-xs' />
                                 </div>
                             ))}
@@ -41,21 +45,25 @@ export const LogPageSkeleton: FC = () => (
                     </div>
                 </div>
             </div>
-            <div aria-hidden='true' className='flex flex-col bg-card xl:col-span-8 4xl:col-span-9'>
-                {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-                    <div key={index} className='flex items-start gap-3 border-b border-border px-3.5 py-3.5 last:border-b-0 sm:px-4'>
-                        <Skeleton className='size-8 shrink-0' />
-                        <div className='flex min-w-0 flex-1 flex-col gap-2'>
-                            <div className='flex h-8 flex-col justify-center gap-1'>
-                                <Skeleton className='h-lh w-28 text-xs' />
-                                <Skeleton className='h-lh w-24 text-2xs' />
+            <ul aria-hidden='true' className='flex flex-1 flex-col bg-card'>
+                {Array.from({ length: MESSAGE_PAGE_SIZE }, (_, index) => (
+                    <li key={index} className='flex flex-col border-b border-border last:flex-1 xl:flex-row'>
+                        <div className='px-3.5 pt-3.5 xl:w-rail xl:shrink-0 xl:border-e xl:border-border xl:pb-3.5'>
+                            <div className='flex h-8 items-center gap-3'>
+                                <Skeleton className='size-8 shrink-0' />
+                                <div className='flex flex-1 flex-col gap-1'>
+                                    <Skeleton className='h-lh w-28 text-xs' />
+                                    <Skeleton className='h-lh w-24 text-2xs' />
+                                </div>
                             </div>
-                            <Skeleton className='h-lh w-full max-w-3xl text-sm' />
-                            <Skeleton className='h-lh w-2/3 max-w-xl text-sm' />
                         </div>
-                    </div>
+                        <div className='flex min-w-0 flex-1 flex-col gap-2 px-3.5 pt-3 pb-3.5 xl:pt-3.5'>
+                            <Skeleton className='h-lh w-full max-w-xl text-sm' />
+                            <Skeleton className='h-lh w-2/3 max-w-sm text-sm' />
+                        </div>
+                    </li>
                 ))}
-            </div>
+            </ul>
         </div>
-    </>
+    </SiteMain>
 )

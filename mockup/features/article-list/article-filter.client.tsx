@@ -1,96 +1,75 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useTransition, type FC } from 'react'
+import { useEffect, useRef, type FC } from 'react'
+import { Toggle } from '@sharpening/shadcn/components/toggle'
 import { VirtualScroll } from '@sharpening/shadcn/components/virtual-scroll'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import type { ArticleFilterOption, ArticleListQuery } from '@features/article-list/article-list-query.type'
 import { ArticleSearchForm } from '@features/article-list/article-search-form.client'
 import { ArticleTagPicker } from '@features/article-list/article-tag-picker.client'
-import { buildArticleListHref } from '@features/article-list/build-article-list-href'
+import { useArticleListNavigation } from '@features/article-list/use-article-list-navigation'
 
-const CATEGORY_CELL_CLASS =
-    'inline-flex h-full shrink-0 items-center gap-1.5 border-e border-border px-3 text-xs leading-none font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring'
-const CATEGORY_CELL_STATE_CLASS = {
-    ACTIVE: 'bg-foreground text-background',
-    IDLE: 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-} as const
 const VIEWPORT_SELECTOR = "[data-slot='virtual-scroll-viewport']"
-const ACTIVE_CELL_SELECTOR = "[aria-pressed='true']"
+const ACTIVE_CHIP_SELECTOR = "[aria-pressed='true']"
 
 type ArticleFilterProps = {
     query: ArticleListQuery
     categories: readonly ArticleFilterOption[]
     tags: readonly ArticleFilterOption[]
+    className?: string
 }
 
-export const ArticleFilter: FC<ArticleFilterProps> = ({ query, categories, tags }) => {
+export const ArticleFilter: FC<ArticleFilterProps> = ({ query, categories, tags, className }) => {
     const categoryNavRef = useRef<HTMLElement>(null)
 
-    const [isPending, startTransition] = useTransition()
+    const categoryChips = [{ id: undefined, label: '전체', count: undefined }, ...categories]
 
-    const router = useRouter()
-
-    const navigate = (next: Partial<ArticleListQuery>) =>
-        startTransition(() => router.push(buildArticleListHref({ ...query, ...next, page: 1 }), { scroll: false }))
-
-    const categoryCells = [{ id: undefined, label: '전체', count: undefined }, ...categories]
-
+    const { isPending, navigate } = useArticleListNavigation(query)
     useEffect(() => {
         const nav = categoryNavRef.current
         const viewport = nav?.closest<HTMLElement>(VIEWPORT_SELECTOR)
-        const activeCell = nav?.querySelector<HTMLElement>(ACTIVE_CELL_SELECTOR)
-        if (!viewport || !activeCell) return
+        const activeChip = nav?.querySelector<HTMLElement>(ACTIVE_CHIP_SELECTOR)
+        if (!viewport || !activeChip) return
 
         const viewportRect = viewport.getBoundingClientRect()
-        const cellRect = activeCell.getBoundingClientRect()
-        const isFullyVisible = cellRect.left >= viewportRect.left && cellRect.right <= viewportRect.right
+        const chipRect = activeChip.getBoundingClientRect()
+        const isFullyVisible = chipRect.left >= viewportRect.left && chipRect.right <= viewportRect.right
         if (isFullyVisible) return
 
-        viewport.scrollLeft += cellRect.left - viewportRect.left - (viewportRect.width - cellRect.width) / 2
+        viewport.scrollLeft += chipRect.left - viewportRect.left - (viewportRect.width - chipRect.width) / 2
     }, [query.categoryId])
 
     return (
-        <div
-            data-slot='article-filter'
-            aria-busy={isPending || undefined}
-            className='flex flex-col border-b border-border bg-card lg:h-sub-bar lg:flex-row lg:items-stretch'>
-            <VirtualScroll
-                orientation='horizontal'
-                alwaysVisible={false}
-                className='min-w-0 flex-1'
-                viewportClassName='flex h-9 items-stretch lg:h-full'>
-                <nav ref={categoryNavRef} aria-label='카테고리 필터' className='flex h-full items-stretch'>
-                    {categoryCells.map((category) => {
+        <div data-slot='article-filter' aria-busy={isPending || undefined} className={cn('flex flex-col border-b border-border bg-card', className)}>
+            <VirtualScroll orientation='horizontal' alwaysVisible={false} className='min-w-0' viewportClassName='flex h-11 items-center'>
+                <nav ref={categoryNavRef} aria-label='카테고리 필터' className='flex w-max items-center gap-1.5 px-3.5'>
+                    {categoryChips.map((category) => {
                         const isActive = query.categoryId === category.id
 
                         return (
-                            <button
+                            <Toggle
                                 key={category.id ?? 'all'}
-                                type='button'
-                                aria-pressed={isActive}
-                                data-slot='article-category-cell'
+                                variant='outline'
+                                size='sm'
+                                pressed={isActive}
+                                onPressedChange={() => navigate({ categoryId: isActive ? undefined : category.id })}
+                                data-filter-chip='category'
                                 data-category-id={category.id ?? 'all'}
-                                onClick={() => navigate({ categoryId: isActive ? undefined : category.id })}
-                                className={cn(CATEGORY_CELL_CLASS, isActive ? CATEGORY_CELL_STATE_CLASS.ACTIVE : CATEGORY_CELL_STATE_CLASS.IDLE)}>
+                                className='shrink-0 whitespace-nowrap'>
                                 <span>{category.label}</span>
                                 {category.count === undefined ? null : (
                                     <span className={cn('font-mono text-3xs tabular-nums', isActive ? 'opacity-70' : 'text-muted-foreground')}>
                                         {category.count}
                                     </span>
                                 )}
-                            </button>
+                            </Toggle>
                         )
                     })}
                 </nav>
             </VirtualScroll>
-            <div className='flex items-center gap-2 border-t border-border p-2 lg:border-t-0 lg:border-s lg:px-1 lg:py-0'>
+            <div className='flex items-center gap-2 border-t border-border p-2'>
                 {tags.length > 0 ? <ArticleTagPicker tags={tags} selectedTagIds={query.tagIds} onChange={(tagIds) => navigate({ tagIds })} /> : null}
-                <ArticleSearchForm
-                    key={query.keyword ?? ''}
-                    keyword={query.keyword ?? ''}
-                    onSearch={(keyword) => navigate({ keyword: keyword === '' ? undefined : keyword })}
-                />
+                <ArticleSearchForm key={query.keyword ?? ''} query={query} layout='inline' />
             </div>
         </div>
     )

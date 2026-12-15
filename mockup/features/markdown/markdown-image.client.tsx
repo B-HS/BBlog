@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useEffect, useRef, useState, type FC } from 'react'
 import { ImageOff } from 'lucide-react'
 import { cn } from '@sharpening/shadcn/lib/cn'
+import { isRenderableImageSrc } from '@features/markdown/is-renderable-image-src'
 
 type MarkdownImageProps = {
     src: string
@@ -27,6 +28,8 @@ export const MarkdownImage: FC<MarkdownImageProps> = ({ src, alt, caption, width
     const hasWidth = width !== undefined
     const hasHeight = height !== undefined
     const hasIntrinsicSize = hasWidth && hasHeight
+    const isFallbackShown = hasFailed || !isRenderableImageSrc(src)
+    const isFrameFitted = !isFallbackShown && (isLoaded || hasIntrinsicSize)
     const FrameTag = isBlock ? 'figure' : 'span'
 
     useEffect(() => {
@@ -44,8 +47,13 @@ export const MarkdownImage: FC<MarkdownImageProps> = ({ src, alt, caption, width
     return (
         <FrameTag
             data-slot='markdown-image'
-            className={cn('min-w-0 flex-col border border-border bg-card', isBlock ? 'flex' : 'inline-flex max-w-full align-top', className)}>
-            {hasFailed ? (
+            className={cn(
+                'min-w-0 flex-col border border-border bg-card',
+                isBlock ? 'flex' : 'inline-flex max-w-full align-top',
+                isBlock && isFrameFitted && 'w-fit max-w-full',
+                className,
+            )}>
+            {isFallbackShown ? (
                 <span
                     role='img'
                     aria-label={alt || FALLBACK_LABEL}
@@ -82,7 +90,9 @@ export const MarkdownImage: FC<MarkdownImageProps> = ({ src, alt, caption, width
                 </span>
             )}
             {isBlock && caption && (
-                <figcaption className='border-t border-border px-3 py-2 text-xs leading-relaxed text-muted-foreground'>{caption}</figcaption>
+                <figcaption className='w-0 min-w-full border-t border-border px-3 py-2 text-xs leading-relaxed text-muted-foreground'>
+                    {caption}
+                </figcaption>
             )}
         </FrameTag>
     )

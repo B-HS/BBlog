@@ -14,6 +14,8 @@ type LinkRowProps = {
     className?: string
 }
 
+const MAILTO_PREFIX = 'mailto:'
+
 const ROW_LINK_CLASS =
     'flex min-w-0 items-center justify-between gap-3 bg-card px-3.5 py-2 transition-colors outline-none hover:bg-muted/45 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring aria-[current=page]:bg-muted/45'
 
@@ -47,8 +49,12 @@ export const LinkRow: FC<LinkRowProps> = ({
 
     return (
         <li data-slot='link-row' className={cn('border-b border-border last:border-b-0', className)}>
-            {isExternal ? (
-                <a href={href} target='_blank' rel='noopener noreferrer' className={ROW_LINK_CLASS}>
+            {isExternal || href.startsWith(MAILTO_PREFIX) ? (
+                <a
+                    href={href}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
+                    className={ROW_LINK_CLASS}>
                     {content}
                 </a>
             ) : (

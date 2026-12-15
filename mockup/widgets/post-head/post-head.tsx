@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { FC } from 'react'
+import type { FC, ReactNode } from 'react'
 import { Badge, badgeVariants } from '@sharpening/shadcn/components/badge'
 import { Marker } from '@sharpening/shadcn/components/marker'
 import { Typography } from '@sharpening/shadcn/components/typography'
@@ -15,7 +15,9 @@ type PostHeadProps = {
     post: PostHeadPost
     titleTag?: 'h1' | 'h2' | 'h3'
     hasFactsColumn?: boolean
+    isExcerptShown?: boolean
     isPreview?: boolean
+    commentCountValue?: ReactNode
     className?: string
 }
 
@@ -23,7 +25,15 @@ const EMPTY_TITLE_LABEL = '제목을 입력하세요'
 const VALUE_CLASS_NAME = 'font-mono text-foreground tabular-nums'
 const META_SEPARATOR = '·'
 
-export const PostHead: FC<PostHeadProps> = ({ post, titleTag: TitleTag = 'h1', hasFactsColumn = false, isPreview = false, className }) => {
+export const PostHead: FC<PostHeadProps> = ({
+    post,
+    titleTag: TitleTag = 'h1',
+    hasFactsColumn = false,
+    isExcerptShown = true,
+    isPreview = false,
+    commentCountValue,
+    className,
+}) => {
     const updatedDate = formatUpdatedDate(post.createdAt, post.updatedAt)
     const hasBadges = Boolean(post.categoryName) || post.isNotice || !post.isPublished || post.isHide
 
@@ -50,7 +60,7 @@ export const PostHead: FC<PostHeadProps> = ({ post, titleTag: TitleTag = 'h1', h
                 <Typography variant='display' asChild className={cn(!post.title && 'text-muted-foreground')}>
                     <TitleTag>{post.title || EMPTY_TITLE_LABEL}</TitleTag>
                 </Typography>
-                {post.excerpt && <p className='max-w-3xl text-sm leading-6 text-muted-foreground'>{post.excerpt}</p>}
+                {isExcerptShown && post.excerpt ? <p className='text-sm leading-6 text-muted-foreground'>{post.excerpt}</p> : null}
             </div>
             <p className={cn('flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground', hasFactsColumn && 'xl:hidden')}>
                 <time dateTime={post.createdAt} className={VALUE_CLASS_NAME}>
@@ -79,7 +89,10 @@ export const PostHead: FC<PostHeadProps> = ({ post, titleTag: TitleTag = 'h1', h
                     <>
                         <span aria-hidden='true'>{META_SEPARATOR}</span>
                         <span>
-                            댓글 <span className={cn(VALUE_CLASS_NAME, post.commentCount === 0 && 'text-muted-foreground')}>{post.commentCount}</span>
+                            댓글{' '}
+                            {commentCountValue ?? (
+                                <span className={cn(VALUE_CLASS_NAME, post.commentCount === 0 && 'text-muted-foreground')}>{post.commentCount}</span>
+                            )}
                         </span>
                     </>
                 )}

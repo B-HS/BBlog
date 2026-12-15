@@ -18,7 +18,7 @@ export const LogInfoCollapsible: FC<LogInfoCollapsibleProps> = ({ label, childre
                 variant='ghost'
                 size='bar'
                 data-slot='log-profile-toggle'
-                className='w-full justify-between border-t border-border px-3.5 text-muted-foreground hover:text-foreground'>
+                className='h-9 w-full justify-between border-t border-border px-3.5 text-muted-foreground hover:text-foreground'>
                 {label}
                 <ChevronDown aria-hidden='true' />
             </Button>

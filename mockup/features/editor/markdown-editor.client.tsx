@@ -13,7 +13,7 @@ import { detectMarkdownStyle } from '@features/editor/detect-markdown-style'
 import { EDITOR_ELEMENT_ID, EMPTY_MARKDOWN_STYLES } from '@features/editor/editor.constant'
 import type { MarkdownStyles } from '@features/editor/editor.type'
 import type { EditorFormValues } from '@features/editor/editor-form.schema'
-import { EDITOR_LAYOUT_CLASS } from '@features/editor/editor-layout-class.constant'
+import { EDITOR_LAYOUT_CLASS, EDITOR_TOOLBAR_CELL_CLASS } from '@features/editor/editor-layout-class.constant'
 import { EditorToolbarButton } from '@features/editor/editor-toolbar-button.client'
 import { getChangedRangeEnd } from '@features/editor/get-changed-range-end'
 import { toggleCodeFence } from '@features/editor/toggle-code-fence'
@@ -109,34 +109,74 @@ export const MarkdownEditor: FC = () => {
                 aria-label='본문 서식'
                 aria-controls={EDITOR_ELEMENT_ID.BODY}
                 data-slot='markdown-editor-toolbar'
-                className='flex h-9 shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-border bg-muted/30 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
-                <EditorToolbarButton label='실행 취소' shortcutKey='Z' isDisabled={!history.canUndo} onClick={handleUndo}>
-                    <Undo2 aria-hidden='true' />
-                </EditorToolbarButton>
-                <EditorToolbarButton label='다시 실행' shortcutKey='Z' hasShiftModifier isDisabled={!history.canRedo} onClick={handleRedo}>
-                    <Redo2 aria-hidden='true' />
-                </EditorToolbarButton>
-                <EditorToolbarButton label='굵게' shortcutKey='B' isActive={styles.isBold} onClick={handleBold}>
-                    <Bold aria-hidden='true' />
-                </EditorToolbarButton>
-                <EditorToolbarButton label='기울임' shortcutKey='I' isActive={styles.isItalic} onClick={handleItalic}>
-                    <Italic aria-hidden='true' />
-                </EditorToolbarButton>
-                <EditorToolbarButton label='취소선' shortcutKey='D' isActive={styles.isStrikethrough} onClick={handleStrikethrough}>
-                    <Strikethrough aria-hidden='true' />
-                </EditorToolbarButton>
-                <EditorToolbarButton label='코드 블록' isActive={styles.isCode} onClick={handleCodeBlock}>
-                    <SquareCode aria-hidden='true' />
-                </EditorToolbarButton>
-                <EditorToolbarButton
-                    label='링크'
-                    isActive={styles.isLink}
-                    onClick={() => editable.applyEdit(createLinkMarkdown(editable.readText(), editable.readSelection()))}>
-                    <Link2 aria-hidden='true' />
-                </EditorToolbarButton>
-                <EditorToolbarButton label='이미지' isDisabled={upload.isUploading} onClick={upload.handleImageButtonClick}>
-                    {upload.isUploading ? <Spinner label='이미지 올리는 중' className='size-3.5' /> : <ImagePlus aria-hidden='true' />}
-                </EditorToolbarButton>
+                className='flex h-9 shrink-0 items-stretch justify-between border-b border-border bg-muted/30'>
+                <div className='flex shrink-0 items-stretch'>
+                    <EditorToolbarButton
+                        label='실행 취소'
+                        shortcutKey='Z'
+                        isDisabled={!history.canUndo}
+                        onClick={handleUndo}
+                        className={EDITOR_TOOLBAR_CELL_CLASS.RAIL}>
+                        <Undo2 aria-hidden='true' />
+                    </EditorToolbarButton>
+                    <EditorToolbarButton
+                        label='다시 실행'
+                        shortcutKey='Z'
+                        hasShiftModifier
+                        isDisabled={!history.canRedo}
+                        onClick={handleRedo}
+                        className={EDITOR_TOOLBAR_CELL_CLASS.RAIL}>
+                        <Redo2 aria-hidden='true' />
+                    </EditorToolbarButton>
+                    <EditorToolbarButton
+                        label='굵게'
+                        shortcutKey='B'
+                        isActive={styles.isBold}
+                        onClick={handleBold}
+                        className={EDITOR_TOOLBAR_CELL_CLASS.RAIL}>
+                        <Bold aria-hidden='true' />
+                    </EditorToolbarButton>
+                    <EditorToolbarButton
+                        label='기울임'
+                        shortcutKey='I'
+                        isActive={styles.isItalic}
+                        onClick={handleItalic}
+                        className={EDITOR_TOOLBAR_CELL_CLASS.RAIL}>
+                        <Italic aria-hidden='true' />
+                    </EditorToolbarButton>
+                    <EditorToolbarButton
+                        label='취소선'
+                        shortcutKey='D'
+                        isActive={styles.isStrikethrough}
+                        onClick={handleStrikethrough}
+                        className={EDITOR_TOOLBAR_CELL_CLASS.NAV}>
+                        <Strikethrough aria-hidden='true' />
+                    </EditorToolbarButton>
+                    <EditorToolbarButton
+                        label='코드 블록'
+                        isActive={styles.isCode}
+                        onClick={handleCodeBlock}
+                        className={EDITOR_TOOLBAR_CELL_CLASS.NAV}>
+                        <SquareCode aria-hidden='true' />
+                    </EditorToolbarButton>
+                </div>
+                <div className='flex shrink-0 items-stretch'>
+                    <EditorToolbarButton
+                        label='링크'
+                        isActive={styles.isLink}
+                        onClick={() => editable.applyEdit(createLinkMarkdown(editable.readText(), editable.readSelection()))}
+                        className={EDITOR_TOOLBAR_CELL_CLASS.END_ICON}>
+                        <Link2 aria-hidden='true' />
+                    </EditorToolbarButton>
+                    <EditorToolbarButton
+                        label='이미지'
+                        isDisabled={upload.isUploading}
+                        onClick={upload.handleImageButtonClick}
+                        className={EDITOR_TOOLBAR_CELL_CLASS.END_TEXT}>
+                        {upload.isUploading ? <Spinner label='이미지 올리는 중' className='size-3.5' /> : <ImagePlus aria-hidden='true' />}
+                        <span className='hidden sm:inline'>이미지</span>
+                    </EditorToolbarButton>
+                </div>
             </div>
             <VirtualScroll
                 mode='container'

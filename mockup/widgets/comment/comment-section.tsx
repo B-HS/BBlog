@@ -2,10 +2,12 @@ import type { FC } from 'react'
 import { getCommentList } from '@entities/comment.mock'
 import type { PostDetail } from '@entities/post.type'
 import { getSession } from '@entities/session.mock'
-import { COMMENT_SECTION_ID } from '@features/comment/comment.constant'
+import { COMMENT_SECTION_ID, COMMENT_TITLE_ID } from '@features/comment/comment.constant'
+import { CommentCount } from '@features/comment/comment-count.client'
 import { CommentThread } from '@features/comment/comment-thread.client'
 import { formatDateTime } from '@lib/format/date'
 import type { MockState } from '@lib/mock/variant.constant'
+import { SectionBar } from '@widgets/section-bar/section-bar'
 
 type CommentSectionProps = {
     post: Pick<PostDetail, 'postId' | 'isComment'>
@@ -38,6 +40,7 @@ export const CommentSection: FC<CommentSectionProps> = async ({ post, blockState
     return (
         <CommentThread
             key={blockState}
+            sectionBar={<SectionBar eyebrow='COMMENTS' title='댓글' titleId={COMMENT_TITLE_ID} count={<CommentCount />} />}
             initialComments={comments}
             viewer={viewer}
             isClosed={!post.isComment}

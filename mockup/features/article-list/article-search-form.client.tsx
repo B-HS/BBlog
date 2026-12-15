@@ -8,44 +8,78 @@ import { z } from 'zod'
 import { Button } from '@sharpening/shadcn/components/button'
 import { Input } from '@sharpening/shadcn/components/input'
 import { InputGroup, InputGroupAddon } from '@sharpening/shadcn/components/input-group'
+import { cn } from '@sharpening/shadcn/lib/cn'
 import { ARTICLE_KEYWORD_MAX_LENGTH, ARTICLE_SEARCH_PLACEHOLDER } from '@features/article-list/article-list.constant'
+import type { ArticleListQuery } from '@features/article-list/article-list-query.type'
+import { useArticleListNavigation } from '@features/article-list/use-article-list-navigation'
+import { SITE_TRACK } from '@lib/layout/site-track.constant'
 
 const searchSchema = z.object({ keyword: z.string().trim().max(ARTICLE_KEYWORD_MAX_LENGTH) })
 
 type SearchFormInput = z.input<typeof searchSchema>
 type SearchFormOutput = z.output<typeof searchSchema>
 
+const KEYWORD_INPUT_PROPS = {
+    'type': 'text',
+    'inputMode': 'search',
+    'enterKeyHint': 'search',
+    'autoComplete': 'off',
+    'maxLength': ARTICLE_KEYWORD_MAX_LENGTH,
+    'placeholder': ARTICLE_SEARCH_PLACEHOLDER,
+    'aria-label': '글 검색어',
+} as const
+
 type ArticleSearchFormProps = {
-    keyword: string
-    onSearch: (keyword: string) => void
+    query: ArticleListQuery
+    layout: 'inline' | 'bar'
+    className?: string
 }
 
-export const ArticleSearchForm: FC<ArticleSearchFormProps> = ({ keyword, onSearch }) => {
+export const ArticleSearchForm: FC<ArticleSearchFormProps> = ({ query, layout, className }) => {
+    const { isPending, navigate } = useArticleListNavigation(query)
     const { register, handleSubmit } = useForm<SearchFormInput, unknown, SearchFormOutput>({
         resolver: zodResolver(searchSchema),
-        defaultValues: { keyword },
+        defaultValues: { keyword: query.keyword ?? '' },
     })
+
+    const handleSearch = handleSubmit((values) => navigate({ keyword: values.keyword === '' ? undefined : values.keyword }))
+
+    if (layout === 'bar') {
+        return (
+            <form
+                role='search'
+                aria-label='글 검색'
+                aria-busy={isPending || undefined}
+                data-slot='article-search-bar'
+                onSubmit={handleSearch}
+                className={cn('flex h-9 items-stretch border-b border-border bg-card transition-colors focus-within:border-ring', className)}>
+                <label className='flex min-w-0 flex-1 items-center gap-2.5 px-3.5 text-muted-foreground [&_svg]:block [&_svg]:size-3.5 [&_svg]:shrink-0'>
+                    <Search aria-hidden='true' />
+                    <input
+                        {...register('keyword')}
+                        {...KEYWORD_INPUT_PROPS}
+                        className='h-full min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground'
+                    />
+                </label>
+                <Button type='submit' variant='ghost' size='bar-sm' className={cn('border-s border-border', SITE_TRACK.LINK)}>
+                    검색
+                </Button>
+            </form>
+        )
+    }
 
     return (
         <form
             role='search'
             aria-label='글 검색'
-            onSubmit={handleSubmit((values) => onSearch(values.keyword))}
-            className='flex min-w-0 flex-1 items-center gap-1.5 lg:flex-initial'>
-            <InputGroup className='min-w-0 flex-1 lg:w-56 lg:flex-initial'>
+            aria-busy={isPending || undefined}
+            onSubmit={handleSearch}
+            className={cn('flex min-w-0 flex-1 items-center gap-1.5', className)}>
+            <InputGroup className='min-w-0 flex-1'>
                 <InputGroupAddon>
                     <Search aria-hidden='true' />
                 </InputGroupAddon>
-                <Input
-                    {...register('keyword')}
-                    type='text'
-                    inputMode='search'
-                    enterKeyHint='search'
-                    autoComplete='off'
-                    maxLength={ARTICLE_KEYWORD_MAX_LENGTH}
-                    placeholder={ARTICLE_SEARCH_PLACEHOLDER}
-                    aria-label='글 검색어'
-                />
+                <Input {...register('keyword')} {...KEYWORD_INPUT_PROPS} />
             </InputGroup>
             <Button type='submit' variant='outline' className='shrink-0'>
                 검색

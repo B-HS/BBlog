@@ -8,6 +8,7 @@ export type LogEntryImage = {
 export type LogEntry = {
     id: string
     authorName: string
+    createdAt: string
     createdAtLabel: string
     body: string
     images: LogEntryImage[]

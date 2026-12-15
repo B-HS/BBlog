@@ -26,7 +26,7 @@ export const PostPager: FC<PostPagerProps> = ({ prev, next, orientation, classNa
             aria-label='이전 · 다음 글'
             data-slot='post-pager'
             data-orientation={orientation}
-            className={cn('grid min-w-0 gap-px bg-border', isHorizontal ? 'grid-cols-2' : 'grid-cols-1', className)}>
+            className={cn('grid min-w-0 grid-cols-1 gap-px bg-border', isHorizontal && 'sm:grid-cols-2', className)}>
             {cells.map(({ id, label, target, Icon, edgeLabel, isEnd }) =>
                 target ? (
                     <Link
@@ -45,7 +45,7 @@ export const PostPager: FC<PostPagerProps> = ({ prev, next, orientation, classNa
                         <span className='line-clamp-2 max-w-full text-sm leading-snug font-semibold text-foreground'>{target.title}</span>
                         <span className='flex max-w-full min-w-0 items-center gap-1.5 text-2xs leading-normal text-muted-foreground'>
                             {target.categoryName ? (
-                                <span className={cn('min-w-0 items-center gap-1.5', isHorizontal ? 'hidden sm:inline-flex' : 'inline-flex')}>
+                                <span className='inline-flex min-w-0 items-center gap-1.5'>
                                     <span className='truncate'>{target.categoryName}</span>
                                     <span aria-hidden='true'>·</span>
                                 </span>

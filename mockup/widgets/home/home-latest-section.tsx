@@ -4,10 +4,9 @@ import type { FC } from 'react'
 import { Button } from '@sharpening/shadcn/components/button'
 import { Empty } from '@sharpening/shadcn/components/empty'
 import type { PostListItem } from '@entities/post.type'
-import { HOME_MOBILE_HIDDEN_CLASS, HOME_MOBILE_POST_COUNT } from '@widgets/home/home-layout.constant'
-import { HomeSectionMoreLink } from '@widgets/home/home-section-more-link'
+import { getHomeLatestRevealClass } from '@widgets/home/get-home-latest-reveal-class'
+import { HOME_LATEST_COLUMNS } from '@widgets/home/home-layout.constant'
 import { PostCard } from '@widgets/post-card/post-card'
-import { POST_CARD_MATRIX_COLUMNS } from '@widgets/post-card/post-card-matrix-columns.constant'
 import { PostCardMatrix } from '@widgets/post-card/post-card-matrix'
 import { SectionBar } from '@widgets/section-bar/section-bar'
 
@@ -17,20 +16,26 @@ type HomeLatestSectionProps = {
     posts: readonly PostListItem[]
     total: number
     canWrite: boolean
+    isStackEnd: boolean
 }
 
-export const HomeLatestSection: FC<HomeLatestSectionProps> = ({ posts, total, canWrite }) => (
-    <section data-slot='home-latest' aria-labelledby={TITLE_ID} className='flex flex-col'>
+export const HomeLatestSection: FC<HomeLatestSectionProps> = ({ posts, total, canWrite, isStackEnd }) => (
+    <section data-slot='home-latest' aria-labelledby={TITLE_ID} className='flex flex-1 flex-col'>
         <SectionBar
             eyebrow='LATEST'
             title='최근 글'
             titleId={TITLE_ID}
-            end={total > 0 ? <HomeSectionMoreLink href='/article' label='전체 글' count={total} unit='편' /> : undefined}
+            count={total}
+            countUnit='편'
+            action={total > 0 ? { href: '/article', ariaLabel: '글 전체' } : undefined}
         />
         {posts.length > 0 ? (
-            <PostCardMatrix columns={POST_CARD_MATRIX_COLUMNS.HOME} label='최근 글'>
+            <PostCardMatrix
+                columns={HOME_LATEST_COLUMNS}
+                label='최근 글'
+                className={isStackEnd ? 'border-b border-border' : 'xl:border-b xl:border-border'}>
                 {posts.map((post, index) => (
-                    <PostCard key={post.postId} post={post} className={index >= HOME_MOBILE_POST_COUNT ? HOME_MOBILE_HIDDEN_CLASS : undefined} />
+                    <PostCard key={post.postId} post={post} className={getHomeLatestRevealClass(index)} />
                 ))}
             </PostCardMatrix>
         ) : (
@@ -48,7 +53,7 @@ export const HomeLatestSection: FC<HomeLatestSectionProps> = ({ posts, total, ca
                         </Button>
                     ) : undefined
                 }
-                className='min-h-72'
+                className='min-h-72 flex-1'
             />
         )}
     </section>

@@ -3,11 +3,15 @@ import type { ComponentProps, FC } from 'react'
 import { CornerLeftUp, Hash } from 'lucide-react'
 import type { Element } from 'hast'
 import { cn } from '@sharpening/shadcn/lib/cn'
+import { COARSE_POINTER_TOUCH_TARGET } from '@lib/layout/touch-target.constant'
 
 type MarkdownLinkProps = ComponentProps<'a'> & { node?: Element }
 
 const LINK_CLASS_NAME = 'text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground'
-const ICON_LINK_CLASS_NAME = 'inline-flex align-middle text-muted-foreground transition-colors hover:text-foreground [&_svg]:block [&_svg]:shrink-0'
+const ICON_LINK_CLASS_NAME = cn(
+    'relative inline-flex align-middle text-muted-foreground transition-colors hover:text-foreground [&_svg]:block [&_svg]:shrink-0',
+    COARSE_POINTER_TOUCH_TARGET,
+)
 const HEADING_LINK_CLASS_NAME = 'heading-link'
 const INTERNAL_PATH_PATTERN = /^\/(?!\/)/
 

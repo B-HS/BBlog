@@ -8,10 +8,10 @@ import { MockupViewerBadge } from '@widgets/mockup-index/mockup-viewer-badge'
 
 const ID_DIGITS = 2
 
-type MockupScreenSectionProps = { group: MockScreenGroup; entries: readonly MockScreenEntry[] }
+type MockupScreenSectionProps = { id: string; group: MockScreenGroup; entries: readonly MockScreenEntry[] }
 
-export const MockupScreenSection: FC<MockupScreenSectionProps> = ({ group, entries }) => (
-    <section data-slot='mockup-screen-section' data-screen={group.key} className='min-w-0 border-b border-border last:border-b-0'>
+export const MockupScreenSection: FC<MockupScreenSectionProps> = ({ id, group, entries }) => (
+    <section id={id} data-slot='mockup-screen-section' data-screen={group.key} className='min-w-0 border-b border-border last:border-b-0'>
         <MockupSectionBar
             eyebrow={group.eyebrow}
             title={group.label}

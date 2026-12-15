@@ -12,6 +12,8 @@ export const ARTICLE_LIST_PARAM = {
     PAGE: 'page',
 } as const
 
+export const ARTICLE_LIST_PAGE_SIZE = 24
+
 export const ARTICLE_LIST_STATUSES = ['public', 'draft', 'hidden'] as const
 
 export type ArticleListStatus = (typeof ARTICLE_LIST_STATUSES)[number]

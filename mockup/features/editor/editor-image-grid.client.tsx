@@ -22,8 +22,8 @@ import { useEditorSession } from '@features/editor/use-editor-session'
 import { RetryButton } from '@features/state/retry-button.client'
 
 const SKELETON_TILE_KEYS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const
-const MATRIX_CLASS_NAME = '-me-px -mb-px grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))]'
-const CELL_CLASS_NAME = 'aspect-square border-e border-b border-border'
+const MATRIX_CLASS_NAME = 'grid grid-cols-3 gap-2 p-3.5 sm:grid-cols-[repeat(auto-fill,minmax(4rem,1fr))]'
+const CELL_CLASS_NAME = 'aspect-square overflow-hidden border border-border'
 
 export const EditorImageGrid: FC = () => {
     const [pendingDeleteImage, setPendingDeleteImage] = useState<ImageAsset | null>(null)
@@ -43,7 +43,7 @@ export const EditorImageGrid: FC = () => {
 
     if (imageListState === 'loading') {
         return (
-            <div data-slot='editor-image-grid' data-state='loading' className='overflow-hidden'>
+            <div data-slot='editor-image-grid' data-state='loading'>
                 <ul aria-busy='true' aria-label='이미지 목록을 불러오는 중' className={MATRIX_CLASS_NAME}>
                     {SKELETON_TILE_KEYS.map((key) => (
                         <li key={key} className={CELL_CLASS_NAME}>
@@ -80,13 +80,13 @@ export const EditorImageGrid: FC = () => {
                 icon={<ImageIcon aria-hidden='true' className='size-5' />}
                 title='올린 이미지가 없습니다'
                 description='이미지 올리기로 파일을 고르면 여기에 모입니다.'
-                className='min-h-40'
+                className='min-h-40 flex-1'
             />
         )
     }
 
     return (
-        <div data-slot='editor-image-grid' data-state='ready' className='overflow-hidden'>
+        <div data-slot='editor-image-grid' data-state='ready'>
             <ul aria-label='올린 이미지' className={MATRIX_CLASS_NAME}>
                 {uploadingImages.map((upload) => (
                     <li key={upload.id} className={CELL_CLASS_NAME}>

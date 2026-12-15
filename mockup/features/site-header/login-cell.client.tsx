@@ -8,6 +8,7 @@ import { Button } from '@sharpening/shadcn/components/button'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import { HEADER_CELL_STATE_CLASS } from '@features/site-header/header-cell-state-class.constant'
 import { removeMockQuery } from '@features/site-header/remove-mock-query'
+import { SITE_TRACK } from '@lib/layout/site-track.constant'
 
 const LOGIN_PATH = '/login'
 const HOME_PATH = '/'
@@ -28,7 +29,11 @@ export const LoginCell: FC = () => {
             asChild
             variant='ghost'
             size='bar-sm'
-            className={cn('border-s border-border px-3.5', isLoginPage ? HEADER_CELL_STATE_CLASS.ACTIVE : HEADER_CELL_STATE_CLASS.IDLE)}>
+            className={cn(
+                SITE_TRACK.TEXT,
+                'border-s border-border px-0',
+                isLoginPage ? HEADER_CELL_STATE_CLASS.ACTIVE : HEADER_CELL_STATE_CLASS.IDLE,
+            )}>
             <Link href={isLoginPage ? currentPath : loginHref} aria-label='로그인' aria-current={isLoginPage ? 'page' : undefined}>
                 <LogIn aria-hidden='true' />
                 <span className='hidden sm:inline'>로그인</span>

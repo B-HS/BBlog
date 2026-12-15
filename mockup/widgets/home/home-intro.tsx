@@ -1,11 +1,9 @@
 import type { FC } from 'react'
 import { Typography } from '@sharpening/shadcn/components/typography'
-import { cn } from '@sharpening/shadcn/lib/cn'
 import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_TAGLINE } from '@entities/owner.constant'
-import { HOME_INTRO_CELL_CLASS } from '@widgets/home/home-layout.constant'
 
 export const HomeIntro: FC = () => (
-    <div data-slot='home-intro' className={cn('flex flex-col gap-3 p-4 sm:p-6', HOME_INTRO_CELL_CLASS)}>
+    <div data-slot='home-intro' className='flex flex-col gap-3 bg-card p-4 only:col-span-full sm:p-6'>
         <Typography asChild variant='eyebrow' className='font-mono'>
             <p>BLOG</p>
         </Typography>
