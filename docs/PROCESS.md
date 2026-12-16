@@ -108,6 +108,16 @@
 
 이어 갈 때 로컬 서버: 목 API `cd mockup && bun run mock-api`(4100), 루트 앱 `NEXT_PUBLIC_API_URL=http://localhost:4100 SITE_URL=http://localhost:3000 IMAGE_DEV_ORIGIN=http://localhost:4100 node_modules/.bin/next dev -p 3000`. admin 으로 보기는 http://localhost:4100/__mock/viewer?as=admin 을 먼저 연다.
 
+## 작업 8 — 코드 블록 가상 스크롤 · 소개와 TOOLS 설정 화면 (2026-12-17)
+
+> 계약: [docs/memory/site-links/01-plan-and-contract.md](./memory/site-links/01-plan-and-contract.md)
+
+- [x] a. Sharpening `CodeBlock` 가로 스크롤을 `VirtualScroll` 로 변경(Sharpening `260bb57`), 새 패키지를 `vendor/sharpening/` 에 반영. 파일 이름이 같으면 `bun install` 이 건너뛰므로 `bun add ./vendor/...tgz` 로 잠금 파일의 해시까지 갱신한다
+- [x] b. b-hub: `site_tools.section` 컬럼, `GET /api/blog/site-links`, `GET · PUT /api/blog/admin/site-links`. 운영 DB 반영 · 배포(`fb8adf3`) · 소개 4건 시드 완료
+- [x] c. bblog: 관리자 전용 `/settings`(소개 · TOOLS 추가 · 수정 · 삭제 · 순서 · 숨김), 소개 링크를 쓰던 푸터 · 글 왼쪽 패널 · JSON-LD · `llms.txt` 를 DB 값으로 변경
+- [x] d. README 사진과 기술 목록 갱신
+- [ ] e. bblog 운영 반영(`vercel`)
+
 ## 진행 로그
 
 - 2026-07-10: 정찰 완료(기준선 tsc PASS · 테스트 없음), 합의 문서 기록, 체크리스트 작성.
