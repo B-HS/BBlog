@@ -19,7 +19,12 @@ const nextConfig: NextConfig = {
     output: 'standalone',
     htmlLimitedBots: /.*/,
     outputFileTracingIncludes: {
-        '/og/**': ['./assets/og/**'],
+        '/og/**': ['./assets/og/**', './node_modules/pretendard/dist/web/static/woff/Pretendard-SemiBold.woff'],
+    },
+    experimental: {
+        serverActions: {
+            bodySizeLimit: '2mb',
+        },
     },
     images: {
         remotePatterns: [
