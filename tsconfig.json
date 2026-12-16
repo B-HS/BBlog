@@ -23,7 +23,6 @@
             "@entities/*": ["./entities/*"],
             "@features/*": ["./features/*"],
             "@lib/*": ["./lib/*"],
-            "@ui/*": ["./ui/*"],
             "@widgets/*": ["./widgets/*"]
         }
     },
