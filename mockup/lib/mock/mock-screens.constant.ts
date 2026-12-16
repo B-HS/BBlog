@@ -1,6 +1,17 @@
 import type { MockViewer } from '@lib/mock/variant.constant'
 
-export const MOCK_SCREEN_KEYS = ['mockup', 'home', 'article-list', 'article-detail', 'log', 'write', 'edit', 'login', 'not-found'] as const
+export const MOCK_SCREEN_KEYS = [
+    'mockup',
+    'home',
+    'article-list',
+    'article-detail',
+    'log',
+    'write',
+    'edit',
+    'settings',
+    'login',
+    'not-found',
+] as const
 
 export const MOCK_API_IDS = ['API-01', 'API-02', 'API-03', 'API-04', 'API-05', 'API-06', 'API-07', 'API-08', 'API-09', 'API-10'] as const
 

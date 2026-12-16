@@ -12,6 +12,7 @@ export const API_ERROR_CODES = [
     'BLOG_IMAGE_TOO_LARGE',
     'BLOG_IMAGE_INVALID_TYPE',
     'BLOG_POST_CONFLICT',
+    'BLOG_SITE_LINK_CONFLICT',
 ] as const
 
 export const apiErrorCodeSchema = z.enum(API_ERROR_CODES)

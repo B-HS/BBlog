@@ -1,5 +1,6 @@
-import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_OWNER, INFORMATION_LINKS } from '@entities/owner.constant'
+import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_OWNER } from '@entities/owner.constant'
 import { getPostFeed } from '@entities/post'
+import { getSiteLinks } from '@entities/site-link'
 import { getArticlePath, toArticleDescription } from '@lib/seo/article-metadata'
 import { toAbsoluteUrl } from '@lib/seo/json-ld/site-json-ld'
 import { ARTICLE_MARKDOWN_SUFFIX, LOG_PATH, PUBLIC_POST_FEED_LIMIT, RSS_FEED_PATH } from '@lib/seo/seo.constant'
@@ -9,7 +10,7 @@ export const revalidate = 300
 const LINE_BREAK_PATTERN = /\s+/g
 
 export const GET = async () => {
-    const posts = await getPostFeed(PUBLIC_POST_FEED_LIMIT)
+    const [posts, siteLinks] = await Promise.all([getPostFeed(PUBLIC_POST_FEED_LIMIT), getSiteLinks()])
     const postLines = posts.map((post) => {
         const url = toAbsoluteUrl(getArticlePath(post.postId))
         const summary = toArticleDescription(post.excerpt).replace(LINE_BREAK_PATTERN, ' ')
@@ -27,7 +28,7 @@ export const GET = async () => {
         '',
         '## 소개',
         '',
-        ...INFORMATION_LINKS.map((link) => `- [${link.label}](${link.href})`),
+        ...siteLinks.about.map((link) => `- [${link.label}](${link.href})`),
         `- [로그](${toAbsoluteUrl(LOG_PATH)}): 짧은 기록`,
         `- [RSS](${toAbsoluteUrl(RSS_FEED_PATH)})`,
         '',

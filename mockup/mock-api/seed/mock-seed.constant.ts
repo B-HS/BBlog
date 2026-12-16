@@ -65,6 +65,13 @@ export const MOCK_TOOL_ICON_BY_SLUG: Record<string, string> = {
 
 export const MOCK_TOOL_SORT_STEP = 10
 
+export const MOCK_ABOUT_LINKS = [
+    { slug: 'github', label: '깃허브', href: 'https://github.com/B-HS', icon: 'github' },
+    { slug: 'resume', label: '이력서', href: 'https://resume.gumyo.net', icon: 'scroll-text' },
+    { slug: 'portfolio', label: '포트폴리오', href: 'https://pf.hyns.dev', icon: 'paperclip' },
+    { slug: 'email', label: '이메일', href: 'mailto:hs@gumyo.net', icon: 'mail' },
+] as const
+
 export const MOCK_POST_FIGURES = [
     { path: '/fixtures/post/build-output-diff.svg', width: 1200, height: 640, sizeBytes: 5120, createdAt: '2026-11-18T04:50:00.000Z' },
     { path: '/fixtures/post/cookies-isr-lanes.svg', width: 1200, height: 640, sizeBytes: 4864, createdAt: '2026-11-18T04:55:00.000Z' },

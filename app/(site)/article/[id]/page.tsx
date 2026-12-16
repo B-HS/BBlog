@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getCommentList } from '@entities/comment'
 import { getPostDetail } from '@entities/post'
+import { getSiteLinks } from '@entities/site-link'
 import { parsePostId } from '@features/post-detail/parse-post-id'
 import { SiteMain } from '@lib/layout/site-main'
 import { buildArticleMetadata } from '@lib/seo/article-metadata'
@@ -29,11 +30,11 @@ export const generateMetadata = async ({ params }: PageProps<'/article/[id]'>) =
 }
 
 const ArticleDetailPage = async ({ params }: PageProps<'/article/[id]'>) => {
-    const { detail, comments } = await loadPostDetail(params)
+    const [{ detail, comments }, siteLinks] = await Promise.all([loadPostDetail(params), getSiteLinks()])
 
     return (
         <SiteMain data-page={POST_DETAIL_PAGE_ID}>
-            <JsonLdScript graph={buildArticleJsonLd({ detail, comments })} />
+            <JsonLdScript graph={buildArticleJsonLd({ detail, comments, aboutLinks: siteLinks.about })} />
             <PostDetailView detail={detail} comments={comments} />
         </SiteMain>
     )

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getMessagePage } from '@entities/message'
+import { getSiteLinks } from '@entities/site-link'
 import { LOG_COUNT_UNIT } from '@features/log/log-feed.constant'
 import { parseLogPageParam } from '@features/log/parse-log-page-param'
 import { SiteMain } from '@lib/layout/site-main'
@@ -24,11 +25,11 @@ const LogListPage = async ({ params }: PageProps<'/log/page/[page]'>) => {
     const pageNumber = parseLogPageParam((await params).page)
     if (pageNumber === null) notFound()
 
-    const page = await getMessagePage(pageNumber)
+    const [page, siteLinks] = await Promise.all([getMessagePage(pageNumber), getSiteLinks()])
 
     return (
         <SiteMain data-page='log'>
-            <JsonLdScript graph={buildLogJsonLd(page, pageNumber)} />
+            <JsonLdScript graph={buildLogJsonLd(page, pageNumber, siteLinks.about)} />
             <PageBar eyebrow='LOG' title='로그' count={page.totalElements} countUnit={LOG_COUNT_UNIT} />
             <LogBoard page={page} pageNumber={pageNumber} />
         </SiteMain>

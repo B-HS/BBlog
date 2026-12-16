@@ -243,6 +243,16 @@ const ROOT_SCREEN_SEEDS: readonly RootScreenSeed[] = [
     { id: 79, screen: 'edit', variant: 'admin-uncategorized', url: '/edit/47', viewer: 'admin', description: '루트 전용: 카테고리 없는 초안' },
     { id: 80, screen: 'edit', variant: 'admin-stale', url: '/edit/39', viewer: 'admin', description: '루트 전용: 오래된 작업본 안내' },
     { id: 81, screen: 'write', variant: 'guest-404', url: '/write', viewer: 'guest', expectedStatus: 404, description: '루트 전용: 손님 404' },
+    { id: 82, screen: 'settings', variant: 'admin', url: '/settings', viewer: 'admin', description: '루트 전용: 사이트 설정(소개 · 도구 편집)' },
+    {
+        id: 83,
+        screen: 'settings',
+        variant: 'guest-404',
+        url: '/settings',
+        viewer: 'guest',
+        expectedStatus: 404,
+        description: '루트 전용: 사이트 설정은 admin 만',
+    },
 ]
 
 export const ROOT_SCREENS = ROOT_SCREEN_SEEDS.map(toEntry)

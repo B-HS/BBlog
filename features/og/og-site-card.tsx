@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_OWNER, BLOG_TAGLINE, INFORMATION_LINKS } from '@entities/owner.constant'
+import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_OWNER, BLOG_TAGLINE, OWNER_GITHUB_URL } from '@entities/owner.constant'
 import { OgFact } from '@features/og/og-fact'
 import { OgFrame } from '@features/og/og-frame'
 import { OG_FRAME_LAYOUT } from '@features/og/og-frame-layout.constant'
@@ -11,7 +11,6 @@ import { SITE_OG_IMAGE_SIZE } from '@lib/seo/og-image-url'
 const SITE_KIND = 'BLOG'
 const SITE_TITLE_FONT_SIZES = [144, 128, 112] as const
 const FACT_LABEL = { AUTHOR: 'AUTHOR', ROLE: 'ROLE', GITHUB: 'GITHUB', BLOG: 'BLOG' } as const
-const GITHUB_LINK = INFORMATION_LINKS.find(({ id }) => id === 'github')
 
 export const OgSiteCard: FC = () => (
     <OgFrame
@@ -28,13 +27,9 @@ export const OgSiteCard: FC = () => (
             <OgFact key={FACT_LABEL.ROLE} label={FACT_LABEL.ROLE} isSans>
                 {BLOG_OWNER.roleLabel}
             </OgFact>,
-            ...(GITHUB_LINK
-                ? [
-                      <OgFact key={FACT_LABEL.GITHUB} label={FACT_LABEL.GITHUB}>
-                          {formatLinkHost(GITHUB_LINK.href)}
-                      </OgFact>,
-                  ]
-                : []),
+            <OgFact key={FACT_LABEL.GITHUB} label={FACT_LABEL.GITHUB}>
+                {formatLinkHost(OWNER_GITHUB_URL)}
+            </OgFact>,
             <OgFact key={FACT_LABEL.BLOG} label={FACT_LABEL.BLOG} width={OG_THEME.END_CELL_WIDTH}>
                 {formatLinkHost(SITE_URL)}
             </OgFact>,

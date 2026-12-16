@@ -10,6 +10,7 @@ const MOCK_API_ERROR = {
     BLOG_IMAGE_TOO_LARGE: { status: 413, message: '이미지 크기가 제한을 초과했습니다' },
     BLOG_IMAGE_INVALID_TYPE: { status: 422, message: '허용되지 않는 이미지 형식입니다' },
     BLOG_POST_CONFLICT: { status: 409, message: '다른 곳에서 글이 바뀌었습니다' },
+    BLOG_SITE_LINK_CONFLICT: { status: 409, message: '다른 곳에서 사이트 링크가 바뀌었습니다' },
 } as const
 
 export type MockApiErrorCode = keyof typeof MOCK_API_ERROR

@@ -136,3 +136,48 @@ export const messageListQuerySchema = z.object({
 export const messageCreateSchema = z.object({ body: z.string().min(1).max(MESSAGE_MAX_LENGTH), imageIds: z.array(z.uuid()).default([]) })
 
 export const signInSocialSchema = z.object({ provider: z.string().min(1), callbackURL: z.string().optional() })
+
+const SITE_LINK_ICONS = [
+    'box',
+    'mail',
+    'flame',
+    'calendar',
+    'clover',
+    'image',
+    'file-text',
+    'link',
+    'globe',
+    'wrench',
+    'code',
+    'terminal',
+    'book-open',
+    'database',
+    'cloud',
+    'music',
+    'map',
+    'shield',
+    'briefcase',
+    'scroll-text',
+    'github',
+    'paperclip',
+] as const
+const SITE_LINK_LABEL_MAX_LENGTH = 100
+const SITE_LINK_HREF_MAX_LENGTH = 500
+const SITE_LINKS_PER_SECTION_MAX = 30
+
+const createSiteLinkInputSchema = (protocol: RegExp) =>
+    z.object({
+        id: z.number().int().positive().nullable(),
+        label: z.string().trim().min(1).max(SITE_LINK_LABEL_MAX_LENGTH),
+        href: z.url({ protocol }).max(SITE_LINK_HREF_MAX_LENGTH),
+        icon: z.enum(SITE_LINK_ICONS),
+        isHide: z.boolean(),
+    })
+
+export const siteLinksSaveSchema = z.object({
+    version: z.string(),
+    about: z.array(createSiteLinkInputSchema(/^(https|mailto)$/)).max(SITE_LINKS_PER_SECTION_MAX),
+    tools: z.array(createSiteLinkInputSchema(/^https$/)).max(SITE_LINKS_PER_SECTION_MAX),
+})
+
+export type SiteLinkInput = z.infer<typeof siteLinksSaveSchema>['about'][number]

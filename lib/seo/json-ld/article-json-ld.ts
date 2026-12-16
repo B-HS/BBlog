@@ -1,5 +1,6 @@
 import type { CommentRecord } from '@entities/comment.schema'
 import type { PostDetailResponse } from '@entities/post.schema'
+import type { SiteLink } from '@entities/site-link.schema'
 import { formatKstIso } from '@lib/format/date'
 import { getArticleModifiedAt, getArticlePath, getArticlePublishedAt, toArticleDescription } from '@lib/seo/article-metadata'
 import {
@@ -13,12 +14,12 @@ import {
 import { buildArticleOgUrl } from '@lib/seo/og-image-url'
 import { ARTICLE_LIST_BREADCRUMB, ARTICLE_LIST_PATH, SITE_LANGUAGE } from '@lib/seo/seo.constant'
 
-type ArticleJsonLdSource = { detail: PostDetailResponse; comments: CommentRecord[] }
+type ArticleJsonLdSource = { detail: PostDetailResponse; comments: CommentRecord[]; aboutLinks: readonly SiteLink[] }
 
 const JSON_LD_IMAGE_VARIANTS = ['wide', 'standard', 'square'] as const
 const WORD_SEPARATOR_PATTERN = /\s+/
 
-export const buildArticleJsonLd = ({ detail: { post }, comments }: ArticleJsonLdSource) => {
+export const buildArticleJsonLd = ({ detail: { post }, comments, aboutLinks }: ArticleJsonLdSource) => {
     const articleUrl = toAbsoluteUrl(getArticlePath(post.postId))
     const breadcrumbId = `${articleUrl}#breadcrumb`
     const publicComments = comments.filter((comment) => !comment.isHide)
@@ -61,6 +62,6 @@ export const buildArticleJsonLd = ({ detail: { post }, comments }: ArticleJsonLd
             { name: post.title, path: getArticlePath(post.postId) },
         ]),
         createWebSiteNode(),
-        createOwnerNode(),
+        createOwnerNode(aboutLinks),
     ]
 }

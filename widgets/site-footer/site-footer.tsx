@@ -3,8 +3,8 @@ import type { FC } from 'react'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import { BLOG_OWNER } from '@entities/owner.constant'
 import type { ExternalLinkItem } from '@entities/owner.type'
-import { getSiteTools } from '@entities/tool'
-import { SITE_TOOL_ICON_COMPONENT } from '@entities/tool-icon.constant'
+import { getSiteLinks } from '@entities/site-link'
+import { toExternalLinkItem } from '@entities/to-external-link-item'
 import { formatLinkHost } from '@lib/format/link-host'
 import { LineClipFrame } from '@lib/layout/line-clip-frame'
 import { SITE_SPLIT } from '@lib/layout/site-track.constant'
@@ -28,10 +28,9 @@ const ABOUT_SECTION = {
     id: 'about',
     eyebrow: 'ABOUT',
     title: '소개',
-    links: BLOG_OWNER.links,
     gridClassName: 'grid-cols-1 sm:grid-cols-2 md:grid-cols-1',
     hostClassName: 'lg:block',
-} as const satisfies FooterLinkSection
+} as const satisfies Omit<FooterLinkSection, 'links'>
 
 const TOOLS_SECTION = {
     id: 'tools',
@@ -42,20 +41,15 @@ const TOOLS_SECTION = {
 } as const satisfies Omit<FooterLinkSection, 'links'>
 
 export const SiteFooter: FC = async () => {
-    const tools = await getSiteTools()
+    const { about, tools } = await getSiteLinks()
     const copyrightYear = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: COPYRIGHT_TIME_ZONE }).format(new Date())
-    const toolLinks = tools.map((tool) => ({
-        id: tool.slug,
-        label: tool.label,
-        href: tool.href,
-        icon: SITE_TOOL_ICON_COMPONENT[tool.icon],
-        isExternal: true,
-    }))
-    const hasTools = toolLinks.length > 0
-    const sections: readonly FooterLinkSection[] = hasTools ? [ABOUT_SECTION, { ...TOOLS_SECTION, links: toolLinks }] : [ABOUT_SECTION]
+    const sections: readonly FooterLinkSection[] = [
+        { ...ABOUT_SECTION, links: about.map(toExternalLinkItem) },
+        { ...TOOLS_SECTION, links: tools.map(toExternalLinkItem) },
+    ].filter((section) => section.links.length > 0)
 
     return (
-        <footer data-slot='site-footer' className={hasTools ? FOOTER_GRID_CLASS : FOOTER_SINGLE_GRID_CLASS}>
+        <footer data-slot='site-footer' className={sections.length > 1 ? FOOTER_GRID_CLASS : FOOTER_SINGLE_GRID_CLASS}>
             {sections.map((section) => (
                 <nav key={section.id} aria-labelledby={`site-footer-${section.id}`} className='flex min-w-0 flex-col bg-sidebar'>
                     <SectionBar

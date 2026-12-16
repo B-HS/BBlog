@@ -167,6 +167,8 @@ const CASES: readonly HttpCase[] = [
     { path: '/write', status: 404 },
     { path: '/write', viewer: 'user', status: 404 },
     { path: '/write', viewer: 'admin', status: 200, render: 'dynamic', meta: { robots: 'noindex, nofollow' } },
+    { path: '/settings', status: 404 },
+    { path: '/settings', viewer: 'admin', status: 200, render: 'dynamic', meta: { robots: 'noindex, nofollow' } },
     { path: `/edit/${MOCK_POST_ID.LONG}`, status: 404 },
     { path: `/edit/${MOCK_POST_ID.FIRST}`, viewer: 'user', status: 404 },
     { path: `/edit/${MOCK_POST_ID.LONG}`, viewer: 'admin', status: 200, render: 'dynamic', meta: { robots: 'noindex, nofollow' } },

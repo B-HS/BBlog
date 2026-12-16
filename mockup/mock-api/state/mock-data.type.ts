@@ -34,8 +34,11 @@ export type MockPostDraft = MockPostContent & {
 
 export type MockImageAsset = ImageAsset & { isAttached: boolean }
 
-export type MockTool = {
+export type MockSiteLinkSection = 'about' | 'tools'
+
+export type MockSiteLink = {
     id: number
+    section: MockSiteLinkSection
     slug: string
     label: string
     href: string
@@ -68,7 +71,7 @@ export type MockData = {
     tags: readonly TagRecord[]
     messages: readonly MessageRecord[]
     images: readonly MockImageAsset[]
-    tools: readonly MockTool[]
+    siteLinks: readonly MockSiteLink[]
     uploads: readonly MockPendingUpload[]
     files: readonly MockUploadedFile[]
 }

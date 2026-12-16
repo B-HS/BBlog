@@ -1,4 +1,5 @@
-import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_OWNER, BLOG_TAGLINE, INFORMATION_LINKS } from '@entities/owner.constant'
+import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_OWNER, BLOG_TAGLINE } from '@entities/owner.constant'
+import { MAILTO_PROTOCOL, type SiteLink } from '@entities/site-link.schema'
 import { SITE_URL } from '@lib/constants'
 import ownerProfileImage from '@lib/images/profile.jpeg'
 import { SITE_LANGUAGE } from '@lib/seo/seo.constant'
@@ -28,7 +29,7 @@ export const createWebSiteNode = (): JsonLdNode => ({
     'publisher': { '@id': OWNER_NODE_ID },
 })
 
-export const createOwnerNode = (): JsonLdNode => ({
+export const createOwnerNode = (aboutLinks: readonly SiteLink[]): JsonLdNode => ({
     '@type': 'Person',
     '@id': OWNER_NODE_ID,
     'name': BLOG_OWNER.name,
@@ -36,7 +37,7 @@ export const createOwnerNode = (): JsonLdNode => ({
     'url': SITE_HOME_URL,
     'image': toAbsoluteUrl(ownerProfileImage.src),
     'jobTitle': OWNER_JOB_TITLE,
-    'sameAs': INFORMATION_LINKS.map((link) => link.href),
+    'sameAs': aboutLinks.filter((link) => !link.href.startsWith(MAILTO_PROTOCOL)).map((link) => link.href),
 })
 
 export const createBreadcrumbNode = (id: string, items: BreadcrumbItem[]): JsonLdNode => ({

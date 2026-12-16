@@ -9,5 +9,4 @@ export type BlogOwner = {
     roleLabel: string
     bio: string
     avatarSrc: string
-    links: ExternalLinkItem[]
 }

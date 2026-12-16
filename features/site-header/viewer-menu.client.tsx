@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarClock, Check, ChevronDown, EyeOff, FileDiff, FilePenLine, LogOut } from 'lucide-react'
+import { CalendarClock, Check, ChevronDown, EyeOff, FileDiff, FilePenLine, LogOut, Settings } from 'lucide-react'
 import { useState, type FC } from 'react'
 import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/shadcn/components/avatar'
@@ -27,8 +27,9 @@ import { SITE_TRACK } from '@lib/layout/site-track.constant'
 
 const ARTICLE_PATH = '/article'
 const HOME_PATH = '/'
+const SETTINGS_PATH = '/settings'
 const STATUS_QUERY_KEY = 'status'
-const EDITOR_PATH_PATTERN = /^\/(write|edit\/|preview\/)/
+const EDITOR_PATH_PATTERN = /^\/(write|edit\/|preview\/|settings$)/
 const INITIALS_MAX_LENGTH = 2
 const SIGN_OUT_FAILED_MESSAGE = '로그아웃하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
 
@@ -136,6 +137,14 @@ export const ViewerMenu: FC<ViewerMenuProps> = ({ user, isAdmin }) => {
                                 )
                             })}
                         </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href={SETTINGS_PATH} aria-current={pathname === SETTINGS_PATH ? 'page' : undefined}>
+                                <Settings aria-hidden='true' className='text-muted-foreground' />
+                                <span>사이트 설정</span>
+                                <Check aria-hidden='true' className={cn('ms-auto', pathname !== SETTINGS_PATH && 'invisible')} />
+                            </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                     </>
                 ) : null}

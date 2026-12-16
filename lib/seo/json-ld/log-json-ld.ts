@@ -1,10 +1,11 @@
 import type { MessagePage } from '@entities/message.schema'
+import type { SiteLink } from '@entities/site-link.schema'
 import { formatKstIso } from '@lib/format/date'
 import { createOwnerNode, createWebSiteNode, OWNER_NODE_ID, toAbsoluteUrl, WEBSITE_NODE_ID } from '@lib/seo/json-ld/site-json-ld'
 import { buildLogTitle, getLogPagePath } from '@lib/seo/log-metadata'
 import { LOG_DESCRIPTION, LOG_PATH, SITE_LANGUAGE } from '@lib/seo/seo.constant'
 
-export const buildLogJsonLd = (page: MessagePage, pageNumber: number) => {
+export const buildLogJsonLd = (page: MessagePage, pageNumber: number, aboutLinks: readonly SiteLink[]) => {
     const pageUrl = toAbsoluteUrl(getLogPagePath(pageNumber))
 
     return [
@@ -30,6 +31,6 @@ export const buildLogJsonLd = (page: MessagePage, pageNumber: number) => {
                 })),
         },
         createWebSiteNode(),
-        createOwnerNode(),
+        createOwnerNode(aboutLinks),
     ]
 }

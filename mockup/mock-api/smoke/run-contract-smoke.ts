@@ -57,6 +57,14 @@ const draftSaveSchema = z.object({ data: z.object({ target: z.enum(['post', 'dra
 const discardSchema = z.object({ data: z.object({ discarded: z.boolean(), revision: z.string() }) })
 const editorSchema = z.object({ data: z.object({ draft: z.object({ isStale: z.boolean() }).nullable(), revision: z.string() }) })
 const errorCodeSchema = z.object({ error: z.object({ code: z.string() }) })
+const siteLinksSchema = z.object({ data: z.object({ about: z.array(z.object({ href: z.string() })), tools: z.array(z.object({ id: z.number() })) }) })
+const adminSiteLinksSchema = z.object({
+    data: z.object({
+        version: z.string(),
+        about: z.array(z.object({ id: z.number(), label: z.string(), href: z.string(), icon: z.string(), isHide: z.boolean() })),
+        tools: z.array(z.object({ id: z.number(), label: z.string(), href: z.string(), icon: z.string(), isHide: z.boolean() })),
+    }),
+})
 const tagNamesSchema = z.object({ data: z.object({ tags: z.array(z.object({ tag: z.string(), postCount: z.number() })) }) })
 
 const readJson = (text: string): unknown => {
@@ -185,7 +193,98 @@ await run({ label: 'thumbnail scheduled', path: `/api/blog/posts/${MOCK_POST_ID.
 
 await run({ label: 'categories', path: '/api/blog/categories', contract: [rootBody('categoryListApiSchema')] })
 await run({ label: 'tags', path: '/api/blog/tags', contract: [rootBody('tagListApiSchema')] })
-await run({ label: 'tools', path: '/api/blog/tools', contract: [rootBody('siteToolListApiSchema')] })
+await run({
+    label: 'tools',
+    path: '/api/blog/tools',
+    contract: [localBody('siteToolList', z.object({ success: z.literal(true), data: z.object({ tools: z.array(z.object({ slug: z.string() })) }) }))],
+})
+const publicSiteLinks = pick(
+    siteLinksSchema,
+    await run({ label: 'site-links', path: '/api/blog/site-links', contract: [rootBody('siteLinksApiSchema')] }),
+    'site-links',
+)
+assertThat('site-links', 'about 4 · tools 7 이 아님', publicSiteLinks?.data.about.length === 4 && publicSiteLinks.data.tools.length === 7)
+await run({ label: 'admin site-links guest', path: '/api/blog/admin/site-links', expectStatus: 401 })
+await run({ label: 'admin site-links user', path: '/api/blog/admin/site-links', viewer: 'user', expectStatus: 403 })
+const adminSiteLinks = pick(
+    adminSiteLinksSchema,
+    await run({ label: 'admin site-links', path: '/api/blog/admin/site-links', viewer: 'admin', contract: [rootBody('adminSiteLinksApiSchema')] }),
+    'admin site-links',
+)
+if (adminSiteLinks) {
+    const { version, about, tools } = adminSiteLinks.data
+    const toInput = ({ id, label, href, icon, isHide }: (typeof about)[number]) => ({ id, label, href, icon, isHide })
+    const savedSiteLinks = pick(
+        adminSiteLinksSchema,
+        await run({
+            label: 'admin site-links save',
+            method: 'PUT',
+            path: '/api/blog/admin/site-links',
+            viewer: 'admin',
+            body: {
+                version,
+                about: about.map(toInput).toReversed(),
+                tools: [
+                    ...tools.slice(1).map(toInput),
+                    { id: null, label: '스모크 도구', href: 'https://smoke.example.com', icon: 'wrench', isHide: true },
+                ],
+            },
+            contract: [rootBody('adminSiteLinksApiSchema')],
+        }),
+        'admin site-links save',
+    )
+    assertThat(
+        'admin site-links save',
+        '순서 · 삭제 · 추가가 반영되지 않음',
+        savedSiteLinks?.data.about[0]?.id === about.at(-1)?.id &&
+            savedSiteLinks?.data.tools.length === tools.length &&
+            savedSiteLinks?.data.tools.at(-1)?.label === '스모크 도구' &&
+            savedSiteLinks?.data.version !== version,
+    )
+    const hiddenPublic = pick(siteLinksSchema, await run({ label: 'site-links after save', path: '/api/blog/site-links' }), 'site-links after save')
+    assertThat('site-links after save', '숨긴 새 도구가 공개 목록에 보임', hiddenPublic?.data.tools.length === tools.length - 1)
+    await run({
+        label: 'admin site-links stale version',
+        method: 'PUT',
+        path: '/api/blog/admin/site-links',
+        viewer: 'admin',
+        body: { version, about: [], tools: [] },
+        expectStatus: 409,
+        expect: expectErrorCode('BLOG_SITE_LINK_CONFLICT'),
+    })
+    await run({
+        label: 'admin site-links unknown id',
+        method: 'PUT',
+        path: '/api/blog/admin/site-links',
+        viewer: 'admin',
+        body: {
+            version: savedSiteLinks?.data.version ?? '',
+            about: [{ id: 9999, label: '없음', href: 'https://a.example.com', icon: 'link', isHide: false }],
+            tools: [],
+        },
+        expectStatus: 409,
+        expect: expectErrorCode('BLOG_SITE_LINK_CONFLICT'),
+    })
+    await run({
+        label: 'admin site-links mailto in tools',
+        method: 'PUT',
+        path: '/api/blog/admin/site-links',
+        viewer: 'admin',
+        body: {
+            version: savedSiteLinks?.data.version ?? '',
+            about: [],
+            tools: [{ id: null, label: '메일', href: 'mailto:a@b.c', icon: 'mail', isHide: false }],
+        },
+        expectStatus: 400,
+    })
+    await run({
+        label: 'admin site-links guest save',
+        method: 'PUT',
+        path: '/api/blog/admin/site-links',
+        body: { version, about: [], tools: [] },
+        expectStatus: 401,
+    })
+}
 await run({ label: 'comments guest', path: `/api/blog/comments?postId=${MOCK_POST_ID.LONG}`, contract: [rootBody('commentListApiSchema')] })
 await run({ label: 'comments scheduled guest', path: `/api/blog/comments?postId=${MOCK_POST_ID.SCHEDULED}`, expectStatus: 404 })
 await run({ label: 'comments draft guest', path: `/api/blog/comments?postId=${MOCK_POST_ID.DRAFT}`, expectStatus: 404 })

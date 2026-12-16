@@ -1,3 +1,4 @@
+import { getSiteLinks } from '@entities/site-link'
 import { buildArticleListHref } from '@features/article-list/build-article-list-href'
 import { buildArticleListMetadata } from '@lib/seo/article-list-metadata'
 import { buildArticleListJsonLd } from '@lib/seo/json-ld/article-list-json-ld'
@@ -14,11 +15,11 @@ export const generateMetadata = async ({ searchParams }: PageProps<'/article'>) 
     buildArticleListMetadata(toArticleListSeoSource(await loadArticleList(await searchParams)))
 
 const ArticleListPage = async ({ searchParams }: PageProps<'/article'>) => {
-    const list = await loadArticleList(await searchParams)
+    const [list, siteLinks] = await Promise.all([loadArticleList(await searchParams), getSiteLinks()])
 
     return (
         <>
-            <JsonLdScript graph={buildArticleListJsonLd(toArticleListSeoSource(list))} />
+            <JsonLdScript graph={buildArticleListJsonLd(toArticleListSeoSource(list), siteLinks.about)} />
             <ArticleListView list={list} />
         </>
     )

@@ -13,6 +13,7 @@ export const EDITOR_ERROR_MESSAGE = {
     BLOG_COMMENT_NOT_FOUND: SERVER_UNAVAILABLE,
     BLOG_IMAGE_TOO_LARGE: SERVER_UNAVAILABLE,
     BLOG_IMAGE_INVALID_TYPE: SERVER_UNAVAILABLE,
+    BLOG_SITE_LINK_CONFLICT: SERVER_UNAVAILABLE,
     INTERNAL_ERROR: SERVER_UNAVAILABLE,
     NETWORK: '서버에 연결하지 못했습니다. 입력한 내용은 그대로 남아 있으니 연결을 확인한 뒤 다시 시도해 주세요.',
 } as const satisfies Record<ApiFailureCode, string>

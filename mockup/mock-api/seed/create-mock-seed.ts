@@ -7,7 +7,7 @@ import { POST_FIXTURES } from '@entities/post.fixture'
 import type { PostRecord } from '@entities/post.type'
 import { TAG_FIXTURES } from '@entities/tag.fixture'
 import { MOCK_FIXTURE_PATH_PREFIX } from '../mock-api.constant'
-import type { MockData, MockDataset, MockImageAsset, MockPost, MockPostDraft } from '../state/mock-data.type'
+import type { MockData, MockDataset, MockImageAsset, MockPost, MockPostDraft, MockSiteLink } from '../state/mock-data.type'
 import { truncateToSecond } from '../state/mock-clock'
 import { MOCK_RASTER_MIME_TYPE, toAbsoluteFixtureUrl, toRasterFixtureUrl, toRasterMarkdown } from './fixture-url'
 import {
@@ -18,6 +18,7 @@ import {
     MOCK_SCHEDULED_POST,
     MOCK_SEED_OFFSET_MS,
     MOCK_SEED_REVISION,
+    MOCK_ABOUT_LINKS,
     MOCK_STALE_DRAFT,
     MOCK_TOOL_ICON_BY_SLUG,
     MOCK_TOOL_SORT_STEP,
@@ -206,16 +207,28 @@ const createSeedImages = (): MockImageAsset[] => [
     })),
 ]
 
-const createSeedTools = () =>
-    TOOL_LINKS.map((link, index) => ({
+const createSeedSiteLinks = (): MockSiteLink[] => [
+    ...TOOL_LINKS.map((link, index) => ({
         id: index + 1,
+        section: 'tools' as const,
         slug: link.id,
         label: link.label,
         href: link.href,
         icon: MOCK_TOOL_ICON_BY_SLUG[link.id] ?? FALLBACK_TOOL_ICON,
         sortOrder: (index + 1) * MOCK_TOOL_SORT_STEP,
         isHide: false,
-    }))
+    })),
+    ...MOCK_ABOUT_LINKS.map((link, index) => ({
+        id: TOOL_LINKS.length + index + 1,
+        section: 'about' as const,
+        slug: `about-${link.slug}`,
+        label: link.label,
+        href: link.href,
+        icon: link.icon,
+        sortOrder: (index + 1) * MOCK_TOOL_SORT_STEP,
+        isHide: false,
+    })),
+]
 
 export const createMockSeed = (now: Date, dataset: MockDataset): MockData => {
     if (dataset === 'empty') {
@@ -228,7 +241,7 @@ export const createMockSeed = (now: Date, dataset: MockDataset): MockData => {
             tags: [],
             messages: [],
             images: [],
-            tools: createSeedTools(),
+            siteLinks: createSeedSiteLinks(),
             uploads: [],
             files: [],
         }
@@ -245,7 +258,7 @@ export const createMockSeed = (now: Date, dataset: MockDataset): MockData => {
         tags: [...TAG_FIXTURES],
         messages: createSeedMessages(),
         images: createSeedImages(),
-        tools: createSeedTools(),
+        siteLinks: createSeedSiteLinks(),
         uploads: [],
         files: [],
     }

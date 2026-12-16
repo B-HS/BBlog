@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { createViewerCookieHeader, findSessionUser } from '../auth/mock-session'
 import { localBody, rootBody } from '../contract/contract-target'
 import { MOCK_APP_ORIGIN, MOCK_FIXTURE_PATH_PREFIX, MS_PER_DAY } from '../mock-api.constant'
-import { plainResult, successResult } from '../http/mock-result'
+import { plainResult } from '../http/mock-result'
 import { jsonRoute, rawRoute, type MockRouteContext } from '../http/mock-route'
 import { parseInput, readJsonBody } from '../http/request-input'
 import { signInSocialSchema } from '../http/request-schema'
@@ -16,15 +16,6 @@ const SESSION_CREATED_AT = '2026-01-01T00:00:00.000Z'
 const healthSchema = z.object({ status: z.literal('ok'), timestamp: z.iso.datetime() })
 const signInResultSchema = z.object({ url: z.string(), redirect: z.literal(true) })
 const signOutResultSchema = z.object({ success: z.literal(true) })
-
-const listTools = () => {
-    const tools = getMockData()
-        .tools.filter((tool) => !tool.isHide)
-        .toSorted((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
-        .map(({ isHide: _isHide, ...tool }) => tool)
-
-    return successResult({ tools })
-}
 
 const getSession = ({ viewer }: MockRouteContext) => {
     const user = findSessionUser(viewer)
@@ -75,7 +66,6 @@ const serveFixture = async ({ params }: MockRouteContext) => {
 
 export const SITE_ROUTES = [
     jsonRoute('GET', '/api/health', [localBody('health', healthSchema)], () => plainResult({ status: 'ok', timestamp: new Date().toISOString() })),
-    jsonRoute('GET', '/api/blog/tools', [rootBody('siteToolListApiSchema')], listTools),
     jsonRoute('GET', '/api/auth/get-session', [rootBody('sessionSchema')], getSession),
     jsonRoute('POST', '/api/auth/sign-in/social', [localBody('signInSocial', signInResultSchema)], signInSocial),
     jsonRoute('POST', '/api/auth/sign-out', [localBody('signOut', signOutResultSchema)], signOut),

@@ -37,7 +37,7 @@ const ROOT_SCHEMA_SOURCES = [
         path: 'entities/image.schema.ts',
         names: ['imageListApiSchema', 'imagePrepareApiSchema', 'imageDeleteApiSchema', 'imageUploadServerResultSchema'],
     },
-    { path: 'entities/tool.schema.ts', names: ['siteToolListApiSchema'] },
+    { path: 'entities/site-link.schema.ts', names: ['siteLinksApiSchema', 'adminSiteLinksApiSchema'] },
     { path: 'lib/auth/session.schema.ts', names: ['sessionSchema'] },
     { path: 'lib/api/api-response.schema.ts', names: ['apiErrorBodySchema', 'apiErrorCodeSchema'] },
 ] as const

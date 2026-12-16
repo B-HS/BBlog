@@ -15,15 +15,17 @@ import {
     MailIcon,
     MapIcon,
     MusicIcon,
+    PaperclipIcon,
     ScrollTextIcon,
     ShieldIcon,
     TerminalIcon,
     WrenchIcon,
     type LucideIcon,
 } from 'lucide-react'
-import type { SiteToolIcon } from '@entities/tool.schema'
+import { GithubIcon } from '@entities/github-icon'
+import type { SiteLinkIcon } from '@entities/site-link.schema'
 
-export const SITE_TOOL_ICON_COMPONENT = {
+export const SITE_LINK_ICON_COMPONENT = {
     'box': BoxIcon,
     'mail': MailIcon,
     'flame': FlameIcon,
@@ -44,4 +46,6 @@ export const SITE_TOOL_ICON_COMPONENT = {
     'shield': ShieldIcon,
     'briefcase': BriefcaseIcon,
     'scroll-text': ScrollTextIcon,
-} as const satisfies Record<SiteToolIcon, LucideIcon>
+    'github': GithubIcon,
+    'paperclip': PaperclipIcon,
+} as const satisfies Record<SiteLinkIcon, LucideIcon>
