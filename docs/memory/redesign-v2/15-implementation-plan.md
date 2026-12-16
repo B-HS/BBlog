@@ -94,6 +94,7 @@
 | 느슨함(`POST /posts` 초안, `PUT /posts/:id/draft`)                                                          | 0 ~ 255자         | 0 ~ `DESCRIPTION_MAX_LENGTH` | `number \| null`                                    | 정수 배열, 최대 50                   |
 | 엄격함(`POST /posts` + `isPublished: true`, `POST /posts/:id/publish`, 결과가 발행 상태인 `PUT /posts/:id`) | trim 뒤 1 ~ 255자 | trim 뒤 1자 이상             | 필수, 존재해야 함(없으면 `BLOG_CATEGORY_NOT_FOUND`) | 존재하지 않는 태그 id 는 조용히 뺀다 |
 
+- 변경(2026-12-16, 독립 리뷰): 잠근 시점 상태가 **예약**이면 `PUT /posts/:id/draft` 도 엄격함을 적용한다(409 판정이 먼저). 빈 글이 예약 시각에 공개되는 것을 막기 위해서다. 초안 · 공개 글의 작업본은 느슨함 그대로다. 나머지 계약 변경은 `24-hub-review-contract-changes.md`.
 - `DESCRIPTION_MAX_LENGTH`: longtext 로 넓히면 300,000자, 넓히지 않으면 21,000자(text 65,535바이트 / 한글 3바이트). 사용자 결정 9-3.
 - 프로덕션에서 오류 `details` 가 빠지므로(이 문서 머리말) 필드별 오류 문구는 bblog 가 같은 규칙의 zod 스키마로 먼저 보여 준다. 서버 검증은 마지막 방어선이고 `400 VALIDATION_ERROR` 하나로 답한다.
 
