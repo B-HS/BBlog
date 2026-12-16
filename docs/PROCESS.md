@@ -80,16 +80,19 @@
     - [x] R1-4 본문 `max-w-4xl` 제거 (2560px 이상의 댓글 열 배치는 사용자 결정 대기)
     - [x] R1-5 세로선을 공용 트랙(`mockup/lib/layout/site-track.constant.ts`)으로 정렬, 세로선 검사 도구 추가(`bun run shots --no-shots --audit-lines`) (`docs/feedback/2026-12-16-collinear-lines-and-user-viewport.md`)
     - [x] 공통: 폭 1440 과 세로가 큰 뷰포트로 전 화면 확인
-- [ ] a-2. 검토 2차 반영 (`docs/memory/redesign-v2/09-review-round-2.md`)
-    - [ ] R2-1 상세의 왼쪽 패널(작성자 카드 · 이전/다음 · 같은 카테고리 글) 폭을 488px 에서 레일 폭 256px(`WRITTEN` 칸과 같은 폭)로 줄이기. 아직 반영하지 않았다
+- [x] a-2. 검토 2차 반영 (`docs/memory/redesign-v2/09-review-round-2.md`, 결과 `10-revision-2-report.md`)
+    - [x] R2-1 상세의 왼쪽 패널 폭을 488px 에서 레일 폭 256px(`WRITTEN` 칸과 같은 폭)로
     - [x] R2-2 글쓰기 진입점은 변경 없음(admin 헤더의 `글쓰기` 셀 유지, 아바타 메뉴에는 넣지 않음)
-- [ ] a-3. 1차 반영 보고에서 물은 세 가지에 대한 답: 2560px 이상 상세의 댓글 열, 로그인 왼쪽 열의 빈 곳, 2560px 이상 로그 행 (`08-revision-1-report.md` 마지막 절의 '남은 문제'. 답이 없으면 지금 상태 유지)
+    - [x] R2-3 2560px 이상 상세의 본문 폭은 그대로
+    - [x] R2-4 로그인의 소개 블록을 왼쪽 열로
+    - [x] R2-5 2560px 이상 로그 행은 그대로
+- [ ] a-3. 검토 3차: 사용자가 2차 반영본 확인
 - [ ] b. 기획안의 결정 대기 항목과 API 변경 제안 채택 여부 확정
 
 ### 다음 세션에서 이어 갈 때 (2026-12-16 인계)
 
-- 상태: 브랜치 `style/sharpening` 은 원격과 같다. 시안 앱의 마지막 검증 상태는 커밋 `dfe951b`(타입체크 · 빌드 통과, 세로선 검사 1,111건 실패 0)이고, 그 뒤로는 문서만 바뀌었다. 진행 중인 Workflow 와 개발 서버는 없다.
-- 바로 할 일: 7-2 a-2 의 R2-1. 지시 내용은 `09-review-round-2.md` 2절에 있다. 고칠 곳은 `mockup/widgets/post-detail/`, `mockup/widgets/owner/`, `mockup/app/(site)/article/[id]/` 이다.
+- 상태: 검토 1차 · 2차 의견이 모두 반영돼 있다(타입체크 · 빌드 통과, 기본 검사 542건 · 세로선 검사 1,111건 · 뷰포트 검사 978건 실패 0). 진행 중인 Workflow 는 없다.
+- 바로 할 일: 사용자의 3차 검토를 기다린다. 사용자 판단이 필요한 남은 항목은 `10-revision-2-report.md` 의 통합 점검 절 '남은 문제'에 있다.
 - 시안 보기: `cd mockup && bun run dev` 뒤 `http://localhost:3100/mockup`. 처음이면 `cd mockup && bun install`.
 - 검증 명령(`mockup/` 에서, 개발 서버가 떠 있어야 한다): `bun run typecheck`, `bun run build`, `bun run shots --no-shots`(기본 검사), `bun run shots --no-shots --audit-lines`(세로선, 폭 15종), `bun run shots --viewport-shots`(세로가 큰 화면). 한 화면만 볼 때는 `bun run shot --url '/article/41?as=guest' --width 1440 --height 900 --theme dark --out screenshots/tmp/a.png --audit-lines`.
 - 읽는 순서: `docs/acknowledge/2026-12-15-redesign-v2.md`(지시와 결정) -> `docs/memory/redesign-v2/04-plan.md`(기획안) -> `06` · `09`(검토 의견. 기획안보다 우선) -> `08`(공용 트랙 · 검사 도구의 사용 계약과 남은 문제) -> `docs/feedback/2026-12-16-collinear-lines-and-user-viewport.md`.
@@ -120,6 +123,7 @@
 - 2026-12-16: 작업 7-1 f 완료 — 페이지 시안 1차(타입체크 · 빌드 통과, 전체 URL 검사 526건 실패 0). 제작 중 사용자 검토 의견 6건 접수, 수정 Workflow 실행(공용 트랙 · 세로선 검사 도구 -> 화면 5묶음 -> 독립 리뷰 -> 수정 · 통합).
 - 2026-12-16: 검토 1차 반영 완료 — 세로선을 공용 트랙으로 정렬, 홈 · 목록 · 로그 · 상세 · 에디터 · 로그인 재구성. 시안 앱 typecheck · build 통과, 세로선 검사 1,111건 실패 0(예외 0). 사용자 결정 대기 항목은 `08-revision-1-report.md` 마지막 절과 `04-plan.md` 8절.
 - 2026-12-16: 검토 2차 의견 2건 접수(`09-review-round-2.md`). R2-2 는 변경 없음으로 정리, R2-1 은 Workflow 를 시작했다가 사용자의 세션 전환 요청으로 멈췄다(파일 변경 없음). 인계 내용을 위 '다음 세션에서 이어 갈 때'에 기록.
+- 2026-12-16: 검토 2차 반영 완료 — 같은 세션에서 이어서 진행. 물었던 세 가지를 다시 물어 답을 받음(R2-3 · R2-5 그대로, R2-4 반영). 상세 왼쪽 패널 256px, 로그인 소개 블록 이동. 시안 앱 typecheck · build 통과, 세로선 검사 1,111건 실패 0.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
