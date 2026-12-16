@@ -1,54 +1,20 @@
-'use client'
+import type { z } from 'zod'
+import { ApiError } from '@lib/api/api-error'
+import { createApiUrl } from '@lib/api/api-url'
+import { createRequestInit, type ApiRequestInit } from '@lib/api/create-request-init'
+import { HTTP_STATUS } from '@lib/api/http-status.constant'
+import { parseApiResponse } from '@lib/api/parse-api-response'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://hub.gumyo.net'
-
-type ApiSuccessResponse<T> = {
-    success: true
-    data: T
-}
-
-type ApiErrorResponse = {
-    success: false
-    error: {
-        code: string
-        message: string
+export const sendBrowserRequest = async (url: string, init: RequestInit) => {
+    try {
+        return await fetch(url, init)
+    } catch {
+        throw new ApiError('NETWORK', HTTP_STATUS.NETWORK_FAILURE)
     }
 }
 
-export const clientFetch = async <T>(
-    path: string,
-    init?: RequestInit,
-) => {
-    const res = await fetch(`${API_URL}${path}`, {
-        ...init,
-        credentials: 'include',
-        headers: {
-            ...init?.headers,
-        },
-    })
+export const clientFetch = async <Schema extends z.ZodType>(path: string, schema: Schema, { query, ...init }: ApiRequestInit = {}) => {
+    const response = await sendBrowserRequest(createApiUrl(path, query), { ...createRequestInit(init), credentials: 'include' })
 
-    if (!res.ok) {
-        const error = (await res.json().catch(() => null)) as ApiErrorResponse | null
-        throw new Error(error?.error?.message ?? `API Error: ${res.status}`)
-    }
-
-    const json = await res.json() as ApiSuccessResponse<T>
-    return json.data
-}
-
-export const clientFetchRaw = async (
-    path: string,
-    init?: RequestInit,
-) => {
-    const res = await fetch(`${API_URL}${path}`, {
-        ...init,
-        credentials: 'include',
-    })
-
-    if (!res.ok) {
-        const error = (await res.json().catch(() => null)) as ApiErrorResponse | null
-        throw new Error(error?.error?.message ?? `API Error: ${res.status}`)
-    }
-
-    return res
+    return parseApiResponse(response, schema)
 }

@@ -1,39 +1,23 @@
-import { cookies } from 'next/headers'
 import 'server-only'
+import { cookies } from 'next/headers'
+import { unstable_rethrow } from 'next/navigation'
+import { cache } from 'react'
+import { requestAsViewer } from '@lib/api/viewer-fetch'
+import { parseSessionOrNull } from '@lib/auth/session.schema'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://hub.gumyo.net'
+const SESSION_PATH = '/api/auth/get-session'
 
-type Session = {
-    user: {
-        id: string
-        name: string
-        email: string
-        role: string | null
-        image: string | null
-    }
-}
-
-export const getServerSession = async () => {
+export const getServerSession = cache(async () => {
     const cookieStore = await cookies()
-    const cookieHeader = cookieStore.toString()
-
-    if (!cookieHeader) return null
+    if (cookieStore.getAll().length === 0) return null
 
     try {
-        const res = await fetch(`${API_URL}/api/auth/get-session`, {
-            headers: {
-                Cookie: cookieHeader,
-            },
-            cache: 'no-store',
-        })
+        const response = await requestAsViewer(SESSION_PATH)
+        if (!response.ok) return null
 
-        if (!res.ok) return null
-
-        const data = await res.json()
-        if (!data?.user) return null
-
-        return data as Session
-    } catch {
+        return parseSessionOrNull(await response.json())
+    } catch (error) {
+        unstable_rethrow(error)
         return null
     }
-}
+})
