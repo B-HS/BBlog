@@ -1,9 +1,10 @@
-<img width="1058" height="640" alt="image" src="https://github.com/user-attachments/assets/e142edc5-3ed6-4a3d-8045-8a04dbc0fc5d" />
+<img width="1440" height="870" alt="Hyunseok Blog 홈 화면" src="./docs/images/readme-home.png" />
 
 https://blog.gumyo.net
 
 ## BBlog
--   Nexjts 16
--   Shadcn/ui
--   Tailwind
+-   Next.js 16
+-   [Sharpening](https://github.com/B-HS/Sharpening) (Shadcn/ui 기반 디자인 시스템)
+-   Tailwind 4
 -   Tanstack query
+-   API: [b-hub](https://github.com/B-HS/b-hub)
