@@ -59,7 +59,7 @@
 
 > 합의: [docs/acknowledge/2026-12-15-redesign-v2.md](./acknowledge/2026-12-15-redesign-v2.md). 순서는 시안 -> 수정 · 컨펌 -> 구현(b-hub API 포함). 메인 세션은 오케스트레이션, 실작업은 Workflow 의 opus · sonnet 에이전트.
 
-### 7-1. 시안 (진행 중)
+### 7-1. 시안 (완료)
 
 - [x] a. 기존 `style/sharpening` 브랜치 삭제(로컬 `640bec9`, 원격 `c98df3a`), `vercel` 에서 같은 이름으로 새 브랜치 생성
 - [x] b. 첫 시도의 결정 · QA 기록을 `docs/history/2026-12-09-sharpening-first-attempt/` 로 복원
@@ -70,7 +70,7 @@
 - [x] g. 검증: 시안 앱 타입체크 · 빌드 통과, 기본 검사 542건 · 세로선 검사 1,111건(폭 15종) · 세로가 큰 뷰포트 816건 실패 0, 독립 리뷰 지적 12건 중 9건 수정 (`docs/memory/redesign-v2/08-revision-1-report.md`)
 - [x] h. 루트 앱은 `mockup/` 의 영향을 받지 않음(루트 `tsc --noEmit` 통과, 푸시한 커밋 `2afd5b4` 의 Vercel 빌드 성공), 커밋 · 푸시
 
-### 7-2. 수정 · 컨펌 (진행 중)
+### 7-2. 수정 · 컨펌 (완료, 2026-12-16 구현 지시)
 
 - [x] a. 검토 1차 반영 (`docs/memory/redesign-v2/06-review-round-1.md`, 결과 `08-revision-1-report.md`)
     - [x] R1-0 푸터는 홈에만 (ABOUT · TOOLS 두 칸과 저작권 줄)
@@ -86,26 +86,25 @@
     - [x] R2-3 2560px 이상 상세의 본문 폭은 그대로
     - [x] R2-4 로그인의 소개 블록을 왼쪽 열로
     - [x] R2-5 2560px 이상 로그 행은 그대로
-- [ ] a-3. 검토 3차: 사용자가 2차 반영본 확인
-- [ ] b. 기획안의 결정 대기 항목과 API 변경 제안 채택 여부 확정
+- [x] a-3. 검토 3차: 사용자가 2차 반영본 확인
+- [x] b. 기획안의 결정 대기 항목과 API 변경 제안 채택 여부 확정
 
-### 다음 세션에서 이어 갈 때 (2026-12-16 인계)
+### 7-3. 구현 (진행 중)
 
-- 상태: 검토 1차 · 2차 의견이 모두 반영돼 있다(타입체크 · 빌드 통과, 기본 검사 542건 · 세로선 검사 1,111건 · 뷰포트 검사 978건 실패 0). 진행 중인 Workflow 는 없다.
-- 바로 할 일: 사용자의 3차 검토를 기다린다. 사용자 판단이 필요한 남은 항목은 `10-revision-2-report.md` 의 통합 점검 절 '남은 문제'에 있다.
-- 시안 보기: `cd mockup && bun run dev` 뒤 `http://localhost:3100/mockup`. 처음이면 `cd mockup && bun install`.
-- 검증 명령(`mockup/` 에서, 개발 서버가 떠 있어야 한다): `bun run typecheck`, `bun run build`, `bun run shots --no-shots`(기본 검사), `bun run shots --no-shots --audit-lines`(세로선, 폭 15종), `bun run shots --viewport-shots`(세로가 큰 화면). 한 화면만 볼 때는 `bun run shot --url '/article/41?as=guest' --width 1440 --height 900 --theme dark --out screenshots/tmp/a.png --audit-lines`.
-- 읽는 순서: `docs/acknowledge/2026-12-15-redesign-v2.md`(지시와 결정) -> `docs/memory/redesign-v2/04-plan.md`(기획안) -> `06` · `09`(검토 의견. 기획안보다 우선) -> `08`(공용 트랙 · 검사 도구의 사용 계약과 남은 문제) -> `docs/feedback/2026-12-16-collinear-lines-and-user-viewport.md`.
-- 작업 방식: 메인 세션은 오케스트레이션만 하고 실작업은 Workflow 의 opus · sonnet 에이전트가 한다. Agent 도구의 서브에이전트는 쓰지 않는다(합의 문서의 사용자 지시 4).
-- 화면 확인 기준: 사용자 화면은 폭 약 1440px, 세로 900px 초과다. 세로선이 몇 px 어긋난 것, 화면 아래의 빈 영역, 폭 제한으로 한쪽이 빈 화면을 결함으로 본다.
-- 남은 정리: `mockup/mockup/`(잘못된 위치의 빌드 산출물, gitignore 대상)은 `rm -rf` 가 권한 규칙으로 막혀 사용자가 직접 지워야 한다. 루트의 `AGENTS.md` 는 `next dev` 가 만든 미추적 파일이다.
-- 컨펌 뒤: 시안 목차(`/mockup`) 아래의 b-hub 변경 제안 10건과 기획안 8절의 결정 대기 11건을 정하고 7-3 구현으로 간다.
+기준 문서는 `docs/memory/redesign-v2/15-implementation-plan.md`, 사용자 결정은 `docs/acknowledge/2026-12-16-redesign-v2-implementation.md`.
 
-### 7-3. 구현 (대기)
+- [x] a. b-hub API 추가 · 수정(`feat/blog-redesign-api`, 푸시됨. dev 병합은 안 함): 스키마 · 읽기 · 쓰기 · 주변 · 어드민, 독립 리뷰와 수정, 운영 DB 스키마 반영 · 백필 · 시드
+- [x] b. bblog 바닥: 의존성 · 설정 · 글꼴, 데이터 계층, 공용 셸
+- [x] c. bblog 화면: 홈 · 목록 · 푸터, 상세 · 댓글 · 미리보기, 로그, 에디터(임시저장 · 예약), 로그인 · 404 · 오류, OG 이미지
+- [x] d. b-hub 리뷰에서 바뀐 계약 반영, 옛 의존성 19개 제거
+- [x] e. SEO · JSON-LD · GEO: 페이지별 메타, 사이트맵, robots, RSS, llms.txt, 글 마크다운 주소
+- [ ] f. 프로덕션 빌드에서 최종 검사 1회
+- [ ] g. 독립 리뷰와 지적 수정
+- [ ] h. 실제 MySQL 에서 쓰기 경로 확인(사용자 결정 필요)
+- [ ] i. 운영 반영: b-hub dev 병합 -> 백필 재실행 -> bblog `vercel` 병합 -> 백필 재실행(사용자 결정 필요)
+- [ ] j. `mockup/` 제거(계획 6.7)
 
-- [ ] a. b-hub API 추가 · 수정
-- [ ] b. bblog 루트 앱에 Sharpening 적용, 시안 위젯 이전, 실제 API 연결
-- [ ] c. 검증 후 두 저장소 함께 푸시, `mockup/` 제거
+이어 갈 때 로컬 서버: 목 API `cd mockup && bun run mock-api`(4100), 루트 앱 `NEXT_PUBLIC_API_URL=http://localhost:4100 SITE_URL=http://localhost:3000 IMAGE_DEV_ORIGIN=http://localhost:4100 node_modules/.bin/next dev -p 3000`. admin 으로 보기는 http://localhost:4100/__mock/viewer?as=admin 을 먼저 연다.
 
 ## 진행 로그
 
@@ -124,6 +123,8 @@
 - 2026-12-16: 검토 1차 반영 완료 — 세로선을 공용 트랙으로 정렬, 홈 · 목록 · 로그 · 상세 · 에디터 · 로그인 재구성. 시안 앱 typecheck · build 통과, 세로선 검사 1,111건 실패 0(예외 0). 사용자 결정 대기 항목은 `08-revision-1-report.md` 마지막 절과 `04-plan.md` 8절.
 - 2026-12-16: 검토 2차 의견 2건 접수(`09-review-round-2.md`). R2-2 는 변경 없음으로 정리, R2-1 은 Workflow 를 시작했다가 사용자의 세션 전환 요청으로 멈췄다(파일 변경 없음). 인계 내용을 위 '다음 세션에서 이어 갈 때'에 기록.
 - 2026-12-16: 검토 2차 반영 완료 — 같은 세션에서 이어서 진행. 물었던 세 가지를 다시 물어 답을 받음(R2-3 · R2-5 그대로, R2-4 반영). 상세 왼쪽 패널 256px, 로그인 소개 블록 이동. 시안 앱 typecheck · build 통과, 세로선 검사 1,111건 실패 0.
+- 2026-12-16: 작업 7-3 a ~ c 완료. 통합 점검이 같은 검사를 되풀이해 50분이 걸려 중단(`docs/feedback/2026-12-16-verification-time.md`).
+- 2026-12-17: 작업 7-3 d · e 완료. 프로덕션 빌드에서 HTTP 162건 · 이미지 118건 · 임시저장 32건 검사(HTTP 1건은 홈 주소 끝 `/` 비교식 문제로 검사 쪽을 고침).
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
