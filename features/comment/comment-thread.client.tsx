@@ -33,6 +33,7 @@ import {
 import { POST_PATH } from '@features/post-detail/post-detail.constant'
 import { useViewer } from '@features/state/use-viewer.client'
 import type { ApiFailureCode } from '@lib/api/api-response.schema'
+import { runServerAction } from '@lib/api/run-server-action'
 import { LineClipFrame } from '@lib/layout/line-clip-frame'
 import { QUERY_KEY } from '@lib/query/query-key'
 
@@ -61,7 +62,7 @@ export const CommentThread: FC<CommentThreadProps> = ({ sectionBar, postId, serv
     const refreshViewerComments = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY.VIEWER.COMMENTS(postId) })
 
     const handleCreate = async (values: CommentFormValues) => {
-        const result = await createCommentAction({ postId, comment: values.comment, isHide: values.isHide })
+        const result = await runServerAction(() => createCommentAction({ postId, comment: values.comment, isHide: values.isHide }))
         if (!result.ok) {
             toast.error(toErrorMessage(result.code))
             return false
@@ -74,7 +75,7 @@ export const CommentThread: FC<CommentThreadProps> = ({ sectionBar, postId, serv
     }
 
     const handleUpdate = async (commentId: number, values: CommentFormValues) => {
-        const result = await updateCommentAction(commentId, postId, values)
+        const result = await runServerAction(() => updateCommentAction(commentId, postId, values))
         if (!result.ok) {
             toast.error(toErrorMessage(result.code))
             return false
@@ -86,7 +87,7 @@ export const CommentThread: FC<CommentThreadProps> = ({ sectionBar, postId, serv
     }
 
     const handleMakeSecret = async (commentId: number) => {
-        const result = await adminHideCommentAction(commentId, postId, true)
+        const result = await runServerAction(() => adminHideCommentAction(commentId, postId, true))
         if (!result.ok) {
             toast.error(toErrorMessage(result.code))
             return
@@ -97,7 +98,9 @@ export const CommentThread: FC<CommentThreadProps> = ({ sectionBar, postId, serv
     }
 
     const handleDelete = async (commentId: number, isMine: boolean) => {
-        const result = isMine ? await deleteCommentAction(commentId, postId) : await adminDeleteCommentAction(commentId, postId)
+        const result = isMine
+            ? await runServerAction(() => deleteCommentAction(commentId, postId))
+            : await runServerAction(() => adminDeleteCommentAction(commentId, postId))
         if (!result.ok) {
             toast.error(toErrorMessage(result.code))
             return false

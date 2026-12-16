@@ -16,7 +16,7 @@ type ViewerAction<InputSchema extends z.ZodType, ResponseSchema extends z.ZodTyp
     inputSchema: InputSchema
     request: (input: z.output<InputSchema>) => ViewerActionRequest
     responseSchema: ResponseSchema
-    invalidate: (input: z.output<InputSchema>) => readonly string[]
+    invalidate: (input: z.output<InputSchema>, data: z.output<ResponseSchema>) => readonly string[]
 }
 
 export const runViewerAction = async <InputSchema extends z.ZodType, ResponseSchema extends z.ZodType>({
@@ -32,9 +32,10 @@ export const runViewerAction = async <InputSchema extends z.ZodType, ResponseSch
     try {
         const { path, ...init } = request(parsedInput.data)
         const response = await requestAsViewer(path, init)
-        if (response.ok) invalidate(parsedInput.data).forEach((tag) => updateTag(tag))
+        const data = await parseApiResponse(response, responseSchema)
+        invalidate(parsedInput.data, data).forEach((tag) => updateTag(tag))
 
-        return { ok: true, data: await parseApiResponse(response, responseSchema) }
+        return { ok: true, data }
     } catch (error) {
         unstable_rethrow(error)
         if (error instanceof ApiError) return { ok: false, code: error.code, status: error.status }

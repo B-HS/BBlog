@@ -27,7 +27,7 @@ export const commentCreateResultSchema = z.object({ commentId: entityIdSchema })
 
 export type CommentCreateResult = z.infer<typeof commentCreateResultSchema>
 
-export const commentMutationResultSchema = z.object({ success: z.literal(true) })
+export const commentMutationResultSchema = z.object({ success: z.literal(true), postId: entityIdSchema })
 
 export type CommentMutationResult = z.infer<typeof commentMutationResultSchema>
 

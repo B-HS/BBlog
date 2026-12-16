@@ -18,6 +18,7 @@ import { Spinner } from '@sharpening/shadcn/components/spinner'
 import { deleteMessageAction } from '@entities/message.action'
 import { LogFeedContext } from '@features/log/log-feed-context.client'
 import { LOG_DELETE_ERROR_FALLBACK, LOG_DELETE_ERROR_MESSAGE, LOG_TOAST } from '@features/log/log-feed.constant'
+import { runServerAction } from '@lib/api/run-server-action'
 import { useViewer } from '@features/state/use-viewer.client'
 
 type LogEntryDeleteProps = {
@@ -33,7 +34,7 @@ export const LogEntryDelete: FC<LogEntryDeleteProps> = ({ entryId }) => {
 
     const handleConfirmDelete = async () => {
         setIsDeleting(true)
-        const result = await deleteMessageAction(entryId)
+        const result = await runServerAction(() => deleteMessageAction(entryId))
         setIsDeleting(false)
 
         if (!result.ok) {

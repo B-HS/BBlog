@@ -36,7 +36,7 @@ export const updateCommentAction = async (commentId: number, postId: number, inp
         inputSchema: commentUpdateInputSchema,
         request: (parsed) => ({ method: 'PATCH', path: `/api/blog/comments/${parsed.commentId}`, body: parsed.body }),
         responseSchema: commentMutationApiSchema,
-        invalidate: (parsed) => createCommentTags(parsed.postId),
+        invalidate: (_input, result) => createCommentTags(result.postId),
     })
 
 export const deleteCommentAction = async (commentId: number, postId: number) =>
@@ -45,7 +45,7 @@ export const deleteCommentAction = async (commentId: number, postId: number) =>
         inputSchema: commentTargetSchema,
         request: (parsed) => ({ method: 'DELETE', path: `/api/blog/comments/${parsed.commentId}` }),
         responseSchema: commentMutationApiSchema,
-        invalidate: (parsed) => createCommentTags(parsed.postId),
+        invalidate: (_input, result) => createCommentTags(result.postId),
     })
 
 export const adminHideCommentAction = async (commentId: number, postId: number, isHide: boolean) =>

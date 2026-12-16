@@ -13,7 +13,7 @@ const parseUrl = (value: string | undefined) => {
     }
 }
 
-const DEV_IMAGE_ORIGIN = parseUrl(process.env.IMAGE_DEV_ORIGIN)
+const DEV_IMAGE_ORIGIN = process.env.VERCEL === '1' ? null : parseUrl(process.env.IMAGE_DEV_ORIGIN)
 
 const isDevImageUrl = (url: URL) =>
     DEV_IMAGE_ORIGIN !== null &&
@@ -24,7 +24,7 @@ const isDevImageUrl = (url: URL) =>
 /**
  * Tells whether `next/image` may optimize the source, mirroring `images.remotePatterns` in next.config.ts.
  * Only absolute URLs without a query on an allowed host pass. Everything else must be drawn as a plain `<img>`.
- * The local verification origin (`IMAGE_DEV_ORIGIN`) is readable on the server only.
+ * The local verification origin (`IMAGE_DEV_ORIGIN`) is readable on the server only and ignored on Vercel.
  * @param src - image URL as written in the content
  */
 export const isOptimizableImageSrc = (src: string) => {

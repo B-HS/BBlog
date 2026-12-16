@@ -29,6 +29,7 @@ import { deletePostAction, updatePostFlagsAction } from '@entities/post.action'
 import type { PostFlags } from '@entities/post.schema'
 import { POST_ADMIN_ERROR_FALLBACK, POST_ADMIN_ERROR_MESSAGE, POST_ADMIN_TOAST, POST_PATH } from '@features/post-detail/post-detail.constant'
 import type { ApiFailureCode } from '@lib/api/api-response.schema'
+import { runServerAction } from '@lib/api/run-server-action'
 
 type PostAdminMenuProps = {
     postId: number
@@ -60,7 +61,7 @@ export const PostAdminMenu: FC<PostAdminMenuProps> = ({ postId, initialFlags, co
         const patch: Partial<PostFlags> = { [key]: nextValue }
 
         setPendingFlag(key)
-        const result = await updatePostFlagsAction(postId, patch)
+        const result = await runServerAction(() => updatePostFlagsAction(postId, patch))
         setPendingFlag(null)
         if (!result.ok) {
             toast.error(toErrorMessage(result.code))
@@ -75,7 +76,7 @@ export const PostAdminMenu: FC<PostAdminMenuProps> = ({ postId, initialFlags, co
     const handleConfirmDelete = (event: MouseEvent<HTMLButtonElement>) => {
         event.preventDefault()
         startDeleting(async () => {
-            const result = await deletePostAction(postId)
+            const result = await runServerAction(() => deletePostAction(postId))
             if (!result.ok) {
                 toast.error(toErrorMessage(result.code))
                 setIsDeleteOpen(false)

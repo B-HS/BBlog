@@ -29,6 +29,7 @@ import {
 } from '@features/log/log-feed.constant'
 import { useViewer } from '@features/state/use-viewer.client'
 import { ApiError } from '@lib/api/api-error'
+import { runServerAction } from '@lib/api/run-server-action'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'
 import { QUERY_KEY } from '@lib/query/query-key'
 
@@ -99,7 +100,7 @@ export const LogComposer: FC<LogComposerProps> = ({ authorName, avatarSrc }) => 
 
     const handlePublish = handleSubmit(async (values) => {
         setIsPublishing(true)
-        const result = await createMessageAction({ body: values.body.trim(), imageIds: attachments.map((image) => image.id) })
+        const result = await runServerAction(() => createMessageAction({ body: values.body.trim(), imageIds: attachments.map((image) => image.id) }))
         setIsPublishing(false)
 
         if (!result.ok) {

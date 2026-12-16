@@ -75,7 +75,7 @@ const updateComment = async ({ viewer, params, request }: MockRouteContext) => {
     const user = requireSessionUser(viewer)
     const commentId = parseCommentId(params.id)
     const input = parseInput(commentUpdateSchema, await readJsonBody(request))
-    findOwnComment(commentId, user.id, isAdminViewer(viewer))
+    const { postId } = findOwnComment(commentId, user.id, isAdminViewer(viewer))
     const updatedAt = truncateToSecond(getMockNow()).toISOString()
 
     updateMockData((current) => ({
@@ -87,16 +87,16 @@ const updateComment = async ({ viewer, params, request }: MockRouteContext) => {
         ),
     }))
 
-    return successResult({ success: true })
+    return successResult({ success: true, postId })
 }
 
 const deleteComment = ({ viewer, params }: MockRouteContext) => {
     const user = requireSessionUser(viewer)
     const commentId = parseCommentId(params.id)
-    findOwnComment(commentId, user.id, isAdminViewer(viewer))
+    const { postId } = findOwnComment(commentId, user.id, isAdminViewer(viewer))
     updateMockData((current) => ({ ...current, comments: current.comments.filter((comment) => comment.commentId !== commentId) }))
 
-    return successResult({ success: true })
+    return successResult({ success: true, postId })
 }
 
 export const COMMENT_ROUTES = [

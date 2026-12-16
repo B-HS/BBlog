@@ -1,7 +1,8 @@
 import type { NextConfig } from 'next'
+import { API_URL } from './lib/api/api-url'
 import { REMOTE_IMAGE_HOSTS } from './lib/image/remote-image-hosts'
 
-const IMAGE_DEV_ORIGIN = process.env.IMAGE_DEV_ORIGIN
+const IMAGE_DEV_ORIGIN = process.env.VERCEL === '1' ? undefined : process.env.IMAGE_DEV_ORIGIN
 
 const createDevImagePattern = (origin: string) => {
     const url = new URL(origin)
@@ -47,7 +48,7 @@ const nextConfig: NextConfig = {
         return [
             {
                 source: '/api/auth/:path*',
-                destination: `${process.env.NEXT_PUBLIC_API_URL}/api/auth/:path*`,
+                destination: `${API_URL}/api/auth/:path*`,
             },
             {
                 source: '/article/:id(\\d+).md',
