@@ -119,15 +119,17 @@ export const OgFrame: FC<OgFrameProps> = ({ size, layout, eyebrow, kind, isKindE
                 }}>
                 <div
                     style={{
-                        display: 'block',
+                        display: 'flex',
+                        flexDirection: 'column',
                         flexShrink: 0,
                         fontSize: headline.title.fontSize,
                         lineHeight: OG_THEME.TITLE_LINE_HEIGHT,
                         letterSpacing: `${OG_THEME.TITLE_LETTER_SPACING_EM}em`,
-                        wordBreak: headline.title.isBreakWord ? 'break-word' : 'keep-all',
-                        lineClamp: headline.title.maxLines,
+                        whiteSpace: 'pre',
                     }}>
-                    {headline.title.text}
+                    {headline.title.lines.map((line, index) => (
+                        <div key={index}>{line}</div>
+                    ))}
                 </div>
                 {headline.excerpt.lineCount > 0 && (
                     <div

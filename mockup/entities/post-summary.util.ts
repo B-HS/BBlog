@@ -2,11 +2,17 @@ const EXCERPT_MAX_LENGTH = 200
 const EXCERPT_ELLIPSIS = '…'
 const READING_CHARS_PER_MINUTE = 500
 const CODE_FENCE_PATTERN = /```[\s\S]*?```/g
+const ZERO_WIDTH_PATTERN = /[\u200B\u2060\uFEFF]/g
+const DASH_RULE_PATTERN = /^(?=.*-{3})[ \t|:-]+$/gm
+const UNDERSCORE_RULE_PATTERN = /^[ \t]*(?:_[ \t]*){3,}$/gm
 const URL_PATTERN = /https?:\/\/\S+/g
 
 export const createExcerpt = (markdown: string) => {
     const plain = markdown
+        .replace(ZERO_WIDTH_PATTERN, '')
         .replace(CODE_FENCE_PATTERN, ' ')
+        .replace(DASH_RULE_PATTERN, ' ')
+        .replace(UNDERSCORE_RULE_PATTERN, ' ')
         .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
         .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
         .replace(URL_PATTERN, ' ')

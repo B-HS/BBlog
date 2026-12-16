@@ -16,13 +16,15 @@ type MeasureLine = (value: string) => number
 const ELLIPSIS = '…'
 const WIDTH_SAFETY_RATIO = 1.03
 const WORD_BOUNDARY_LOOKBACK = 12
+const BALANCE_WIDTH_RATIOS = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95] as const
 const WHITESPACE_PATTERN = /\s+/g
+const ZERO_WIDTH_PATTERN = /[\u200B\u2060\uFEFF]/g
 const TRAILING_SEPARATOR_PATTERN = /[\s,.:;·\-–—/]+$/u
 const graphemeSegmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' })
 
 const toGraphemes = (text: string) => Array.from(graphemeSegmenter.segment(text), ({ segment }) => segment)
 
-const normalizeText = (text: string) => text.replace(WHITESPACE_PATTERN, ' ').trim()
+const normalizeText = (text: string) => text.replace(ZERO_WIDTH_PATTERN, '').replace(WHITESPACE_PATTERN, ' ').trim()
 
 const createLineMeasure =
     (fontSize: number, letterSpacingEm = 0): MeasureLine =>
@@ -75,6 +77,10 @@ const truncateToLines = (text: string, maxLines: number, lineWidth: number, meas
     return fittingCount ? createCandidate(snapToWordBoundary(graphemes, fittingCount)) : ELLIPSIS
 }
 
+const balanceLines = (lines: string[], text: string, lineWidth: number, measureLine: MeasureLine) =>
+    BALANCE_WIDTH_RATIOS.map((ratio) => wrapText(text, lineWidth * ratio, measureLine)).find((candidate) => candidate.length === lines.length) ??
+    lines
+
 const hasLongWord = (text: string, lineWidth: number, measureLine: MeasureLine) => text.split(' ').some((word) => measureLine(word) > lineWidth)
 
 export const fitOgHeadline = ({ title, excerpt, layout, lineWidth, bodyHeight }: FitOgHeadlineInput) => {
@@ -95,22 +101,19 @@ export const fitOgHeadline = ({ title, excerpt, layout, lineWidth, bodyHeight }:
     const chosenLayout = fittingLayout ?? titleLayouts.at(-1)
     if (!chosenLayout) {
         return {
-            title: { text: titleText, fontSize: 0, maxLines: layout.titleMaxLines, isBreakWord: false },
+            title: { lines: [titleText], fontSize: 0 },
             excerpt: { text: excerptText, lineCount: 0, isBreakWord: false },
         }
     }
 
-    const titleLineCount = fittingLayout ? fittingLayout.lines.length : chosenLayout.allowedLines
-    const excerptSpace = bodyHeight - titleLineCount * chosenLayout.lineHeight - layout.bodyGap
+    const titleLines = fittingLayout
+        ? balanceLines(fittingLayout.lines, titleText, lineWidth, fittingLayout.measureLine)
+        : wrapText(truncateToLines(titleText, chosenLayout.allowedLines, lineWidth, chosenLayout.measureLine), lineWidth, chosenLayout.measureLine)
+    const excerptSpace = bodyHeight - titleLines.length * chosenLayout.lineHeight - layout.bodyGap
     const excerptLineCount = excerptText ? Math.min(layout.excerptMaxLines, Math.max(0, Math.floor(excerptSpace / excerptLineHeight))) : 0
 
     return {
-        title: {
-            text: fittingLayout ? titleText : truncateToLines(titleText, chosenLayout.allowedLines, lineWidth, chosenLayout.measureLine),
-            fontSize: chosenLayout.fontSize,
-            maxLines: chosenLayout.allowedLines,
-            isBreakWord: hasLongWord(titleText, lineWidth, chosenLayout.measureLine),
-        },
+        title: { lines: titleLines, fontSize: chosenLayout.fontSize },
         excerpt: { text: excerptText, lineCount: excerptLineCount, isBreakWord: hasLongWord(excerptText, lineWidth, measureExcerptLine) },
     }
 }
