@@ -56,7 +56,7 @@ export const LinkRow: FC<LinkRowProps> = ({
     )
 
     return (
-        <li data-slot='link-row' className={cn('border-b border-border last:border-b-0', className)}>
+        <li data-slot='link-row' className={cn('border-b border-border', className)}>
             {isExternal || href.startsWith(MAILTO_PREFIX) ? (
                 <a
                     href={href}

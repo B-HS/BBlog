@@ -5,7 +5,9 @@ import { chromium, type Browser, type Page } from 'playwright'
 import { z } from 'zod'
 import { MOCK_SCREEN_KEYS, MOCK_SCREENS, type MockScreenEntry } from '../lib/mock/mock-screens.constant'
 import { DEV_OVERLAY_HIDDEN_STYLE } from './capture.constant'
+import { formatHorizontalDouble } from './line-audit/format-horizontal-double'
 import { formatLineMismatch } from './line-audit/format-line-mismatch'
+import { formatOpenLineEnd } from './line-audit/format-open-line-end'
 import { LINE_AUDIT_PRINT_LIMIT, LINE_AUDIT_THRESHOLD_PX, LINE_AUDIT_VIEWPORTS, LINE_AUDIT_WIDTHS } from './line-audit/line-audit.constant'
 import type { BottomGapMeasurement, LineAuditSummary } from './line-audit/line-audit.type'
 import { readBottomGap } from './line-audit/read-bottom-gap'
@@ -501,7 +503,11 @@ const runCapture = async (browser: Browser, capture: Capture) => {
 const countMismatches = (lineAudit: LineAuditSummary | null) => {
     const near = lineAudit?.mismatches.filter((mismatch) => mismatch.kind === 'near').length ?? 0
 
-    return { near, double: (lineAudit?.mismatches.length ?? 0) - near }
+    return {
+        near,
+        double: (lineAudit?.mismatches.length ?? 0) - near + (lineAudit?.horizontalDoubles.length ?? 0),
+        open: lineAudit?.openEnds.length ?? 0,
+    }
 }
 
 const collectFailures = (result: CaptureResult) => {
@@ -537,8 +543,8 @@ const collectFailures = (result: CaptureResult) => {
     if (result.h1Count !== null && result.h1Count !== 1) {
         failures.push(`h1 ${result.h1Count} (expected 1)`)
     }
-    if (lineCounts.near + lineCounts.double > 0) {
-        failures.push(`lines ${lineCounts.near} near, ${lineCounts.double} double`)
+    if (lineCounts.near + lineCounts.double + lineCounts.open > 0) {
+        failures.push(`lines ${lineCounts.near} near, ${lineCounts.double} double, ${lineCounts.open} open ends`)
     }
     if (bottomGapPx > args.maxBottomGap && bottomGapPx - topGapPx > args.maxBottomGap) {
         failures.push(`bottom gap ${bottomGapPx}px, top gap ${topGapPx}px (max ${args.maxBottomGap} beyond the top gap)`)
@@ -569,9 +575,9 @@ const formatNumber = (value: number | null) => (value === null ? '-' : String(Ma
 const formatLineCell = (lineAudit: LineAuditSummary | null) => {
     if (!lineAudit) return '-'
 
-    const { near, double } = countMismatches(lineAudit)
+    const { near, double, open } = countMismatches(lineAudit)
 
-    return double > 0 ? `${near}+${double}d` : String(near)
+    return [String(near), double > 0 ? `+${double}d` : '', open > 0 ? `+${open}o` : ''].join('')
 }
 
 const formatGapCell = (bottomGap: BottomGapMeasurement | null) => {
@@ -620,7 +626,7 @@ const summarizeLinesByScreen = (results: readonly CaptureResult[]) =>
         if (!group || !first) return []
 
         const counted = group.map((result) => ({ size: toSizeCell(result), ...countMismatches(result.lineAudit) }))
-        const failing = counted.filter(({ near, double }) => near + double > 0)
+        const failing = counted.filter(({ near, double, open }) => near + double + open > 0)
 
         return [
             {
@@ -631,6 +637,7 @@ const summarizeLinesByScreen = (results: readonly CaptureResult[]) =>
                 failingCaptures: failing.length,
                 near: counted.reduce((sum, { near }) => sum + near, 0),
                 double: counted.reduce((sum, { double }) => sum + double, 0),
+                open: counted.reduce((sum, { open }) => sum + open, 0),
                 failingSizes: [...new Set(failing.map(({ size }) => size))],
             },
         ]
@@ -638,20 +645,26 @@ const summarizeLinesByScreen = (results: readonly CaptureResult[]) =>
 
 const printLineDetails = (results: readonly CaptureResult[]) => {
     results
-        .filter((result) => (result.lineAudit?.mismatches.length ?? 0) > 0)
+        .filter((result) => {
+            const { near, double, open } = countMismatches(result.lineAudit)
+
+            return near + double + open > 0
+        })
         .forEach((result) => {
-            const mismatches = result.lineAudit?.mismatches ?? []
-            const { near, double } = countMismatches(result.lineAudit)
+            const { near, double, open } = countMismatches(result.lineAudit)
+            const printed = [
+                ...(result.lineAudit?.mismatches ?? []).map((mismatch) => formatLineMismatch(mismatch, '    ')),
+                ...(result.lineAudit?.horizontalDoubles ?? []).map((horizontalDouble) => formatHorizontalDouble(horizontalDouble, '    ')),
+                ...(result.lineAudit?.openEnds ?? []).map((openEnd) => formatOpenLineEnd(openEnd, '    ')),
+            ]
 
             console.log(
-                `LINES ${String(result.id).padStart(ID_DIGITS, '0')} ${result.variant} ${toSizeCell(result)} ${result.theme} ${result.url}: ${near} near, ${double} double`,
+                `LINES ${String(result.id).padStart(ID_DIGITS, '0')} ${result.variant} ${toSizeCell(result)} ${result.theme} ${result.url}: ${near} near, ${double} double, ${open} open ends`,
             )
-            mismatches
-                .slice(0, LINE_AUDIT_PRINT_LIMIT)
-                .forEach((mismatch) => formatLineMismatch(mismatch, '    ').forEach((line) => console.log(line)))
+            printed.slice(0, LINE_AUDIT_PRINT_LIMIT).forEach((lines) => lines.forEach((line) => console.log(line)))
 
-            if (mismatches.length > LINE_AUDIT_PRINT_LIMIT) {
-                console.log(`    ... ${mismatches.length - LINE_AUDIT_PRINT_LIMIT} more in ${REPORT_FILE_NAME}`)
+            if (printed.length > LINE_AUDIT_PRINT_LIMIT) {
+                console.log(`    ... ${printed.length - LINE_AUDIT_PRINT_LIMIT} more in ${REPORT_FILE_NAME}`)
             }
         })
 }
@@ -701,13 +714,14 @@ const main = async () => {
             printLineDetails(results)
             console.log('line audit by screen')
             printRows(
-                ['#', 'variant', 'failing', 'near', 'double', 'failing sizes'],
+                ['#', 'variant', 'failing', 'near', 'double', 'open', 'failing sizes'],
                 lineSummary.map((row) => [
                     String(row.id).padStart(ID_DIGITS, '0'),
                     row.variant,
                     `${row.failingCaptures}/${row.captures}`,
                     String(row.near),
                     String(row.double),
+                    String(row.open),
                     row.failingSizes.join(',') || '-',
                 ]),
             )

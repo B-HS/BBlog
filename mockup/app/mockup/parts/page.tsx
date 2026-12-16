@@ -35,7 +35,7 @@ export const metadata: Metadata = { title: '공용 부품' }
 const ALL_POSTS_LIMIT = 100
 const NOTICE_LIMIT = 3
 const PART_SECTION_COUNT = 7
-const SPEC_GRID_CLASS = cn('grid gap-px border-b border-border bg-border', SITE_SPLIT.XL_RAIL_CELL_GRID)
+const SPEC_GRID_CLASS = cn('grid gap-px border-b border-border bg-border bg-clip-padding', SITE_SPLIT.XL_RAIL_CELL_GRID)
 const VARIANT_COLUMNS = { 'base': 1, 'lg': 2, 'xl': 3, '3xl': 4, '4xl': 6 } as const
 const SKELETON_COMPARE_COLUMNS = { 'base': 1, 'lg': 2, '3xl': 4 } as const
 const SLOT_BUTTON_CLASS = 'text-muted-foreground hover:text-foreground'
@@ -379,7 +379,7 @@ const MockupPartsPage = async () => {
                 </PartsSection>
 
                 <PartsSection index='05' id='owner-card' title='주인 카드 · 상세 부가 열'>
-                    <div className='grid gap-px border-b border-border bg-border lg:grid-cols-[calc(var(--sp-dim-sidebar-width)_-_var(--sp-space-gutter))_minmax(0,1fr)]'>
+                    <div className='grid gap-px border-b border-border bg-border bg-clip-padding lg:grid-cols-[calc(var(--sp-dim-sidebar-width)_-_var(--sp-space-gutter))_minmax(0,1fr)]'>
                         <OwnerCard />
                         <PartsNotes
                             path='@widgets/owner/owner-card'

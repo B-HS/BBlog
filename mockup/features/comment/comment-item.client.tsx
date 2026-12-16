@@ -43,7 +43,7 @@ export const CommentItem: FC<CommentItemProps> = ({ comment, viewer, onUpdate, o
     }
 
     return (
-        <li data-slot='comment-item' className='flex min-w-0 gap-3 border-b border-border p-4 last:border-b-0'>
+        <li data-slot='comment-item' className='flex min-w-0 gap-3 border-b border-border p-4'>
             <Avatar className='size-8'>
                 {comment.userImage ? <AvatarImage src={comment.userImage} alt='' /> : null}
                 <AvatarFallback>{comment.userName.trim().charAt(0)}</AvatarFallback>

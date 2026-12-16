@@ -33,7 +33,19 @@ export type LineExceptionHit = {
     bottom: number
 }
 
-export type CollectVerticalLinesOptions = {
+export type HorizontalLineKind = 'border-t' | 'border-b' | 'gap' | 'rule'
+
+export type HorizontalLineSegment = {
+    y: number
+    height: number
+    left: number
+    right: number
+    isStickyChrome: boolean
+    kind: HorizontalLineKind
+    source: string
+}
+
+export type CollectStructureLinesOptions = {
     maxLineWidth: number
     viewportEdgePx: number
     adjacentTolerancePx: number
@@ -55,10 +67,33 @@ export type LineAuditOptions = {
     visibleHeightPx: number
 }
 
+export type HorizontalLine = Omit<HorizontalLineSegment, 'kind' | 'source'> & {
+    kinds: HorizontalLineKind[]
+    sources: string[]
+    segmentCount: number
+}
+
+export type HorizontalDouble = {
+    dy: number
+    a: HorizontalLine
+    b: HorizontalLine
+}
+
+export type VerticalLineEndSide = 'top' | 'bottom'
+
+export type HorizontalLineEndSide = 'left' | 'right'
+
+export type OpenLineEnd =
+    | { orientation: 'vertical'; side: VerticalLineEndSide; position: number; line: VerticalLine }
+    | { orientation: 'horizontal'; side: HorizontalLineEndSide; position: number; line: HorizontalLine }
+
 export type LineAuditSummary = LineAuditOptions & {
     lineCount: number
+    horizontalLineCount: number
     exceptionHits: LineExceptionHit[]
     mismatches: LineMismatch[]
+    horizontalDoubles: HorizontalDouble[]
+    openEnds: OpenLineEnd[]
 }
 
 export type BottomGapMeasurement = {

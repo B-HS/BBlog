@@ -4,7 +4,9 @@ import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { z } from 'zod'
 import { DEV_OVERLAY_HIDDEN_STYLE } from './capture.constant'
+import { formatHorizontalDouble } from './line-audit/format-horizontal-double'
 import { formatLineMismatch } from './line-audit/format-line-mismatch'
+import { formatOpenLineEnd } from './line-audit/format-open-line-end'
 import { LINE_AUDIT_THRESHOLD_PX } from './line-audit/line-audit.constant'
 import { readBottomGap } from './line-audit/read-bottom-gap'
 import { runLineAudit } from './line-audit/run-line-audit'
@@ -136,12 +138,14 @@ try {
 
     if (lineAudit) {
         const nearCount = lineAudit.mismatches.filter((mismatch) => mismatch.kind === 'near').length
-        const doubleCount = lineAudit.mismatches.length - nearCount
+        const doubleCount = lineAudit.mismatches.length - nearCount + lineAudit.horizontalDoubles.length
 
         console.log(
-            `lines: ${lineAudit.lineCount} collected, ${nearCount} near (< ${lineAudit.thresholdPx}px), ${doubleCount} double, ${lineAudit.exceptionHits.length} excepted, visible height ${lineAudit.visibleHeightPx}px`,
+            `lines: ${lineAudit.lineCount} vertical and ${lineAudit.horizontalLineCount} horizontal collected, ${nearCount} near (< ${lineAudit.thresholdPx}px), ${doubleCount} double, ${lineAudit.openEnds.length} open ends, ${lineAudit.exceptionHits.length} excepted, visible height ${lineAudit.visibleHeightPx}px`,
         )
         lineAudit.mismatches.forEach((mismatch) => formatLineMismatch(mismatch, '  ').forEach((line) => console.log(line)))
+        lineAudit.horizontalDoubles.forEach((double) => formatHorizontalDouble(double, '  ').forEach((line) => console.log(line)))
+        lineAudit.openEnds.forEach((openEnd) => formatOpenLineEnd(openEnd, '  ').forEach((line) => console.log(line)))
         lineAudit.exceptionHits.forEach((hit) => console.log(`  excepted ${hit.name}: x=${formatPx(hit.x)} ${hit.source}`))
 
         if (args.listLines) {
@@ -150,11 +154,16 @@ try {
                     `  line x=${formatPx(line.x)} y=${formatPx(line.top)}-${formatPx(line.bottom)}${line.isStickyChrome ? ' [sticky]' : ''} ${line.kinds.join('+')} ${line.sources.join(' | ')}`,
                 ),
             )
+            audit?.horizontalLines.forEach((line) =>
+                console.log(
+                    `  line y=${formatPx(line.y)} x=${formatPx(line.left)}-${formatPx(line.right)}${line.isStickyChrome ? ' [sticky]' : ''} ${line.kinds.join('+')} ${line.sources.join(' | ')}`,
+                ),
+            )
         }
     }
 
     console.log(`saved: ${outPath}`)
-    process.exitCode = lineAudit && lineAudit.mismatches.length > 0 ? 1 : 0
+    process.exitCode = lineAudit && lineAudit.mismatches.length + lineAudit.horizontalDoubles.length + lineAudit.openEnds.length > 0 ? 1 : 0
 } finally {
     await browser.close()
 }

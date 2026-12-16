@@ -20,6 +20,7 @@ import type { CommentView, CommentViewer } from '@features/comment/comment-view.
 import { RetryButton } from '@features/state/retry-button.client'
 import { formatDateTime } from '@lib/format/date'
 import { MOCK_TODAY } from '@lib/constants'
+import { LineClipFrame } from '@lib/layout/line-clip-frame'
 import { MOCK_QUERY_KEY, type MockState } from '@lib/mock/variant.constant'
 
 type CommentFormValues = z.infer<typeof commentFormSchema>
@@ -137,18 +138,20 @@ export const CommentThread: FC<CommentThreadProps> = ({ sectionBar, initialComme
         }
 
         return (
-            <ul aria-labelledby={COMMENT_TITLE_ID} className='flex flex-col'>
-                {comments.map((comment) => (
-                    <CommentItem
-                        key={comment.commentId}
-                        comment={comment}
-                        viewer={viewer}
-                        onUpdate={handleUpdate}
-                        onMakeSecret={handleMakeSecret}
-                        onDelete={handleDelete}
-                    />
-                ))}
-            </ul>
+            <LineClipFrame>
+                <ul aria-labelledby={COMMENT_TITLE_ID} className='-mb-px flex flex-col'>
+                    {comments.map((comment) => (
+                        <CommentItem
+                            key={comment.commentId}
+                            comment={comment}
+                            viewer={viewer}
+                            onUpdate={handleUpdate}
+                            onMakeSecret={handleMakeSecret}
+                            onDelete={handleDelete}
+                        />
+                    ))}
+                </ul>
+            </LineClipFrame>
         )
     }
 

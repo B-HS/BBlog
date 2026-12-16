@@ -4,12 +4,13 @@ import { cn } from '@sharpening/shadcn/lib/cn'
 import { BLOG_OWNER, TOOL_LINKS } from '@entities/owner.constant'
 import { MOCK_TODAY } from '@lib/constants'
 import { formatLinkHost } from '@lib/format/link-host'
+import { LineClipFrame } from '@lib/layout/line-clip-frame'
 import { SITE_SPLIT } from '@lib/layout/site-track.constant'
 import { SectionBar } from '@widgets/section-bar/section-bar'
 
 const COPYRIGHT_YEAR = MOCK_TODAY.split('-')[0]
 
-const FOOTER_GRID_CLASS = cn('grid gap-px border-t border-border bg-border md:grid-cols-2', SITE_SPLIT.XL_RAIL_CELL_GRID)
+const FOOTER_GRID_CLASS = cn('grid gap-px border-t border-border bg-border bg-clip-padding md:grid-cols-2', SITE_SPLIT.XL_RAIL_CELL_GRID)
 
 const FOOTER_LINK_SECTIONS = [
     {
@@ -41,7 +42,7 @@ export const SiteFooter: FC = () => (
                     count={section.links.length}
                     className='bg-sidebar'
                 />
-                <div className='overflow-hidden'>
+                <LineClipFrame>
                     <ul className={cn('-me-px -mb-px grid *:border-e *:border-b *:border-border', section.gridClassName)}>
                         {section.links.map((link) => (
                             <li key={link.id} className='flex min-w-0'>
@@ -64,7 +65,7 @@ export const SiteFooter: FC = () => (
                             </li>
                         ))}
                     </ul>
-                </div>
+                </LineClipFrame>
             </nav>
         ))}
         <p

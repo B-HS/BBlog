@@ -1,4 +1,4 @@
-import { LINE_AUDIT_MERGE_GAP_PX, LINE_AUDIT_MIN_LINE_HEIGHT_PX, LINE_AUDIT_SAME_LINE_PX } from './line-audit.constant'
+import { LINE_AUDIT_MERGE_GAP_PX, LINE_AUDIT_MIN_LINE_LENGTH_PX, LINE_AUDIT_SAME_LINE_PX } from './line-audit.constant'
 import type { VerticalLine, VerticalLineSegment } from './line-audit.type'
 
 const toLine = (segment: VerticalLineSegment): VerticalLine => {
@@ -53,5 +53,5 @@ const mergeColumn = (column: readonly VerticalLineSegment[]) =>
 export const mergeVerticalSegments = (segments: readonly VerticalLineSegment[]) =>
     [true, false]
         .flatMap((isStickyChrome) => groupByColumn(segments.filter((segment) => segment.isStickyChrome === isStickyChrome)).flatMap(mergeColumn))
-        .filter((line) => line.bottom - line.top >= LINE_AUDIT_MIN_LINE_HEIGHT_PX)
+        .filter((line) => line.bottom - line.top >= LINE_AUDIT_MIN_LINE_LENGTH_PX)
         .toSorted((a, b) => a.top - b.top || a.x - b.x)

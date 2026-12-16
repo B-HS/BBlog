@@ -7,6 +7,7 @@ import { ScrollbarToc } from '@sharpening/shadcn/components/scrollbar-toc'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import type { PostDetail } from '@entities/post.type'
 import { renderMarkdown } from '@features/markdown/render-markdown'
+import { LineClipFrame } from '@lib/layout/line-clip-frame'
 import { SiteMain } from '@lib/layout/site-main'
 import { SITE_SPLIT } from '@lib/layout/site-track.constant'
 import { PageBar } from '@widgets/page-bar/page-bar'
@@ -289,20 +290,22 @@ const ProseSamplePage = () => {
                                     ))}
                                 </ol>
                             </section>
-                            <section aria-labelledby='prose-sample-pipeline' className='flex min-w-0 flex-col border-t border-border bg-card'>
+                            <section aria-labelledby='prose-sample-pipeline' className='flex min-w-0 flex-1 flex-col border-t border-border bg-card'>
                                 <SectionBar eyebrow='PIPELINE' title='렌더 단계' titleId='prose-sample-pipeline' count={PIPELINE_STEPS.length} />
-                                <ol className='flex flex-col'>
-                                    {PIPELINE_STEPS.map((step, index) => (
-                                        <li
-                                            key={step.name}
-                                            className='flex min-w-0 items-baseline gap-2.5 border-b border-border px-3.5 py-2 last:border-b-0'>
-                                            <span className='w-5 shrink-0 font-mono text-3xs text-muted-foreground tabular-nums'>{index + 1}</span>
-                                            <span className='shrink-0 font-mono text-2xs'>{step.name}</span>
-                                            <span className='min-w-0 flex-1 truncate text-2xs text-muted-foreground'>{step.role}</span>
-                                            {step.isNew && <span className='shrink-0 font-mono text-3xs text-signal'>NEW</span>}
-                                        </li>
-                                    ))}
-                                </ol>
+                                <LineClipFrame>
+                                    <ol className='-mb-px flex flex-col'>
+                                        {PIPELINE_STEPS.map((step, index) => (
+                                            <li key={step.name} className='flex min-w-0 items-baseline gap-2.5 border-b border-border px-3.5 py-2'>
+                                                <span className='w-5 shrink-0 font-mono text-3xs text-muted-foreground tabular-nums'>
+                                                    {index + 1}
+                                                </span>
+                                                <span className='shrink-0 font-mono text-2xs'>{step.name}</span>
+                                                <span className='min-w-0 flex-1 truncate text-2xs text-muted-foreground'>{step.role}</span>
+                                                {step.isNew && <span className='shrink-0 font-mono text-3xs text-signal'>NEW</span>}
+                                            </li>
+                                        ))}
+                                    </ol>
+                                </LineClipFrame>
                             </section>
                         </aside>
                         <section aria-labelledby='post-head-variants' className={cn(PROSE_GRID_CLASS_NAME, 'xl:col-span-2')}>

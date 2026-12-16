@@ -26,7 +26,7 @@ const SECTION_ID = {
 const toScreenSectionId = (key: string) => `mockup-screen-${key}`
 
 const INDEX_ENTRIES = [
-    { id: SECTION_ID.REVIEW, label: '검토 반영(1차 · 2차)', count: MOCKUP_REVIEW_ITEMS.length },
+    { id: SECTION_ID.REVIEW, label: '검토 반영(1차 · 2차 · 3차)', count: MOCKUP_REVIEW_ITEMS.length },
     { id: SECTION_ID.HOW_TO, label: '시안 보는 법', count: undefined },
     ...MOCK_SCREEN_GROUPS.map((group) => ({
         id: toScreenSectionId(group.key),

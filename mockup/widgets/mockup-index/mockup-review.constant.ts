@@ -6,7 +6,11 @@ export type MockupReviewItem = {
     href: string
 }
 
-export const MOCKUP_REVIEW_DOC_PATHS = ['docs/memory/redesign-v2/06-review-round-1.md', 'docs/memory/redesign-v2/09-review-round-2.md'] as const
+export const MOCKUP_REVIEW_DOC_PATHS = [
+    'docs/memory/redesign-v2/06-review-round-1.md',
+    'docs/memory/redesign-v2/09-review-round-2.md',
+    'docs/memory/redesign-v2/11-review-round-3.md',
+] as const
 
 export const MOCKUP_REVIEW_ITEMS = [
     {
@@ -97,5 +101,22 @@ export const MOCKUP_REVIEW_ITEMS = [
         opinion: '2560px 이상에서 행 내용이 왼쪽 약 30% 에 모이고 오른쪽이 빈다. 어떻게 할까',
         decision: '그대로 둔다. 2560px 이상의 로그 행은 바꾸지 않는다.',
         href: '/log?as=guest',
+    },
+    {
+        id: 'R3-1',
+        screen: '홈 푸터',
+        opinion:
+            'TOOLS 격자의 마지막 항목(일본어 이력서/경력기술서 생성기)에 아랫선이 없다. 화면이 좁아져 맨 아래 줄이 되면 없는 게 맞지만 지금 폭에서는 칸이 닫히지 않는다',
+        decision:
+            '반영. 아랫선은 격자가 열의 아래 끝에 닿을 때만 잘리고, 열이 더 길면 마지막 줄의 아랫선이 보여 칸이 닫힌다(폭 1 · 2 · 3 · 4 · 5열 모두). 같은 원인의 목록(공지 · 주제 · 로그, 로그인 최근 글, 시안 목차 레일, 댓글, 본문 견본)도 고쳤고 선 검사에 열린 끝 · 가로 이중 선 검사를 더했다.',
+        href: '/?as=guest',
+    },
+    {
+        id: 'R3-2',
+        screen: '전역',
+        opinion: '어드민 페이지들은 어떻게 접근할 수 있는가(질문)',
+        decision:
+            '답변. 주소에 ?as=admin 을 붙이면 되고 쿠키로 유지된다. admin 전용 화면은 /write, /edit/41, /edit/43 이고 자세한 방법은 아래 시안 보는 법의 ADMIN 칸에 적었다.',
+        href: '/write?as=admin',
     },
 ] as const satisfies readonly MockupReviewItem[]

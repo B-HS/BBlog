@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from 'react'
 import { cn } from '@sharpening/shadcn/lib/cn'
+import { LineClipFrame } from '@lib/layout/line-clip-frame'
 import type { PostCardMatrixBreakpoint, PostCardMatrixColumnCount, PostCardMatrixColumns } from '@widgets/post-card/post-card-matrix.type'
 
 const MATRIX_BREAKPOINTS = ['base', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'] as const satisfies readonly PostCardMatrixBreakpoint[]
@@ -32,10 +33,10 @@ export const PostCardMatrix: FC<PostCardMatrixProps> = ({ columns, label, isBusy
     })
 
     return (
-        <div data-slot='post-card-matrix' aria-busy={isBusy || undefined} className={cn('overflow-hidden bg-background', className)}>
+        <LineClipFrame data-slot='post-card-matrix' aria-busy={isBusy || undefined} className={cn('bg-background', className)}>
             <ul aria-label={label} className={cn('-me-px -mb-px grid *:border-e *:border-b *:border-border', columnClassNames)}>
                 {children}
             </ul>
-        </div>
+        </LineClipFrame>
     )
 }

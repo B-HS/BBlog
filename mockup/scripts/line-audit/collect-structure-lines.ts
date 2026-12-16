@@ -1,27 +1,41 @@
-import type { CollectVerticalLinesOptions, LineExceptionHit, VerticalLineKind, VerticalLineSegment } from './line-audit.type'
+import type {
+    CollectStructureLinesOptions,
+    HorizontalLineKind,
+    HorizontalLineSegment,
+    LineExceptionHit,
+    VerticalLineKind,
+    VerticalLineSegment,
+} from './line-audit.type'
 
-type LineEntry = { segment: VerticalLineSegment; exceptionHit?: never } | { exceptionHit: LineExceptionHit; segment?: never }
+type GapEdge = 'top' | 'right' | 'bottom' | 'left'
+
+type LineEntry =
+    | { type: 'vertical'; segment: VerticalLineSegment }
+    | { type: 'horizontal'; segment: HorizontalLineSegment }
+    | { type: 'exception'; hit: LineExceptionHit }
 
 /**
- * Collects the vertical structure lines painted on the current page. Runs inside the browser through `page.evaluate`, so it must not
- * reference anything outside its own body. Lines come from one-sided inline borders, hairline gaps of grid and flex containers whose
- * background shows between opaque children, and filled elements no wider than a line. Four-sided boxes, everything inside them,
- * fixed overlays and lines that sit on the viewport edge are left out.
+ * Collects the structure lines painted on the current page, vertical and horizontal. Runs inside the browser through `page.evaluate`,
+ * so it must not reference anything outside its own body. Lines come from one-sided inline borders (vertical) and block borders
+ * (horizontal), hairline gaps of grid and flex containers whose background shows between opaque children, and filled elements no wider
+ * (or no taller) than a line. Four-sided boxes, everything inside them, fixed overlays and the parts cut away by an overflow ancestor
+ * are left out; vertical lines that sit on the viewport edge are left out too.
  * @param options - line width limit, viewport edge margin, adjacency tolerance, sticky chrome selector and registered exceptions
  */
-export const collectVerticalLines = ({
+export const collectStructureLines = ({
     maxLineWidth,
     viewportEdgePx,
     adjacentTolerancePx,
     stickyChromeSelector,
     exceptions,
-}: CollectVerticalLinesOptions) => {
-    const LAYOUT_CLASS_PATTERN = /^(?:[a-z0-9-]+:)*-?(?:w-|min-w-|max-w-|basis-|col-|grid-cols|flex-1|border-[sexlr]|gap-px|w-px|bg-border)/
+}: CollectStructureLinesOptions) => {
+    const LAYOUT_CLASS_PATTERN = /^(?:[a-z0-9-]+:)*-?(?:w-|min-w-|max-w-|basis-|col-|grid-cols|flex-1|border-[sexlrtby]|gap-px|w-px|h-px|bg-border)/
     const SLASH_ALPHA_PATTERN = /\/\s*([\d.]+)(%?)\s*\)$/
     const RGBA_ALPHA_PATTERN = /^rgba\((?:[^,]+,){3}\s*([\d.]+)\s*\)$/
     const MAX_SHOWN_CLASSES = 4
     const MAX_LABEL_LENGTH = 24
     const MIN_OVERLAP_PX = 1
+    const MAX_SURFACE_DEPTH = 3
     const CLIPPING_OVERFLOWS = new Set(['hidden', 'clip', 'auto', 'scroll'])
     const SCROLLING_OVERFLOWS = new Set(['auto', 'scroll'])
     const ITEM_CONTAINER_DISPLAYS = new Set(['grid', 'inline-grid', 'flex', 'inline-flex'])
@@ -153,7 +167,7 @@ export const collectVerticalLines = ({
     const findException = (elements: readonly Element[]) =>
         exceptions.find((exception) => elements.some((element) => element.closest(exception.selector) !== null))
 
-    const toEntries = (
+    const toVerticalEntries = (
         line: { kind: VerticalLineKind; x: number; width: number; top: number; bottom: number; source: string },
         owner: Element,
         related: readonly Element[],
@@ -178,11 +192,17 @@ export const collectVerticalLines = ({
         const documentBottom = bottom + scrollY
 
         if (exception) {
-            return [{ exceptionHit: { name: exception.name, source: line.source, x: line.x + scrollX, top: documentTop, bottom: documentBottom } }]
+            return [
+                {
+                    type: 'exception',
+                    hit: { name: exception.name, source: line.source, x: line.x + scrollX, top: documentTop, bottom: documentBottom },
+                },
+            ]
         }
 
         return [
             {
+                type: 'vertical',
                 segment: {
                     kind: line.kind,
                     x: line.x + scrollX,
@@ -193,6 +213,41 @@ export const collectVerticalLines = ({
                     reachBottom: Math.max(documentBottom, context.reach?.bottom ?? documentBottom),
                     isStickyChrome: context.isStickyChrome,
                     isInScroller: context.isInScroller,
+                    source: line.source,
+                },
+            },
+        ]
+    }
+
+    const toHorizontalEntries = (
+        line: { kind: HorizontalLineKind; y: number; height: number; left: number; right: number; source: string },
+        owner: Element,
+        related: readonly Element[],
+        isInsideElement: boolean,
+    ): LineEntry[] => {
+        if (!owner.checkVisibility(VISIBILITY_OPTIONS)) return []
+
+        const context = readContext(owner, isInsideElement)
+
+        if (!context) return []
+
+        const { clip } = context
+        const left = Math.max(line.left, clip.left)
+        const right = Math.min(line.right, clip.right)
+        const isClipped = line.y + line.height <= clip.top || line.y >= clip.bottom || right - left < MIN_OVERLAP_PX
+
+        if (isClipped || findException([owner, ...related])) return []
+
+        return [
+            {
+                type: 'horizontal',
+                segment: {
+                    kind: line.kind,
+                    y: line.y + scrollY,
+                    height: line.height,
+                    left: left + scrollX,
+                    right: right + scrollX,
+                    isStickyChrome: context.isStickyChrome,
                     source: line.source,
                 },
             },
@@ -219,57 +274,88 @@ export const collectVerticalLines = ({
         return 'canvas'
     }
 
-    const readSurface = (item: Element, rect: DOMRect) => {
-        const ownColor = readStyle(item).backgroundColor
+    const readEdgeSurface = (element: Element, edge: GapEdge, backdrop: string, depth: number): string | null => {
+        const ownColor = readStyle(element).backgroundColor
 
-        if (readAlpha(ownColor) > 0) return ownColor
+        if (readAlpha(ownColor) > 0 && ownColor !== backdrop) return ownColor
+        if (depth >= MAX_SURFACE_DEPTH) return null
 
-        const firstChild = item.firstElementChild
+        const rect = element.getBoundingClientRect()
 
-        if (!firstChild) return null
-
-        const childRect = firstChild.getBoundingClientRect()
-        const childColor = readStyle(firstChild).backgroundColor
-        const isCovering =
-            Math.abs(childRect.left - rect.left) <= adjacentTolerancePx && Math.abs(childRect.right - rect.right) <= adjacentTolerancePx
-
-        return isCovering && readAlpha(childColor) > 0 ? childColor : null
+        return (
+            readItems(element)
+                .filter((child) => Math.abs(child.getBoundingClientRect()[edge] - rect[edge]) <= adjacentTolerancePx)
+                .map((child) => readEdgeSurface(child, edge, backdrop, depth + 1))
+                .find((color) => color !== null) ?? null
+        )
     }
 
-    const readGapEntries = (container: Element, columnGap: number) => {
+    const readGapEntries = (container: Element, columnGap: number, rowGap: number) => {
         const items = readItems(container)
             .map((item) => ({ item, rect: item.getBoundingClientRect() }))
             .filter(({ rect }) => rect.width > 0 && rect.height > 0)
         const backdrop = readBackdrop(container)
+        const isShowingGap = (before: (typeof items)[number], after: (typeof items)[number], axis: 'column' | 'row') =>
+            readEdgeSurface(before.item, axis === 'column' ? 'right' : 'bottom', backdrop, 0) !== null ||
+            readEdgeSurface(after.item, axis === 'column' ? 'left' : 'top', backdrop, 0) !== null
+        const columnEntries =
+            columnGap > 0 && columnGap <= maxLineWidth
+                ? items.flatMap((before) =>
+                      items
+                          .filter(
+                              (after) =>
+                                  after !== before &&
+                                  Math.abs(after.rect.left - (before.rect.right + columnGap)) <= adjacentTolerancePx &&
+                                  Math.min(before.rect.bottom, after.rect.bottom) - Math.max(before.rect.top, after.rect.top) > MIN_OVERLAP_PX &&
+                                  isShowingGap(before, after, 'column'),
+                          )
+                          .flatMap((after) =>
+                              toVerticalEntries(
+                                  {
+                                      kind: 'gap',
+                                      x: before.rect.right,
+                                      width: columnGap,
+                                      top: Math.max(before.rect.top, after.rect.top),
+                                      bottom: Math.min(before.rect.bottom, after.rect.bottom),
+                                      source: `${describe(container)} gap after ${describe(before.item)}`,
+                                  },
+                                  container,
+                                  [before.item, after.item],
+                                  true,
+                              ),
+                          ),
+                  )
+                : []
+        const rowEntries =
+            rowGap > 0 && rowGap <= maxLineWidth
+                ? items.flatMap((before) =>
+                      items
+                          .filter(
+                              (after) =>
+                                  after !== before &&
+                                  Math.abs(after.rect.top - (before.rect.bottom + rowGap)) <= adjacentTolerancePx &&
+                                  Math.min(before.rect.right, after.rect.right) - Math.max(before.rect.left, after.rect.left) > MIN_OVERLAP_PX &&
+                                  isShowingGap(before, after, 'row'),
+                          )
+                          .flatMap((after) =>
+                              toHorizontalEntries(
+                                  {
+                                      kind: 'gap',
+                                      y: before.rect.bottom,
+                                      height: rowGap,
+                                      left: Math.max(before.rect.left, after.rect.left),
+                                      right: Math.min(before.rect.right, after.rect.right),
+                                      source: `${describe(container)} gap below ${describe(before.item)}`,
+                                  },
+                                  container,
+                                  [before.item, after.item],
+                                  true,
+                              ),
+                          ),
+                  )
+                : []
 
-        return items.flatMap((before) =>
-            items
-                .filter(
-                    (after) =>
-                        after !== before &&
-                        Math.abs(after.rect.left - (before.rect.right + columnGap)) <= adjacentTolerancePx &&
-                        Math.min(before.rect.bottom, after.rect.bottom) - Math.max(before.rect.top, after.rect.top) > MIN_OVERLAP_PX,
-                )
-                .flatMap((after) => {
-                    const surfaces = [readSurface(before.item, before.rect), readSurface(after.item, after.rect)].map((color) => color ?? backdrop)
-
-                    if (surfaces.every((color) => color === backdrop)) return []
-
-                    return toEntries(
-                        {
-                            kind: 'gap',
-                            x: before.rect.right,
-                            width: columnGap,
-                            top: Math.max(before.rect.top, after.rect.top),
-                            bottom: Math.min(before.rect.bottom, after.rect.bottom),
-                            source: `${describe(container)} gap after ${describe(before.item)}`,
-                        },
-                        container,
-                        [before.item, after.item],
-                        true,
-                    )
-                }),
-        )
+        return [...columnEntries, ...rowEntries]
     }
 
     const readElementEntries = (element: Element): LineEntry[] => {
@@ -284,21 +370,30 @@ export const collectVerticalLines = ({
         if (rect.width === 0 || rect.height === 0) return []
 
         const isBoxed = isBox(element)
-        const leftWidth = isBoxed ? 0 : readBorderWidth(style, 'left')
-        const rightWidth = isBoxed ? 0 : readBorderWidth(style, 'right')
-        const columnGap = ITEM_CONTAINER_DISPLAYS.has(style.display) ? Number.parseFloat(style.columnGap) : 0
+        const readOwnBorder = (side: (typeof SIDES)[number]) => (isBoxed ? 0 : readBorderWidth(style, side))
         const isLineWidth = (width: number) => width > 0 && width <= maxLineWidth
-        const ownLines = [
-            { kind: 'border-s', x: rect.left, width: leftWidth },
-            { kind: 'border-e', x: rect.right - rightWidth, width: rightWidth },
-            { kind: 'rule', x: rect.left, width: readAlpha(style.backgroundColor) > 0 ? rect.width : 0 },
+        const isFilled = readAlpha(style.backgroundColor) > 0
+        const isItemContainer = ITEM_CONTAINER_DISPLAYS.has(style.display)
+        const columnGap = isItemContainer ? Number.parseFloat(style.columnGap) : 0
+        const rowGap = isItemContainer ? Number.parseFloat(style.rowGap) : 0
+        const verticalLines = [
+            { kind: 'border-s', x: rect.left, width: readOwnBorder('left') },
+            { kind: 'border-e', x: rect.right - readOwnBorder('right'), width: readOwnBorder('right') },
+            { kind: 'rule', x: rect.left, width: isFilled ? rect.width : 0 },
         ] as const satisfies readonly { kind: VerticalLineKind; x: number; width: number }[]
-        const drawnLines = ownLines.filter((line) => isLineWidth(line.width))
-        const source = drawnLines.length > 0 ? describe(element) : ''
+        const horizontalLines = [
+            { kind: 'border-t', y: rect.top, height: readOwnBorder('top') },
+            { kind: 'border-b', y: rect.bottom - readOwnBorder('bottom'), height: readOwnBorder('bottom') },
+            { kind: 'rule', y: rect.top, height: isFilled ? rect.height : 0 },
+        ] as const satisfies readonly { kind: HorizontalLineKind; y: number; height: number }[]
+        const drawnVertical = verticalLines.filter((line) => isLineWidth(line.width))
+        const drawnHorizontal = horizontalLines.filter((line) => isLineWidth(line.height))
+        const source = drawnVertical.length + drawnHorizontal.length > 0 ? describe(element) : ''
 
         return [
-            ...drawnLines.flatMap((line) => toEntries({ ...line, top: rect.top, bottom: rect.bottom, source }, element, [], false)),
-            ...(isLineWidth(columnGap) ? readGapEntries(element, columnGap) : []),
+            ...drawnVertical.flatMap((line) => toVerticalEntries({ ...line, top: rect.top, bottom: rect.bottom, source }, element, [], false)),
+            ...drawnHorizontal.flatMap((line) => toHorizontalEntries({ ...line, left: rect.left, right: rect.right, source }, element, [], false)),
+            ...(isLineWidth(columnGap) || isLineWidth(rowGap) ? readGapEntries(element, columnGap, rowGap) : []),
         ]
     }
 
@@ -308,7 +403,8 @@ export const collectVerticalLines = ({
         viewportWidth,
         viewportHeight: window.innerHeight,
         documentHeight: document.documentElement.scrollHeight,
-        segments: entries.flatMap((entry) => (entry.segment ? [entry.segment] : [])),
-        exceptionHits: entries.flatMap((entry) => (entry.exceptionHit ? [entry.exceptionHit] : [])),
+        segments: entries.flatMap((entry) => (entry.type === 'vertical' ? [entry.segment] : [])),
+        horizontalSegments: entries.flatMap((entry) => (entry.type === 'horizontal' ? [entry.segment] : [])),
+        exceptionHits: entries.flatMap((entry) => (entry.type === 'exception' ? [entry.hit] : [])),
     }
 }
