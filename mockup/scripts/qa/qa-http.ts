@@ -231,12 +231,9 @@ const checkMeta = (group: string, html: string, meta: MetaExpectation) => {
     if (meta.title !== undefined) report.check(group, 'title', title === meta.title, `title=${title ?? '(없음)'}, 기대 ${meta.title}`)
     if (meta.canonicalPath !== undefined) {
         const canonical = findLinkHref(linkTags, 'canonical')
-        report.check(
-            group,
-            'canonical',
-            canonical === `${siteOrigin}${meta.canonicalPath}`,
-            `canonical=${canonical ?? '(없음)'}, 기대 ${siteOrigin}${meta.canonicalPath}`,
-        )
+        const expectedCanonical = new URL(meta.canonicalPath, siteOrigin).href
+        const isCanonical = canonical !== null && URL.parse(canonical)?.href === expectedCanonical
+        report.check(group, 'canonical', isCanonical, `canonical=${canonical ?? '(없음)'}, 기대 ${expectedCanonical}`)
     }
     if (meta.robots) checkRobots(group, findMetaContent(metaTags, 'robots'), meta.robots)
     if (meta.ogType)
