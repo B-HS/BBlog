@@ -102,7 +102,8 @@
 - [x] g. 독립 리뷰(보안 · 렌더링 · 에디터)와 지적 수정(`docs/memory/redesign-v2/25-final-review-and-real-data.md`)
 - [x] h. 실제 MySQL 에서 쓰기 경로 확인(사용자 승인, 숨김 글 1편 생성 후 삭제, 19항목 통과, 기존 글 28편 그대로)
 - [x] i-1. b-hub 운영 반영(사용자 승인, dev `f819f50`): 배포 전후 공개 글 23편의 순서와 기존 값 동일, 백필 대상 0
-- [ ] i-2. bblog 운영 반영: `vercel` 병합(사용자 결정 필요) -> 백필 재실행
+- [x] i-2. bblog 운영 반영(사용자 지시, 2026-12-17): 이전 버전을 `vercel-v1`(`f1bb162`)로 보존하고 `vercel` 에 병합(`537bf3f`), 배포 성공, 백필 대상 0. blog.gumyo.net 에서 글 23편의 페이지 · OG · `.md` 69개 200, 비공개 경로 404, 화면 5곳 콘솔 오류 0
+- [ ] i-3. 운영에서 사용자 확인: GitHub 로그인, 글쓰기 · 임시저장 · 예약, 공유 카드
 - [ ] j. `mockup/` 제거(계획 6.7)
 
 이어 갈 때 로컬 서버: 목 API `cd mockup && bun run mock-api`(4100), 루트 앱 `NEXT_PUBLIC_API_URL=http://localhost:4100 SITE_URL=http://localhost:3000 IMAGE_DEV_ORIGIN=http://localhost:4100 node_modules/.bin/next dev -p 3000`. admin 으로 보기는 http://localhost:4100/__mock/viewer?as=admin 을 먼저 연다.
@@ -127,6 +128,7 @@
 - 2026-12-16: 작업 7-3 a ~ c 완료. 통합 점검이 같은 검사를 되풀이해 50분이 걸려 중단(`docs/feedback/2026-12-16-verification-time.md`).
 - 2026-12-17: 작업 7-3 d · e 완료. 프로덕션 빌드에서 HTTP 162건 · 이미지 118건 · 임시저장 32건 검사(HTTP 1건은 홈 주소 끝 `/` 비교식 문제로 검사 쪽을 고침).
 - 2026-12-17: 작업 7-3 f ~ i-1 완료. 실제 운영 데이터로 빌드해 본문의 폭 없는 공백 때문에 OG 이미지 6장의 요약이 겹치는 문제와 요약의 구분선 잔재를 발견해 고침.
+- 2026-12-17: 작업 7-3 i-2 완료. 새 블로그 운영 반영. 되돌리기는 Vercel 의 이전 배포 승격 또는 `vercel-v1`.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
