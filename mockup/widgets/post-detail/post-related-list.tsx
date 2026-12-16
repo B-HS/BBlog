@@ -1,7 +1,11 @@
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import type { FC } from 'react'
+import { Button } from '@sharpening/shadcn/components/button'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import { getPostList } from '@entities/post.mock'
 import type { PostDetail } from '@entities/post.type'
+import { HyphenSafeTitle } from '@features/post-detail/hyphen-safe-title'
 import { formatDate } from '@lib/format/date'
 import { LinkRow } from '@widgets/link-row/link-row'
 import { LinkRowList } from '@widgets/link-row/link-row-list'
@@ -29,20 +33,14 @@ export const PostRelatedList: FC<PostRelatedListProps> = async ({ post, classNam
 
     return (
         <section data-slot='post-related' aria-labelledby={RELATED_TITLE_ID} className={cn('flex min-w-0 flex-col bg-card', className)}>
-            <SectionBar
-                eyebrow='MORE IN'
-                title={post.categoryName}
-                titleId={RELATED_TITLE_ID}
-                count={pagination.total}
-                countUnit='편'
-                action={{ href: `/article?categoryId=${post.categoryId}`, ariaLabel: `${post.categoryName} 글 전체` }}
-            />
+            <SectionBar eyebrow='MORE IN' title={post.categoryName} titleId={RELATED_TITLE_ID} count={pagination.total} countUnit='편' />
             <LinkRowList>
                 {related.map((item) => (
                     <LinkRow
                         key={item.postId}
                         href={`/article/${item.postId}`}
-                        title={item.title}
+                        title={<HyphenSafeTitle title={item.title} />}
+                        isTitleMultiline
                         description={
                             <>
                                 <time dateTime={item.createdAt} className='font-mono tabular-nums'>
@@ -55,6 +53,16 @@ export const PostRelatedList: FC<PostRelatedListProps> = async ({ post, classNam
                     />
                 ))}
             </LinkRowList>
+            <Button
+                asChild
+                variant='ghost'
+                size='bar-sm'
+                className='h-9 justify-between border-t border-border px-3.5 text-muted-foreground hover:text-foreground'>
+                <Link href={`/article?categoryId=${post.categoryId}`}>
+                    <span className='min-w-0 truncate'>{post.categoryName} 글 모두 보기</span>
+                    <ArrowRight aria-hidden='true' className='size-3' />
+                </Link>
+            </Button>
         </section>
     )
 }

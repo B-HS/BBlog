@@ -7,6 +7,7 @@ import { PageBar } from '@widgets/page-bar/page-bar'
 import {
     POST_DETAIL_AREA_CLASS_NAME,
     POST_DETAIL_ASIDE_CLASS_NAME,
+    POST_DETAIL_ASIDE_NAV_CLASS_NAME,
     POST_DETAIL_ASIDE_STICKY_CLASS_NAME,
     POST_DETAIL_GRID_CLASS_NAME,
     POST_DETAIL_RAIL_CLASS_NAME,
@@ -44,8 +45,8 @@ export const PostDetailSkeleton: FC = () => (
             <div aria-hidden='true' className='flex min-w-0 flex-1 flex-col gap-px bg-border'>
                 <div className='flex min-w-0 flex-col gap-4 bg-card p-4 sm:p-6'>
                     <Skeleton className='h-5 w-16' />
-                    <div className='flex flex-col gap-1.5'>
-                        <Skeleton className='h-7 w-full sm:h-8 sm:w-3/5' />
+                    <div className='flex flex-col gap-1'>
+                        <Skeleton className='h-7 w-full sm:h-9.5 sm:w-3/5' />
                         <Skeleton className='h-7 w-2/3 sm:hidden' />
                     </div>
                     <Skeleton className='h-4 w-56 xl:hidden' />
@@ -53,7 +54,7 @@ export const PostDetailSkeleton: FC = () => (
                 <div className='hidden min-w-0 items-stretch bg-card xl:flex'>
                     {FACT_CELLS.map((cell) => (
                         <div key={cell.id} className={cn('flex flex-col gap-2.5 px-6 py-4', cell.className)}>
-                            <Skeleton className='h-2.5 w-14' />
+                            <Skeleton className='h-3 w-14' />
                             <Skeleton className={cell.valueClassName} />
                         </div>
                     ))}
@@ -78,13 +79,14 @@ export const PostDetailSkeleton: FC = () => (
                         <div className={POST_DETAIL_ASIDE_STICKY_CLASS_NAME}>
                             <div className='flex items-start gap-3 p-4'>
                                 <Skeleton className='size-11 shrink-0' />
-                                <div className='flex flex-1 flex-col gap-1.5'>
-                                    <Skeleton className='h-4 w-32' />
-                                    <Skeleton className='h-3 w-16' />
-                                    <Skeleton className='mt-1 h-3.5 w-24' />
+                                <div className='flex flex-1 flex-col gap-1'>
+                                    <Skeleton className='h-5 w-28' />
+                                    <Skeleton className='h-5 w-28' />
+                                    <Skeleton className='h-4 w-12' />
+                                    <Skeleton className='mt-1 h-4.5 w-20' />
                                 </div>
                             </div>
-                            <div className='flex flex-col border-t border-border'>
+                            <div className='flex flex-col border-t border-border lg:border-b'>
                                 {Array.from({ length: OWNER_LINK_COUNT }, (_, index) => (
                                     <div
                                         key={index}
@@ -94,17 +96,23 @@ export const PostDetailSkeleton: FC = () => (
                                     </div>
                                 ))}
                             </div>
-                            <div className='hidden grid-cols-1 gap-px border-t border-border bg-border lg:grid'>{PAGER_CELL_SKELETONS}</div>
-                            <div className='flex h-9 items-center border-y border-border px-3.5'>
-                                <Skeleton className='h-3 w-28' />
-                            </div>
-                            <div className='flex flex-col'>
-                                {Array.from({ length: RELATED_ROW_COUNT }, (_, index) => (
-                                    <div key={index} className='flex flex-col gap-1 border-b border-border px-3.5 py-2 last:border-b-0'>
-                                        <Skeleton className='h-4.5 w-4/5' />
-                                        <Skeleton className='h-3.5 w-24' />
-                                    </div>
-                                ))}
+                            <div className={POST_DETAIL_ASIDE_NAV_CLASS_NAME}>
+                                <div className='hidden grid-cols-1 gap-px bg-border lg:grid'>{PAGER_CELL_SKELETONS}</div>
+                                <div className='flex h-9 items-center border-y border-border px-3.5'>
+                                    <Skeleton className='h-3 w-36' />
+                                </div>
+                                <div className='flex flex-col'>
+                                    {Array.from({ length: RELATED_ROW_COUNT }, (_, index) => (
+                                        <div key={index} className='flex flex-col gap-1 border-b border-border px-3.5 py-2'>
+                                            <Skeleton className='h-4.5 w-4/5' />
+                                            <Skeleton className='h-3.5 w-24' />
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className='flex h-9 items-center justify-between px-3.5'>
+                                    <Skeleton className='h-3 w-28' />
+                                    <Skeleton className='size-3' />
+                                </div>
                             </div>
                         </div>
                     </div>

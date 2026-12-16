@@ -8,6 +8,7 @@ type LinkRowProps = {
     description?: ReactNode
     leading?: ReactNode
     trailing?: ReactNode
+    isTitleMultiline?: boolean
     isDescriptionMultiline?: boolean
     isExternal?: boolean
     isCurrent?: boolean
@@ -25,6 +26,7 @@ export const LinkRow: FC<LinkRowProps> = ({
     description,
     leading,
     trailing,
+    isTitleMultiline = false,
     isDescriptionMultiline = false,
     isExternal = false,
     isCurrent = false,
@@ -35,7 +37,13 @@ export const LinkRow: FC<LinkRowProps> = ({
             <span className='flex min-w-0 items-center gap-2.5'>
                 {leading ? <span className='flex shrink-0 items-center'>{leading}</span> : null}
                 <span className='flex min-w-0 flex-col gap-0.5'>
-                    <span className='truncate text-xs leading-normal font-medium text-foreground'>{title}</span>
+                    <span
+                        className={cn(
+                            'text-xs leading-normal font-medium text-foreground',
+                            isTitleMultiline ? 'line-clamp-2 text-pretty' : 'truncate',
+                        )}>
+                        {title}
+                    </span>
                     {description ? (
                         <span className={cn('text-2xs leading-normal text-muted-foreground', isDescriptionMultiline ? 'line-clamp-2' : 'truncate')}>
                             {description}

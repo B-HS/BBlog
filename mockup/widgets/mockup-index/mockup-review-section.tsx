@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/shadcn/components/table'
-import { MOCKUP_REVIEW_DOC_PATH, MOCKUP_REVIEW_ITEMS } from '@widgets/mockup-index/mockup-review.constant'
+import { MOCKUP_REVIEW_DOC_PATHS, MOCKUP_REVIEW_ITEMS } from '@widgets/mockup-index/mockup-review.constant'
 import { MockupSectionBar } from '@widgets/mockup-index/mockup-section-bar'
 
 type MockupReviewSectionProps = { id: string }
@@ -8,10 +8,10 @@ type MockupReviewSectionProps = { id: string }
 export const MockupReviewSection: FC<MockupReviewSectionProps> = ({ id }) => (
     <section id={id} data-slot='mockup-review-section' className='min-w-0 border-b border-border last:border-b-0'>
         <MockupSectionBar
-            eyebrow='REVIEW 1'
-            title='1차 검토 반영'
+            eyebrow='REVIEW 1 · 2'
+            title='검토 반영'
             count={MOCKUP_REVIEW_ITEMS.length}
-            end={<span className='font-mono'>{MOCKUP_REVIEW_DOC_PATH}</span>}
+            end={<span className='font-mono'>{MOCKUP_REVIEW_DOC_PATHS.join(' · ')}</span>}
         />
         <Table className='table-fixed min-w-240'>
             <TableHeader>

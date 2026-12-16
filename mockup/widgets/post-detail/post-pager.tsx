@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { FC } from 'react'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import type { PostAdjacentApi05 } from '@entities/post.type'
+import { HyphenSafeTitle } from '@features/post-detail/hyphen-safe-title'
 import { formatDate } from '@lib/format/date'
 
 type PostPagerProps = PostAdjacentApi05 & {
@@ -42,7 +43,9 @@ export const PostPager: FC<PostPagerProps> = ({ prev, next, orientation, classNa
                             <Icon aria-hidden='true' />
                             {label}
                         </span>
-                        <span className='line-clamp-2 max-w-full text-sm leading-snug font-semibold text-foreground'>{target.title}</span>
+                        <span className='line-clamp-2 max-w-full text-sm leading-snug font-semibold text-pretty text-foreground'>
+                            <HyphenSafeTitle title={target.title} />
+                        </span>
                         <span className='flex max-w-full min-w-0 items-center gap-1.5 text-2xs leading-normal text-muted-foreground'>
                             {target.categoryName ? (
                                 <span className='inline-flex min-w-0 items-center gap-1.5'>

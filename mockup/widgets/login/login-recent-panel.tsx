@@ -13,8 +13,9 @@ const ROW_CLASS_NAME = 'border-b-0 border-t first:border-t-0'
 type LoginRecentPanelProps = { posts: readonly PostListItem[]; className?: string }
 
 export const LoginRecentPanel: FC<LoginRecentPanelProps> = ({ posts, className }) => (
-    <section data-slot='login-recent' aria-labelledby={TITLE_ID} className={cn('flex min-w-0 flex-col border-t border-border bg-card', className)}>
+    <section data-slot='login-recent' aria-labelledby={TITLE_ID} className={cn('flex min-w-0 flex-col bg-card', className)}>
         <SectionBar eyebrow='LATEST' title='최근 글' titleId={TITLE_ID} action={{ href: '/article', ariaLabel: '글 전체' }} />
+        {posts.length === 0 ? <p className='px-3.5 py-5 text-xs text-muted-foreground'>아직 공개된 글이 없습니다.</p> : null}
         <LinkRowList>
             {posts.map((post, index) => (
                 <LinkRow

@@ -6,7 +6,7 @@ export type MockupReviewItem = {
     href: string
 }
 
-export const MOCKUP_REVIEW_DOC_PATH = 'docs/memory/redesign-v2/06-review-round-1.md'
+export const MOCKUP_REVIEW_DOC_PATHS = ['docs/memory/redesign-v2/06-review-round-1.md', 'docs/memory/redesign-v2/09-review-round-2.md'] as const
 
 export const MOCKUP_REVIEW_ITEMS = [
     {
@@ -42,7 +42,7 @@ export const MOCKUP_REVIEW_ITEMS = [
         screen: '글 본문',
         opinion: 'PostProse 의 max-w-4xl 때문에 고해상도에서 잘린 느낌이 난다',
         decision:
-            '일부 반영. max-w-4xl 을 없애 본문이 놓인 칸의 폭을 다 쓴다(상세, 에디터 미리보기, 본문 견본). 4xl · 5xl 의 댓글 열 분할은 빠져 있고, 오른쪽 고정 폭 댓글 열을 둘지 사용자 확인을 기다린다.',
+            'max-w-4xl 을 없애 본문이 놓인 칸의 폭을 다 쓴다(상세, 에디터 미리보기, 본문 견본). 4xl · 5xl 의 댓글 열 분할은 두지 않는다(2차 R2-3 에서 그대로 두기로 정함).',
         href: '/mockup/prose',
     },
     {
@@ -60,5 +60,42 @@ export const MOCKUP_REVIEW_ITEMS = [
         decision:
             '내용이 화면보다 짧아도 열의 선과 하단 바가 화면 아래까지 구조를 잡는다. max-w 로 한쪽을 비우지 않는다. 확인 폭에 1440 을 넣고 뷰포트 촬영을 더한다.',
         href: '/article?as=guest&categoryId=3',
+    },
+    {
+        id: 'R2-1',
+        screen: '글 상세',
+        opinion: '왼쪽 사용자 패널을 WRITTEN 칸의 폭만큼 줄인다',
+        decision:
+            '반영. 작성자 카드 · 이전 · 다음 글 · 같은 카테고리 글 패널을 lg 이상 모든 폭에서 레일 폭 256 으로 줄인다. 패널 오른쪽 선이 헤더 브랜드 셀 · 페이지 바 첫 셀 · WRITTEN 칸의 선과 일직선이고 본문이 남는 폭을 다 쓴다. 패널은 헤더 아래에 고정되고 세로가 짧은 화면에서는 이전 · 다음 글과 관련 글만 고정된다.',
+        href: '/article/41?as=guest',
+    },
+    {
+        id: 'R2-2',
+        screen: '헤더',
+        opinion: '글쓰기가 가능한 계정이면 사용자 메뉴에 글쓰기 버튼이 있으면 한다. 이어서: ADMIN 에게 보이는 글쓰기가 이미 있으면 그대로 둔다',
+        decision: '변경 없음. admin 헤더의 글쓰기 셀을 유지하고 아바타 메뉴에는 넣지 않는다.',
+        href: '/?as=admin',
+    },
+    {
+        id: 'R2-3',
+        screen: '글 상세',
+        opinion: '2560px 이상에서 본문 한 줄이 2,000px 를 넘는다. 어떻게 할까',
+        decision: '그대로 둔다. 2560px 이상의 상세 배치는 바꾸지 않는다.',
+        href: '/article/41?as=guest',
+    },
+    {
+        id: 'R2-4',
+        screen: '로그인',
+        opinion: '왼쪽 열의 로그인하면 목록 아래가 1440x900 에서 약 355px 빈다. 소개 블록을 왼쪽 열로 옮긴다',
+        decision:
+            '반영. 왼쪽 열은 인증 · 로그인하면 · 소개 · 사실 띠 순서이고 오른쪽 열은 최근 글이 맨 위부터 시작한다. 왼쪽 열의 빈 곳은 약 231px 로 줄었고 두 열의 하단 띠와 세로선은 그대로다.',
+        href: '/login?as=guest',
+    },
+    {
+        id: 'R2-5',
+        screen: '로그',
+        opinion: '2560px 이상에서 행 내용이 왼쪽 약 30% 에 모이고 오른쪽이 빈다. 어떻게 할까',
+        decision: '그대로 둔다. 2560px 이상의 로그 행은 바꾸지 않는다.',
+        href: '/log?as=guest',
     },
 ] as const satisfies readonly MockupReviewItem[]

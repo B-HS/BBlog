@@ -379,12 +379,13 @@ const MockupPartsPage = async () => {
                 </PartsSection>
 
                 <PartsSection index='05' id='owner-card' title='주인 카드 · 상세 부가 열'>
-                    <div className={SPEC_GRID_CLASS}>
+                    <div className='grid gap-px border-b border-border bg-border lg:grid-cols-[calc(var(--sp-dim-sidebar-width)_-_var(--sp-space-gutter))_minmax(0,1fr)]'>
                         <OwnerCard />
                         <PartsNotes
                             path='@widgets/owner/owner-card'
                             notes={[
                                 '상세의 작성자 카드로만 쓴다. 홈은 1차 검토(R1-2)에 따라 주인 카드를 두지 않는다.',
+                                '상세의 부가 열은 lg 이상에서 레일 폭(256)이다(2차 검토 R2-1). 이 견본도 같은 폭으로 보인다. 역할 배지는 이름 아래로 접히고, 링크 행은 라벨 · 주소 · 바깥 링크 표식이 한 줄에 들어간다.',
                                 'stats · adminPostCounts prop 은 홈이 옮겨 간 뒤 쓰는 곳이 없다. 통합 단계에서 지울 후보다.',
                                 '외곽선이 없어 격자 칸 안에 그대로 둔다.',
                             ]}

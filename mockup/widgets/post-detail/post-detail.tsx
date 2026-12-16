@@ -13,6 +13,7 @@ import { PostDetailFacts } from '@widgets/post-detail/post-detail-facts'
 import {
     POST_DETAIL_AREA_CLASS_NAME,
     POST_DETAIL_ASIDE_CLASS_NAME,
+    POST_DETAIL_ASIDE_NAV_CLASS_NAME,
     POST_DETAIL_ASIDE_STICKY_CLASS_NAME,
     POST_DETAIL_BODY_SLOT,
     POST_DETAIL_GRID_CLASS_NAME,
@@ -66,9 +67,11 @@ export const PostDetailView: FC<PostDetailViewProps> = ({ detail, viewer, blockS
                         <PostPager prev={prev} next={next} orientation='horizontal' className='lg:hidden' />
                         <aside aria-label='작성자와 이어 읽을 글' className={cn(POST_DETAIL_ASIDE_CLASS_NAME, POST_DETAIL_AREA_CLASS_NAME.ASIDE)}>
                             <div data-slot='post-detail-aside' className={POST_DETAIL_ASIDE_STICKY_CLASS_NAME}>
-                                <OwnerCard />
-                                <PostPager prev={prev} next={next} orientation='vertical' className='hidden border-t border-border lg:grid' />
-                                <PostRelatedList post={post} className='border-t border-border' />
+                                <OwnerCard className='border-border lg:border-b' />
+                                <div data-slot='post-detail-aside-nav' className={POST_DETAIL_ASIDE_NAV_CLASS_NAME}>
+                                    <PostPager prev={prev} next={next} orientation='vertical' className='hidden lg:grid' />
+                                    <PostRelatedList post={post} className='border-t border-border' />
+                                </div>
                             </div>
                         </aside>
                         <CommentSection post={post} blockState={blockState} className={POST_DETAIL_AREA_CLASS_NAME.COMMENTS} />

@@ -1,10 +1,8 @@
 import { cn } from '@sharpening/shadcn/lib/cn'
-import { SITE_SPLIT } from '@lib/layout/site-track.constant'
 
 export const POST_DETAIL_GRID_CLASS_NAME = cn(
     'grid min-w-0 flex-1 grid-rows-[auto_auto_auto_1fr] gap-px bg-border lg:grid-rows-[auto_1fr]',
     'lg:grid-cols-[calc(var(--sp-dim-sidebar-width)_-_var(--sp-space-gutter))_minmax(0,1fr)]',
-    SITE_SPLIT.XL_RAIL_CELL_GRID,
 )
 
 export const POST_DETAIL_AREA_CLASS_NAME = {
@@ -14,7 +12,14 @@ export const POST_DETAIL_AREA_CLASS_NAME = {
 } as const
 
 export const POST_DETAIL_ASIDE_CLASS_NAME = 'flex min-w-0 flex-col bg-sidebar'
-export const POST_DETAIL_ASIDE_STICKY_CLASS_NAME = 'flex min-w-0 flex-col border-border bg-card lg:sticky lg:top-header lg:border-b'
+export const POST_DETAIL_ASIDE_STICKY_CLASS_NAME = cn(
+    'flex min-w-0 flex-col border-border bg-card lg:border-b',
+    'lg:[@media(height>=895px)]:sticky lg:[@media(height>=895px)]:top-header lg:[@media(height<895px)]:contents',
+)
+export const POST_DETAIL_ASIDE_NAV_CLASS_NAME = cn(
+    'flex min-w-0 flex-col border-border bg-card',
+    'lg:[@media(height<895px)]:sticky lg:[@media(height<895px)]:top-header lg:[@media(height<895px)]:border-b',
+)
 
 export const POST_DETAIL_RAIL_CLASS_NAME = 'hidden w-10 shrink-0 border-s border-border bg-sidebar lg:block'
 
