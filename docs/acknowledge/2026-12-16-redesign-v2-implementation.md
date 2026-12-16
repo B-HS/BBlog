@@ -49,4 +49,4 @@
 - 백필(`scripts/backfill-post-published-at.ts`): 발행 글 28건의 `published_at` 을 `created_at` 으로 채웠다. 다시 돌려 대상 0건.
 - 시드(`scripts/seed-site-tools.ts`): TOOLS 7건을 넣었다. 다시 돌려 추가 대상 0건.
 - 남은 일: 운영 중인 옛 b-hub 코드는 새로 발행하는 글의 `published_at` 을 채우지 않는다. 새 코드를 운영에 반영하기 직전에 백필을 한 번 더 돌린다.
-- 결정 대기: 본문 컬럼을 `longtext` 로 넓히려면 push 가 아니라 `ALTER TABLE posts MODIFY description longtext NOT NULL` 을 직접 실행해야 한다(MySQL 에서 이 문장 자체는 데이터를 지우지 않는다). 넓히지 않으면 본문 상한은 한글 약 2만 자다.
+- 본문 컬럼 확장(사용자 결정 2026-12-16: 늘린다. 질문 창으로 다시 물어 받은 답이다): `scripts/widen-post-description.ts` 로 글 28건을 `drizzle/backup-posts-2026-12-16.json`(b-hub, gitignore 대상)에 백업한 뒤 `ALTER TABLE posts MODIFY description longtext NOT NULL` 을 직접 실행했다. 변경 뒤 글 수 28건, 본문 100,965자 / 176,101바이트, 행별 SHA-256 이 변경 전과 같다. `db:push` 미리 보기는 'No changes detected'. 본문 길이 상한은 계획의 넓힌 경우 값(300,000자)을 쓴다. bblog 의 Server Action 본문 한도(기본 1MB)를 그에 맞게 올려야 한다.
