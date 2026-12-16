@@ -40,3 +40,13 @@
 | 임시저장의 범위       | 공개된 글도 임시저장한다. 공개본은 그대로 두고 작업본을 따로 저장하며 자동 저장 · 임시저장 목록 · 이어 쓰기 · 버리기를 포함한다           |
 
 `db:push` 에 대한 메인 세션의 운용 기준(사용자 답의 범위 안에서 스스로 정한 것): 추가형 변경(새 테이블, 새 컬럼, null 허용으로의 변경, 인덱스 추가)만 반영한다. drizzle-kit 이 데이터가 지워질 수 있다고 묻는 변경이 나오면 진행하지 않고 멈춘다. 실행한 명령과 반영된 변경은 `docs/` 에 기록한다.
+
+## DB 반영 기록 (2026-12-16, b-hub 운영 DB)
+
+- 미리 보기: `bun --env-file=.env.production.local run db:push --verbose --strict` 를 터미널이 아닌 환경에서 실행하면 반영될 SQL 을 출력한 뒤 확인 질문에서 오류로 멈춘다(적용되지 않는다). 이 방법으로 두 번 확인했다.
+- 첫 미리 보기에서 `truncate table posts` 가 나왔다. `posts.description` 을 `text` 에서 `longtext` 로 넓히는 변경을 drizzle-kit 이 테이블을 비우는 것으로 처리하려 했다(경고: 28건, 되돌릴 수 없음). 위 운용 기준에 따라 이 변경을 스키마에서 빼고 `text` 로 되돌렸다.
+- 반영(`bun --env-file=.env.production.local run db:push --verbose`): `post_drafts` · `site_tools` 생성, `posts.categoryId` NULL 허용, `posts.published_at` · `posts.revision` 추가, FK 2개, 인덱스 2개. 결과 "Changes applied", 다시 돌려 "No changes detected".
+- 백필(`scripts/backfill-post-published-at.ts`): 발행 글 28건의 `published_at` 을 `created_at` 으로 채웠다. 다시 돌려 대상 0건.
+- 시드(`scripts/seed-site-tools.ts`): TOOLS 7건을 넣었다. 다시 돌려 추가 대상 0건.
+- 남은 일: 운영 중인 옛 b-hub 코드는 새로 발행하는 글의 `published_at` 을 채우지 않는다. 새 코드를 운영에 반영하기 직전에 백필을 한 번 더 돌린다.
+- 결정 대기: 본문 컬럼을 `longtext` 로 넓히려면 push 가 아니라 `ALTER TABLE posts MODIFY description longtext NOT NULL` 을 직접 실행해야 한다(MySQL 에서 이 문장 자체는 데이터를 지우지 않는다). 넓히지 않으면 본문 상한은 한글 약 2만 자다.
