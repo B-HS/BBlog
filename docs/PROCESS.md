@@ -116,7 +116,8 @@
 - [x] b. b-hub: `site_tools.section` 컬럼, `GET /api/blog/site-links`, `GET · PUT /api/blog/admin/site-links`. 운영 DB 반영 · 배포(`fb8adf3`) · 소개 4건 시드 완료
 - [x] c. bblog: 관리자 전용 `/settings`(소개 · TOOLS 추가 · 수정 · 삭제 · 순서 · 숨김), 소개 링크를 쓰던 푸터 · 글 왼쪽 패널 · JSON-LD · `llms.txt` 를 DB 값으로 변경
 - [x] d. README 사진과 기술 목록 갱신
-- [ ] e. bblog 운영 반영(`vercel`)
+- [x] e. bblog 운영 반영(`vercel` `72ea251`, 사용자가 직접 푸시). 운영 글 5편의 코드 블록 104개에 브라우저 스크롤바 없음, 푸터와 글 왼쪽 패널의 소개 링크가 DB 값, `/settings` 손님 404
+- [ ] f. 운영에서 사용자 확인: `/settings` 저장
 
 ## 진행 로그
 
