@@ -19,6 +19,7 @@ type ImageSnapshot = {
     isComplete: boolean
     isInProse: boolean
     isInLog: boolean
+    isAvatar: boolean
 }
 
 const VIEWPORTS: readonly QaViewport[] = [
@@ -39,6 +40,7 @@ const SCROLL_STEP_PX = 600
 const SCROLL_SETTLE_MS = 120
 const PROSE_SELECTOR = "[data-slot='post-prose']"
 const LOG_SELECTOR = "[data-slot^='log-']"
+const AVATAR_IMAGE_SELECTOR = "[data-slot='avatar-image']"
 
 const { values } = parseArgs({ options: QA_OPTION_DEFINITIONS, strict: true })
 const options = qaOptionsSchema.parse(values)
@@ -58,7 +60,7 @@ const readRequestedWidth = (currentSrc: string) => {
     return Number.isFinite(width) && width > 0 ? width : null
 }
 
-const snapshotImages = (selectors: { prose: string; log: string }) =>
+const snapshotImages = (selectors: { prose: string; log: string; avatar: string }) =>
     Array.from(document.querySelectorAll('img')).map((image) => ({
         src: image.getAttribute('src') ?? '',
         currentSrc: image.currentSrc,
@@ -72,6 +74,7 @@ const snapshotImages = (selectors: { prose: string; log: string }) =>
         isComplete: image.complete && image.naturalWidth > 0,
         isInProse: image.closest(selectors.prose) !== null,
         isInLog: image.closest(selectors.log) !== null,
+        isAvatar: image.matches(selectors.avatar),
     }))
 
 const scrollThroughPage = async ({ step, settleMs }: { step: number; settleMs: number }) => {
@@ -129,7 +132,7 @@ const checkProseImages = (group: string, images: readonly ImageSnapshot[], viewp
 }
 
 const checkLogImages = (group: string, images: readonly ImageSnapshot[]) => {
-    const thumbnails = images.filter((image) => image.isInLog && image.src.includes(OPTIMIZER_PATH))
+    const thumbnails = images.filter((image) => image.isInLog && !image.isAvatar && image.src.includes(OPTIMIZER_PATH))
     if (!report.check(group, '로그 썸네일 있음', thumbnails.length > 0, '로그 안에 최적화된 img 없음')) return
 
     const missing = thumbnails.filter((image) => !image.srcset || !image.sizes)
@@ -156,7 +159,7 @@ const runPage = async (browser: Browser, path: string, viewport: QaViewport) => 
 
         await page.evaluate(scrollThroughPage, { step: SCROLL_STEP_PX, settleMs: SCROLL_SETTLE_MS })
         await page.waitForLoadState('networkidle', { timeout: NETWORK_IDLE_TIMEOUT_MS }).catch(() => undefined)
-        const images = await page.evaluate(snapshotImages, { prose: PROSE_SELECTOR, log: LOG_SELECTOR })
+        const images = await page.evaluate(snapshotImages, { prose: PROSE_SELECTOR, log: LOG_SELECTOR, avatar: AVATAR_IMAGE_SELECTOR })
 
         const withoutSource = images.filter((image) => !image.src)
         report.check(group, '모든 img 에 src', withoutSource.length === 0, `${withoutSource.length}/${images.length} 개 src 없음`)
