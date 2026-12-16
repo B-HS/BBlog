@@ -1,3 +1,38 @@
-const Page = () => <main>/article/[id]</main>
+import { notFound } from 'next/navigation'
+import { getCommentList } from '@entities/comment'
+import { getPostDetail } from '@entities/post'
+import { parsePostId } from '@features/post-detail/parse-post-id'
+import { SiteMain } from '@lib/layout/site-main'
+import { PostDetailView } from '@widgets/post-detail/post-detail'
+import { POST_DETAIL_PAGE_ID } from '@widgets/post-detail/post-detail-layout.constant'
 
-export default Page
+export const revalidate = 300
+export const dynamic = 'error'
+
+const loadPostDetail = async (params: PageProps<'/article/[id]'>['params']) => {
+    const postId = parsePostId((await params).id)
+    if (postId === null) notFound()
+
+    const [detail, comments] = await Promise.all([getPostDetail(postId), getCommentList(postId)])
+    if (!detail) notFound()
+
+    return { detail, comments }
+}
+
+export const generateMetadata = async ({ params }: PageProps<'/article/[id]'>) => {
+    const { detail } = await loadPostDetail(params)
+
+    return { title: detail.post.title }
+}
+
+const ArticleDetailPage = async ({ params }: PageProps<'/article/[id]'>) => {
+    const { detail, comments } = await loadPostDetail(params)
+
+    return (
+        <SiteMain data-page={POST_DETAIL_PAGE_ID}>
+            <PostDetailView detail={detail} comments={comments} />
+        </SiteMain>
+    )
+}
+
+export default ArticleDetailPage

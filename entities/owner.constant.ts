@@ -38,8 +38,6 @@ export const BLOG_OWNER = {
     links: [...INFORMATION_LINKS, EMAIL_LINK],
 } satisfies BlogOwner
 
-export const LOG_FIRST_ENTRY_AT = '2023-04-01T03:00:00.000Z'
-
 export const LOG_INFO_ICON = {
     role: BriefcaseIcon,
     started: CalendarIcon,

@@ -9,6 +9,7 @@ import { QUERY_KEY } from '@lib/query/query-key'
 
 const SESSION_STALE_TIME_MS = 5 * 60 * 1000
 const SIGN_IN_PROVIDER = 'github'
+const LOGIN_PATH = '/login'
 
 const toSameOriginUrl = (callbackURL: string) => {
     const { origin } = window.location
@@ -39,7 +40,10 @@ export const sessionQueryOptions = () =>
 export const useSession = () => useQuery(sessionQueryOptions())
 
 export const signInWithGithub = async (callbackURL: string) => {
-    const { error } = await authClient.signIn.social({ provider: SIGN_IN_PROVIDER, callbackURL: toSameOriginUrl(callbackURL) })
+    const callback = new URL(toSameOriginUrl(callbackURL))
+    const nextPath = `${callback.pathname}${callback.search}${callback.hash}`
+    const errorCallbackURL = toSameOriginUrl(`${LOGIN_PATH}?next=${encodeURIComponent(nextPath)}`)
+    const { error } = await authClient.signIn.social({ provider: SIGN_IN_PROVIDER, callbackURL: callback.href, errorCallbackURL })
     if (error) throw new ApiError('INTERNAL_ERROR', error.status)
 }
 
