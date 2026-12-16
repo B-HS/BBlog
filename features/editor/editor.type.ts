@@ -28,6 +28,7 @@ export type EditorDraftProblem = { kind: 'invalid' } | { kind: 'incomplete'; fie
 export type EditorProblem =
     | { kind: 'error'; intent: EditorOperation; code: ApiFailureCode; isExplicit: boolean }
     | { kind: 'conflict'; intent: ConflictIntent }
+    | { kind: 'unconfirmed' }
     | EditorDraftProblem
 
 export type SaveOutcome =
@@ -35,6 +36,7 @@ export type SaveOutcome =
     | { status: 'skipped' }
     | { status: 'invalid'; problem: EditorDraftProblem }
     | { status: 'conflict' }
+    | { status: 'unconfirmed' }
     | { status: 'failed'; code: ApiFailureCode }
 
 export type EditorSavedState = {
@@ -61,6 +63,8 @@ export type EditorSnapshot = {
 }
 
 export type EditorBackup = { values: EditorFormValues; savedAt: string }
+
+export type EditorBackupOffer = EditorBackup & { postId: number | null; isInputStarted: boolean }
 
 export type EditorHandoff = {
     postId: number
@@ -98,7 +102,7 @@ export type EditorSession = {
     lastSavedAt: string | null
     problem: EditorProblem | null
     isDraftStale: boolean
-    backupOffer: EditorBackup | null
+    backupOffer: EditorBackupOffer | null
     commentCount: number
     previewNow: string
     schedule: ScheduleInput
@@ -113,7 +117,9 @@ export type EditorSession = {
     reloadLatest: () => void
     overwriteConflict: () => void
     keepStaleDraft: () => void
+    retryUnconfirmedCreate: () => void
     restoreBackup: () => void
+    copyBackup: () => void
     dismissBackup: () => void
     markDeleted: () => void
     activeTab: EditorTab

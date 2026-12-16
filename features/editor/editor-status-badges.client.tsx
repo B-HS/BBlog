@@ -26,6 +26,7 @@ const DIRTY_LABEL = '저장 안 된 변경'
 const resolveSaveMarker = ({ isSaving, problem, isDirty, lastSavedAt, saved }: EditorSession): SaveMarker | null => {
     if (isSaving) return { state: 'saving', tone: 'neutral', label: '저장 중' }
     if (problem?.kind === 'conflict') return { state: 'conflict', tone: 'destructive', label: '저장 충돌' }
+    if (problem?.kind === 'unconfirmed') return { state: 'failed', tone: 'destructive', label: '저장 확인 필요' }
     if (problem?.kind === 'incomplete') {
         const missingLabels = problem.fields.map((field) => EDITOR_REQUIRED_FIELD_LABEL[field]).join(', ')
         return { state: 'dirty', tone: 'warning', label: `${DIRTY_LABEL} · ${missingLabels} 비어 있음` }

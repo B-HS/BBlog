@@ -61,6 +61,8 @@ export const EDITOR_PATH = {
     PREVIEW: (postId: number) => `/preview/${postId}`,
     ARTICLE: (postId: number) => `/article/${postId}`,
     ARTICLE_LIST: '/article',
+    DRAFT_LIST: '/article?status=draft',
+    PUBLIC_LIST: '/article',
 } as const
 
 export const SPLIT_LAYOUT_MEDIA_QUERY = '(min-width: 64rem)'
@@ -68,6 +70,7 @@ export const SPLIT_LAYOUT_MEDIA_QUERY = '(min-width: 64rem)'
 export const EDITOR_TOAST = {
     CREATED: '포스트가 생성되었습니다',
     CREATE_FAILED: '포스트 생성에 실패했습니다',
+    CREATE_UNCONFIRMED: '새 글이 저장되었는지 확인하지 못했습니다',
     UPDATED: '포스트가 수정되었습니다',
     UPDATE_FAILED: '포스트 수정에 실패했습니다',
     SCHEDULED: '발행을 예약했습니다',
@@ -78,6 +81,8 @@ export const EDITOR_TOAST = {
     RELOADED: '최신 내용을 불러왔습니다. 지금까지의 입력은 이 브라우저에 백업해 두었습니다',
     RELOAD_FAILED: '최신 내용을 불러오지 못했습니다',
     RESTORED: '백업한 입력을 복원했습니다',
+    BACKUP_COPIED: '백업한 제목과 본문을 클립보드에 복사했습니다',
+    BACKUP_COPY_FAILED: '백업을 클립보드에 복사하지 못했습니다',
     NOTHING_TO_SAVE: '이미 모두 저장되어 있습니다',
     EMPTY_DRAFT: '제목이나 본문을 입력하면 저장할 수 있습니다',
     INVALID_DRAFT: '입력 길이를 줄여야 저장할 수 있습니다',

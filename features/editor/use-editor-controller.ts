@@ -22,7 +22,7 @@ import {
 } from '@features/editor/editor.constant'
 import type {
     ConflictIntent,
-    EditorBackup,
+    EditorBackupOffer,
     EditorDraftProblem,
     EditorHandoff,
     EditorMode,
@@ -59,9 +59,14 @@ type UseEditorControllerProps = {
 }
 
 const DRAFT_LIMITED_FIELDS = ['title', 'description', 'categoryId', 'tagIds'] as const
+const UNCONFIRMED_CREATE_CODES: ReadonlySet<ApiFailureCode> = new Set(['NETWORK', 'INTERNAL_ERROR'])
+const MAX_TIMEOUT_MS = 2_147_483_647
 const WRITE_TAB_FIELDS: ReadonlySet<string> = new Set(['title', 'description'])
 
 const isDraftProblem = (problem: EditorProblem | null) => problem?.kind === 'invalid' || problem?.kind === 'incomplete'
+
+const isPinnedProblem = (problem: EditorProblem | null) =>
+    problem?.kind === 'conflict' || problem?.kind === 'unconfirmed' || (problem?.kind === 'error' && problem.intent === 'reload')
 
 const isRequiredField = (field: PropertyKey): field is EditorRequiredField => Object.hasOwn(EDITOR_REQUIRED_FIELD_LABEL, field)
 
@@ -108,6 +113,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
     const lastSavedAtRef = useRef<string | null>(handoff?.lastSavedAt ?? null)
     const activeTabRef = useRef<EditorTab>(handoff?.activeTab ?? 'write')
     const scheduleRef = useRef<ScheduleInput>(initialSchedule)
+    const backupOfferBaseValuesRef = useRef<EditorFormValues | null>(null)
 
     const [saved, setSaved] = useState(initialSnapshot.saved)
     const [operation, setOperation] = useState<EditorOperation | null>(null)
@@ -116,7 +122,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
     const [lastSavedAt, setLastSavedAt] = useState(handoff?.lastSavedAt ?? null)
     const [problem, setProblem] = useState<EditorProblem | null>(null)
     const [isDraftStale, setIsDraftStale] = useState(initialSnapshot.isDraftStale)
-    const [backupOffer, setBackupOffer] = useState<EditorBackup | null>(null)
+    const [backupOffer, setBackupOffer] = useState<EditorBackupOffer | null>(null)
     const [activeTab, setActiveTabState] = useState<EditorTab>(handoff?.activeTab ?? 'write')
     const [schedule, setScheduleState] = useState(initialSchedule)
     const [scheduleError, setScheduleError] = useState<string | null>(null)
@@ -151,6 +157,15 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
     const updateSaved = (patch: Partial<EditorSavedState>) => {
         savedRef.current = { ...savedRef.current, ...patch }
         setSaved(savedRef.current)
+    }
+
+    const settleElapsedSchedule = () => {
+        const { status, publishedAt } = savedRef.current
+        if (status !== 'scheduled' || publishedAt === null || Date.parse(publishedAt) > Date.now()) return
+
+        updateSaved({ status: 'published' })
+        scheduleRef.current = createInitialSchedule(savedRef.current)
+        setScheduleState(scheduleRef.current)
     }
 
     const clearAutosaveTimers = () => {
@@ -232,6 +247,13 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
         setProblem({ kind: 'conflict', intent })
     }
 
+    const holdUnconfirmedCreate = () => {
+        isBlockedRef.current = true
+        clearAutosaveTimers()
+        writeBackupNow()
+        setProblem({ kind: 'unconfirmed' })
+    }
+
     const failSave = (code: ApiFailureCode): SaveOutcome => {
         if (code === 'BLOG_POST_CONFLICT') {
             blockForConflict('save')
@@ -253,6 +275,10 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
 
         if (postId === null) {
             const result = await runEditorAction(() => createPostAction({ ...values }))
+            if (!result.ok && UNCONFIRMED_CREATE_CODES.has(result.code)) {
+                holdUnconfirmedCreate()
+                return { status: 'unconfirmed' }
+            }
             if (!result.ok) return failSave(result.code)
 
             const savedAt = new Date().toISOString()
@@ -343,6 +369,10 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
 
     const handleValuesChange = () => {
         const values = form.getValues()
+        if (backupOfferBaseValuesRef.current && !isSameEditorValues(values, backupOfferBaseValuesRef.current)) {
+            backupOfferBaseValuesRef.current = null
+            setBackupOffer((current) => current && { ...current, isInputStarted: true })
+        }
         const isChanged = !isSameEditorValues(values, lastSavedValuesRef.current)
         setIsDirty(isChanged)
         writeHandoff()
@@ -396,6 +426,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
 
             if (outcome.status === 'saved') toast.success(isCreate ? EDITOR_TOAST.CREATED : EDITOR_TOAST.UPDATED)
             if (outcome.status === 'skipped') toast(EDITOR_TOAST.NOTHING_TO_SAVE)
+            if (outcome.status === 'unconfirmed') toast.error(EDITOR_TOAST.CREATE_UNCONFIRMED)
             if (outcome.status === 'invalid' && outcome.problem.kind === 'invalid') toast.error(EDITOR_TOAST.INVALID_DRAFT)
             if (outcome.status === 'invalid' && outcome.problem.kind === 'incomplete') {
                 const description = outcome.problem.fields.map((field) => EDITOR_REQUIRED_FIELD_LABEL[field]).join(', ')
@@ -415,6 +446,11 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
         if (!result.ok) {
             if (result.code === 'BLOG_POST_CONFLICT') {
                 blockForConflict('publish')
+                return false
+            }
+            if (isCreate && UNCONFIRMED_CREATE_CODES.has(result.code)) {
+                holdUnconfirmedCreate()
+                toast.error(EDITOR_TOAST.CREATE_UNCONFIRMED)
                 return false
             }
 
@@ -441,6 +477,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
             window.history.replaceState(null, '', EDITOR_PATH.EDIT(postId))
         }
         markSaved(values, savedAt)
+        publicValuesRef.current = values
         isBlockedRef.current = false
         setProblem(null)
         setIsDraftStale(false)
@@ -458,6 +495,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
     }
 
     const publish = async (isForced: boolean) => {
+        settleElapsedSchedule()
         const { status } = savedRef.current
         const currentSchedule = scheduleRef.current
         const isScheduling = status !== 'published' && currentSchedule.mode === 'schedule'
@@ -498,6 +536,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
 
     const unpublish = async (isForced: boolean) =>
         runExclusive('unpublish', async () => {
+            settleElapsedSchedule()
             const values = form.getValues()
             const { postId, revision, status, publishedAt } = savedRef.current
             if (postId === null) return false
@@ -535,6 +574,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
                 updatedAt: savedAt,
             })
             markSaved(values, savedAt)
+            publicValuesRef.current = values
             isBlockedRef.current = false
             setProblem(null)
             setIsDraftStale(false)
@@ -558,13 +598,18 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
             }
 
             const latest = await loadLatestSnapshot(postId)
-            if (latest) applySnapshot(latest)
             if (!latest) {
                 updateSaved({ revision: result.data.revision, hasDraft: false, draftSavedAt: null })
                 setIsDraftStale(false)
-                if (publicValuesRef.current) resetValues(publicValuesRef.current)
+                isBlockedRef.current = true
+                clearAutosaveTimers()
+                writeBackupNow()
+                setProblem({ kind: 'error', intent: 'reload', code: 'NETWORK', isExplicit: true })
+                toast.error(EDITOR_TOAST.RELOAD_FAILED)
+                return true
             }
 
+            applySnapshot(latest)
             EDITOR_BACKUP_STORAGE.remove(postId)
             isBlockedRef.current = false
             setProblem(null)
@@ -580,6 +625,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
             writeBackupNow()
             const latest = await loadLatestSnapshot(postId)
             if (!latest) {
+                setProblem((current) => current ?? { kind: 'error', intent: 'reload', code: 'NETWORK', isExplicit: true })
                 toast.error(EDITOR_TOAST.RELOAD_FAILED)
                 return false
             }
@@ -628,19 +674,42 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
         void retryByIntent[problem.intent]()
     }
 
-    const dismissProblem = () => setProblem((current) => (current?.kind === 'conflict' ? current : null))
+    const dismissProblem = () => setProblem((current) => (isPinnedProblem(current) ? current : null))
+
+    const retryUnconfirmedCreate = () => {
+        if (problem?.kind !== 'unconfirmed') return
+
+        isBlockedRef.current = false
+        setProblem(null)
+        void requestSaveNow()
+    }
 
     const restoreBackup = () => {
-        if (!backupOffer) return
+        if (!backupOffer || backupOffer.isInputStarted) return
 
+        backupOfferBaseValuesRef.current = null
         form.reset(backupOffer.values, { keepDefaultValues: true, keepFieldsRef: true })
         setBackupOffer(null)
         handleValuesChange()
         toast.success(EDITOR_TOAST.RESTORED)
     }
 
+    const copyBackup = async () => {
+        if (!backupOffer) return
+
+        try {
+            await navigator.clipboard.writeText(`${backupOffer.values.title}\n\n${backupOffer.values.description}`)
+            toast.success(EDITOR_TOAST.BACKUP_COPIED)
+        } catch {
+            toast.error(EDITOR_TOAST.BACKUP_COPY_FAILED)
+        }
+    }
+
     const dismissBackup = () => {
-        EDITOR_BACKUP_STORAGE.remove(savedRef.current.postId)
+        if (!backupOffer) return
+
+        backupOfferBaseValuesRef.current = null
+        if (EDITOR_BACKUP_STORAGE.read(backupOffer.postId)?.savedAt === backupOffer.savedAt) EDITOR_BACKUP_STORAGE.remove(backupOffer.postId)
         setBackupOffer(null)
     }
 
@@ -665,7 +734,8 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
         if (serverSavedAt && Date.parse(backup.savedAt) <= Date.parse(serverSavedAt)) return
         if (initialSnapshot.saved.postId === null && !hasEditorContent(backup.values)) return
 
-        setBackupOffer(backup)
+        backupOfferBaseValuesRef.current = form.getValues()
+        setBackupOffer({ ...backup, postId: initialSnapshot.saved.postId, isInputStarted: false })
     }, [form, initialSnapshot])
 
     useEffect(() => {
@@ -673,13 +743,34 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
         if (handoff) handleValuesChange()
 
         return () => {
-            if (backupTimerRef.current) writeBackupNow()
+            const hasUnsavedInput = backupTimerRef.current !== null || debounceTimerRef.current !== null || maxIntervalTimerRef.current !== null
+            if (hasUnsavedInput) {
+                writeHandoff()
+                writeBackupNow()
+            }
             clearTimer(debounceTimerRef)
             clearTimer(maxIntervalTimerRef)
             clearTimer(retryTimerRef)
-            if (mode === 'create') EDITOR_HANDOFF_STORE.clear(savedRef.current.postId)
         }
     }, [mode, initialSnapshot, handoff])
+
+    useEffect(() => {
+        if (saved.status !== 'scheduled' || saved.publishedAt === null) return
+
+        const publishAt = Date.parse(saved.publishedAt)
+        const timerRef: TimerRef = { current: null }
+        const waitForPublishAt = () => {
+            const remainingMs = publishAt - Date.now()
+            if (remainingMs <= 0) {
+                settleElapsedSchedule()
+                return
+            }
+            timerRef.current = setTimeout(waitForPublishAt, Math.min(remainingMs, MAX_TIMEOUT_MS))
+        }
+
+        waitForPublishAt()
+        return () => clearTimer(timerRef)
+    }, [saved.status, saved.publishedAt])
 
     useEffect(() => {
         const handleVisibilityChange = () => {
@@ -722,8 +813,10 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
         overwriteConflict,
         retryProblem,
         dismissProblem,
+        retryUnconfirmedCreate,
         keepStaleDraft: () => setIsDraftStale(false),
         restoreBackup,
+        copyBackup: () => void copyBackup(),
         dismissBackup,
         markDeleted,
     }

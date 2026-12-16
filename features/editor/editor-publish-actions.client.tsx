@@ -26,7 +26,7 @@ export const EditorPublishActions: FC = () => {
                         </Button>
                     }
                     title='예약 취소'
-                    description='예약을 취소하고 초안으로 돌립니다. 지금 편집기의 내용이 초안으로 저장되고, 다시 발행할 때까지 독자에게 보이지 않습니다.'
+                    description='예약을 취소하고 초안으로 돌립니다. 지금 편집기의 내용이 초안으로 저장되고, 다시 발행할 때까지 독자에게 보이지 않습니다. 예약 시각이 이미 지났다면 독자에게 공개된 글을 내리게 됩니다.'
                     confirmLabel='예약 취소'
                     onConfirm={requestUnpublish}
                 />
