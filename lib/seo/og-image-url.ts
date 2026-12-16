@@ -1,4 +1,5 @@
 import { SITE_URL } from '@lib/constants'
+import { SITE_OG_VERSION } from '@lib/seo/seo.constant'
 
 type OgImageSize = { width: number; height: number }
 
@@ -29,7 +30,7 @@ const createArticleOgVersion = ({ updatedAt, publishedAt }: ArticleOgImageSource
     return Math.floor(changedAt / MS_PER_SECOND).toString(OG_VERSION_RADIX)
 }
 
-export const buildSiteOgUrl = () => `${SITE_URL}/og/site`
+export const buildSiteOgUrl = () => `${SITE_URL}/og/site?v=${SITE_OG_VERSION}`
 
 export const buildArticleOgUrl = (post: ArticleOgImageSource, variant: OgImageVariant) =>
     `${SITE_URL}/og/article/${post.postId}/${variant}?v=${createArticleOgVersion(post)}`

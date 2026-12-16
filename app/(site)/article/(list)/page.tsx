@@ -1,10 +1,27 @@
-import type { Metadata } from 'next'
-import { ARTICLE_LIST_PAGE_BAR } from '@widgets/article-list/article-list-page.constant'
+import { buildArticleListHref } from '@features/article-list/build-article-list-href'
+import { buildArticleListMetadata } from '@lib/seo/article-list-metadata'
+import { buildArticleListJsonLd } from '@lib/seo/json-ld/article-list-json-ld'
+import { JsonLdScript } from '@lib/seo/json-ld-script'
 import { ArticleListView } from '@widgets/article-list/article-list-view'
 import { loadArticleList } from '@widgets/article-list/load-article-list'
 
-export const metadata: Metadata = { title: ARTICLE_LIST_PAGE_BAR.TITLE }
+const toArticleListSeoSource = (list: Awaited<ReturnType<typeof loadArticleList>>) => ({
+    ...list,
+    canonicalPath: buildArticleListHref({ ...list.query, status: undefined }),
+})
 
-const ArticleListPage = async ({ searchParams }: PageProps<'/article'>) => <ArticleListView list={await loadArticleList(await searchParams)} />
+export const generateMetadata = async ({ searchParams }: PageProps<'/article'>) =>
+    buildArticleListMetadata(toArticleListSeoSource(await loadArticleList(await searchParams)))
+
+const ArticleListPage = async ({ searchParams }: PageProps<'/article'>) => {
+    const list = await loadArticleList(await searchParams)
+
+    return (
+        <>
+            <JsonLdScript graph={buildArticleListJsonLd(toArticleListSeoSource(list))} />
+            <ArticleListView list={list} />
+        </>
+    )
+}
 
 export default ArticleListPage

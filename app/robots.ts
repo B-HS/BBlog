@@ -1,12 +1,9 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
+import { toAbsoluteUrl } from '@lib/seo/json-ld/site-json-ld'
 
-export default () => {
-    const siteUrl = process.env.SITE_URL || 'https://blog.gumyo.net'
-    return {
-        rules: {
-            userAgent: '*',
-            allow: '/',
-        },
-        sitemap: `${siteUrl}/sitemap.xml`,
-    } satisfies MetadataRoute.Robots
-}
+const robots = (): MetadataRoute.Robots => ({
+    rules: { userAgent: '*', allow: '/', disallow: '/api/' },
+    sitemap: toAbsoluteUrl('/sitemap.xml'),
+})
+
+export default robots

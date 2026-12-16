@@ -3,6 +3,9 @@ import { getCommentList } from '@entities/comment'
 import { getPostDetail } from '@entities/post'
 import { parsePostId } from '@features/post-detail/parse-post-id'
 import { SiteMain } from '@lib/layout/site-main'
+import { buildArticleMetadata } from '@lib/seo/article-metadata'
+import { buildArticleJsonLd } from '@lib/seo/json-ld/article-json-ld'
+import { JsonLdScript } from '@lib/seo/json-ld-script'
 import { PostDetailView } from '@widgets/post-detail/post-detail'
 import { POST_DETAIL_PAGE_ID } from '@widgets/post-detail/post-detail-layout.constant'
 
@@ -22,7 +25,7 @@ const loadPostDetail = async (params: PageProps<'/article/[id]'>['params']) => {
 export const generateMetadata = async ({ params }: PageProps<'/article/[id]'>) => {
     const { detail } = await loadPostDetail(params)
 
-    return { title: detail.post.title }
+    return buildArticleMetadata(detail)
 }
 
 const ArticleDetailPage = async ({ params }: PageProps<'/article/[id]'>) => {
@@ -30,6 +33,7 @@ const ArticleDetailPage = async ({ params }: PageProps<'/article/[id]'>) => {
 
     return (
         <SiteMain data-page={POST_DETAIL_PAGE_ID}>
+            <JsonLdScript graph={buildArticleJsonLd({ detail, comments })} />
             <PostDetailView detail={detail} comments={comments} />
         </SiteMain>
     )
