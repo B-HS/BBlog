@@ -90,7 +90,7 @@ export const postUpdateSchema = z.object({
     title: postTitleSchema.min(1).optional(),
     description: postDescriptionSchema.min(1).optional(),
     categoryId: positiveIntSchema.optional(),
-    tagIds: z.array(positiveIntSchema).optional(),
+    tagIds: postTagIdsSchema.optional(),
     isPublished: z.boolean().optional(),
     isHide: z.boolean().optional(),
     isNotice: z.boolean().optional(),

@@ -81,6 +81,7 @@ export const EDITOR_TOAST = {
     NOTHING_TO_SAVE: '이미 모두 저장되어 있습니다',
     EMPTY_DRAFT: '제목이나 본문을 입력하면 저장할 수 있습니다',
     INVALID_DRAFT: '입력 길이를 줄여야 저장할 수 있습니다',
+    INCOMPLETE_SCHEDULED: '예약 글은 비어 있는 항목을 채워야 저장할 수 있습니다',
     DELETED: '포스트가 삭제되었습니다',
     DELETE_FAILED: '포스트 삭제에 실패했습니다',
     IMAGE_INSERTED: '이미지가 업로드되었습니다',
@@ -97,3 +98,5 @@ export const EDITOR_TOAST = {
     TAG_CREATED: '태그를 추가했습니다',
     TAG_CREATE_FAILED: '태그를 추가하지 못했습니다',
 } as const
+
+export const EDITOR_REQUIRED_FIELD_LABEL = { title: '제목', description: '본문', categoryId: '카테고리' } as const

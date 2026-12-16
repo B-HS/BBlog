@@ -9,9 +9,13 @@ import { commentCreateSchema, commentListQuerySchema, commentUpdateSchema } from
 import { getMockNow, truncateToSecond } from '../state/mock-clock'
 import { getMockData, updateMockData } from '../state/mock-store'
 
-const findOwnComment = (commentId: number, userId: string) => {
-    const comment = getMockData().comments.find((item) => item.commentId === commentId)
+const findOwnComment = (commentId: number, userId: string, isAdmin: boolean) => {
+    const data = getMockData()
+    const comment = data.comments.find((item) => item.commentId === commentId)
     if (!comment || comment.userId !== userId) throw createMockApiError('BLOG_COMMENT_NOT_FOUND')
+
+    const post = data.posts.find((item) => item.postId === comment.postId)
+    if (!isAdmin && (!post || !isPublicPost(post, getMockNow()))) throw createMockApiError('BLOG_COMMENT_NOT_FOUND')
 
     return comment
 }
@@ -71,7 +75,7 @@ const updateComment = async ({ viewer, params, request }: MockRouteContext) => {
     const user = requireSessionUser(viewer)
     const commentId = parseCommentId(params.id)
     const input = parseInput(commentUpdateSchema, await readJsonBody(request))
-    findOwnComment(commentId, user.id)
+    findOwnComment(commentId, user.id, isAdminViewer(viewer))
     const updatedAt = truncateToSecond(getMockNow()).toISOString()
 
     updateMockData((current) => ({
@@ -89,7 +93,7 @@ const updateComment = async ({ viewer, params, request }: MockRouteContext) => {
 const deleteComment = ({ viewer, params }: MockRouteContext) => {
     const user = requireSessionUser(viewer)
     const commentId = parseCommentId(params.id)
-    findOwnComment(commentId, user.id)
+    findOwnComment(commentId, user.id, isAdminViewer(viewer))
     updateMockData((current) => ({ ...current, comments: current.comments.filter((comment) => comment.commentId !== commentId) }))
 
     return successResult({ success: true })

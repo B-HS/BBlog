@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-export const MOCK_API_PORT = 4100
+export const MOCK_API_PORT = Number(process.env.MOCK_API_PORT ?? 4100)
 export const MOCK_API_ORIGIN = `http://localhost:${MOCK_API_PORT}`
 export const MOCK_APP_ORIGIN = process.env.MOCK_APP_ORIGIN ?? 'http://localhost:3000'
 

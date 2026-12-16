@@ -185,8 +185,10 @@ export const savePostDraft = (data: MockData, postId: number, input: z.infer<typ
     const draft = findPostDraft(data, postId)
     const { revision: _revision, force: _force, ...content } = input
     assertRevisionMatches(post, draft, input)
+    const status = derivePostStatus(post, now)
+    if (status === 'scheduled') assertPublishable(content)
     const prepared = prepareContent(data, content)
-    const target: 'draft' | 'post' = derivePostStatus(post, now) === 'published' ? 'draft' : 'post'
+    const target: 'draft' | 'post' = status === 'published' ? 'draft' : 'post'
     const written = target === 'draft' ? writePostDraft(data, post, draft, prepared, now) : overwritePost(data, post, prepared, { updatedAt: now })
 
     return { data: written.data, result: { postId, target, revision: written.revision, savedAt: now.toISOString() } }

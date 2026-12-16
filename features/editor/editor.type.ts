@@ -4,7 +4,7 @@ import type { ImageAsset } from '@entities/image.schema'
 import type { PostStatus, PostTagRef } from '@entities/post.schema'
 import type { TagItem } from '@entities/tag.schema'
 import type { ApiFailureCode } from '@lib/api/api-response.schema'
-import type { EDITOR_TABS, PUBLISH_MODES } from '@features/editor/editor.constant'
+import type { EDITOR_REQUIRED_FIELD_LABEL, EDITOR_TABS, PUBLISH_MODES } from '@features/editor/editor.constant'
 import type { EditorFormValues } from '@features/editor/editor-form.schema'
 
 export type EditorTab = (typeof EDITOR_TABS)[number]
@@ -21,13 +21,21 @@ export type EditorOperation = 'save' | 'publish' | 'unpublish' | 'discard' | 're
 
 export type ConflictIntent = Extract<EditorOperation, 'save' | 'publish' | 'unpublish'>
 
+export type EditorRequiredField = keyof typeof EDITOR_REQUIRED_FIELD_LABEL
+
+export type EditorDraftProblem = { kind: 'invalid' } | { kind: 'incomplete'; fields: readonly EditorRequiredField[] }
+
 export type EditorProblem =
     | { kind: 'error'; intent: EditorOperation; code: ApiFailureCode; isExplicit: boolean }
     | { kind: 'conflict'; intent: ConflictIntent }
-    | { kind: 'invalid' }
+    | EditorDraftProblem
 
 export type SaveOutcome =
-    { status: 'saved' } | { status: 'skipped' } | { status: 'invalid' } | { status: 'conflict' } | { status: 'failed'; code: ApiFailureCode }
+    | { status: 'saved' }
+    | { status: 'skipped' }
+    | { status: 'invalid'; problem: EditorDraftProblem }
+    | { status: 'conflict' }
+    | { status: 'failed'; code: ApiFailureCode }
 
 export type EditorSavedState = {
     postId: number | null

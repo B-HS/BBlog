@@ -15,6 +15,7 @@ import {
     AUTOSAVE_RETRY_MS,
     BACKUP_DEBOUNCE_MS,
     EDITOR_PATH,
+    EDITOR_REQUIRED_FIELD_LABEL,
     EDITOR_TOAST,
     KST_LABEL,
     NEW_POST_REVISION,
@@ -22,10 +23,12 @@ import {
 import type {
     ConflictIntent,
     EditorBackup,
+    EditorDraftProblem,
     EditorHandoff,
     EditorMode,
     EditorOperation,
     EditorProblem,
+    EditorRequiredField,
     EditorSavedState,
     EditorSnapshot,
     EditorTab,
@@ -34,7 +37,7 @@ import type {
 } from '@features/editor/editor.type'
 import { EDITOR_BACKUP_STORAGE } from '@features/editor/editor-backup-storage'
 import { EDITOR_DRAFT_SCHEMA } from '@features/editor/editor-draft.schema'
-import type { EditorFormValues } from '@features/editor/editor-form.schema'
+import { EDITOR_FORM_SCHEMA, type EditorFormValues } from '@features/editor/editor-form.schema'
 import { EDITOR_HANDOFF_STORE } from '@features/editor/editor-handoff-store'
 import { hasEditorContent } from '@features/editor/has-editor-content'
 import { isSameEditorValues } from '@features/editor/is-same-editor-values'
@@ -55,8 +58,12 @@ type UseEditorControllerProps = {
     handoff: EditorHandoff | null
 }
 
-const DRAFT_LIMITED_FIELDS = ['title', 'description', 'tagIds'] as const
+const DRAFT_LIMITED_FIELDS = ['title', 'description', 'categoryId', 'tagIds'] as const
 const WRITE_TAB_FIELDS: ReadonlySet<string> = new Set(['title', 'description'])
+
+const isDraftProblem = (problem: EditorProblem | null) => problem?.kind === 'invalid' || problem?.kind === 'incomplete'
+
+const isRequiredField = (field: PropertyKey): field is EditorRequiredField => Object.hasOwn(EDITOR_REQUIRED_FIELD_LABEL, field)
 
 const clearTimer = (timerRef: TimerRef) => {
     if (timerRef.current) clearTimeout(timerRef.current)
@@ -191,27 +198,32 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
         resetValues(snapshot.values)
     }
 
-    const reportDraftErrors = (values: EditorFormValues) => {
-        const parsed = EDITOR_DRAFT_SCHEMA.safeParse(values)
+    const isStrictDraft = () => savedRef.current.status === 'scheduled'
+
+    const reportDraftErrors = (values: EditorFormValues, isStrict: boolean): EditorDraftProblem | null => {
+        const parsed = (isStrict ? EDITOR_FORM_SCHEMA : EDITOR_DRAFT_SCHEMA).safeParse(values)
 
         if (parsed.success) {
-            if (!hasInvalidDraftRef.current) return true
+            if (!hasInvalidDraftRef.current) return null
             hasInvalidDraftRef.current = false
             form.clearErrors([...DRAFT_LIMITED_FIELDS])
-            setProblem((current) => (current?.kind === 'invalid' ? null : current))
-            return true
+            setProblem((current) => (isDraftProblem(current) ? null : current))
+            return null
         }
 
         hasInvalidDraftRef.current = true
+        form.clearErrors([...DRAFT_LIMITED_FIELDS])
         parsed.error.issues.forEach((issue) => {
             const field = DRAFT_LIMITED_FIELDS.find((name) => name === issue.path[0])
             if (field) form.setError(field, { message: issue.message })
         })
-        return false
+        if (!EDITOR_DRAFT_SCHEMA.safeParse(values).success) return { kind: 'invalid' }
+
+        return { kind: 'incomplete', fields: [...new Set(parsed.error.issues.flatMap((issue) => issue.path.slice(0, 1).filter(isRequiredField)))] }
     }
 
     const clearSaveProblem = () =>
-        setProblem((current) => (current?.kind === 'invalid' || (current?.kind === 'error' && current.intent === 'save') ? null : current))
+        setProblem((current) => (isDraftProblem(current) || (current?.kind === 'error' && current.intent === 'save') ? null : current))
 
     const blockForConflict = (intent: ConflictIntent) => {
         isBlockedRef.current = true
@@ -231,9 +243,10 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
     }
 
     const saveOnce = async (values: EditorFormValues, isForced: boolean): Promise<SaveOutcome> => {
-        if (!reportDraftErrors(values)) {
-            setProblem({ kind: 'invalid' })
-            return { status: 'invalid' }
+        const draftProblem = reportDraftErrors(values, isStrictDraft())
+        if (draftProblem) {
+            setProblem(draftProblem)
+            return { status: 'invalid', problem: draftProblem }
         }
 
         const { postId, revision } = savedRef.current
@@ -333,7 +346,10 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
         const isChanged = !isSameEditorValues(values, lastSavedValuesRef.current)
         setIsDirty(isChanged)
         writeHandoff()
-        if (hasInvalidDraftRef.current) reportDraftErrors(values)
+        if (hasInvalidDraftRef.current) {
+            const draftProblem = reportDraftErrors(values, isStrictDraft())
+            if (draftProblem) setProblem((current) => (isDraftProblem(current) ? draftProblem : current))
+        }
 
         if (!isChanged) {
             clearTimer(debounceTimerRef)
@@ -380,10 +396,12 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
 
             if (outcome.status === 'saved') toast.success(isCreate ? EDITOR_TOAST.CREATED : EDITOR_TOAST.UPDATED)
             if (outcome.status === 'skipped') toast(EDITOR_TOAST.NOTHING_TO_SAVE)
-            if (outcome.status === 'invalid') {
-                toast.error(EDITOR_TOAST.INVALID_DRAFT)
-                focusTabWithError(Object.keys(form.formState.errors))
+            if (outcome.status === 'invalid' && outcome.problem.kind === 'invalid') toast.error(EDITOR_TOAST.INVALID_DRAFT)
+            if (outcome.status === 'invalid' && outcome.problem.kind === 'incomplete') {
+                const description = outcome.problem.fields.map((field) => EDITOR_REQUIRED_FIELD_LABEL[field]).join(', ')
+                toast.error(EDITOR_TOAST.INCOMPLETE_SCHEDULED, { description })
             }
+            if (outcome.status === 'invalid') focusTabWithError(Object.keys(form.formState.errors))
             if (outcome.status === 'failed') {
                 setProblem({ kind: 'error', intent: 'save', code: outcome.code, isExplicit: true })
                 toast.error(isCreate ? EDITOR_TOAST.CREATE_FAILED : EDITOR_TOAST.UPDATE_FAILED)
@@ -483,7 +501,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
             const values = form.getValues()
             const { postId, revision, status, publishedAt } = savedRef.current
             if (postId === null) return false
-            if (!reportDraftErrors(values)) {
+            if (reportDraftErrors(values, false)) {
                 toast.error(EDITOR_TOAST.INVALID_DRAFT)
                 focusTabWithError(Object.keys(form.formState.errors))
                 return false

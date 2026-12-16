@@ -32,7 +32,7 @@ export const isPublicPost = (post: PostPublishState & Pick<MockPost, 'isHide'>, 
 export const matchesPostListStatus = (post: MockPost, status: PostListStatus, drafts: readonly MockPostDraft[], now: Date) => {
     if (status === 'all') return true
     if (status === 'published') return isPublicPost(post, now)
-    if (status === 'scheduled') return post.isPublished && !post.isHide && post.publishedAt !== null && post.publishedAt.getTime() > now.getTime()
+    if (status === 'scheduled') return !post.isHide && derivePostStatus(post, now) === 'scheduled'
     if (status === 'draft') return !post.isPublished
     if (status === 'hidden') return post.isPublished && post.isHide
 

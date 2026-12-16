@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getCategoryList } from '@entities/category'
 import { getPostEditorState } from '@entities/post-admin'
-import { getTagList } from '@entities/tag'
+import { getAdminTagList } from '@entities/tag'
 import { parsePostId } from '@features/post-detail/parse-post-id'
 import { ApiError } from '@lib/api/api-error'
 import { HTTP_STATUS } from '@lib/api/http-status.constant'
@@ -30,7 +30,7 @@ const PostPreviewPage = async ({ params }: PageProps<'/preview/[id]'>) => {
     const postId = parsePostId((await params).id)
     if (postId === null) notFound()
 
-    const [editor, categories, tags] = await Promise.all([loadEditorState(postId), getCategoryList(), getTagList()])
+    const [editor, categories, tags] = await Promise.all([loadEditorState(postId), getCategoryList(), getAdminTagList()])
     if (!editor) notFound()
 
     return (

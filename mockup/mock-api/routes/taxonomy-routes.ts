@@ -1,4 +1,4 @@
-import { requireAdminUser } from '../auth/mock-session'
+import { isAdminViewer, requireAdminUser } from '../auth/mock-session'
 import { rootBody } from '../contract/contract-target'
 import { isPublicPost } from '../domain/post-status'
 import { successResult } from '../http/mock-result'
@@ -23,9 +23,12 @@ const listCategories = () => {
     return successResult({ categories })
 }
 
-const listTags = () => {
+const listTags = ({ viewer }: MockRouteContext) => {
     const publicPosts = listPublicPosts()
-    const tags = getMockData().tags.map((tag) => ({ ...tag, postCount: publicPosts.filter((post) => post.tagIds.includes(tag.tagId)).length }))
+    const isAdmin = isAdminViewer(viewer)
+    const tags = getMockData()
+        .tags.map((tag) => ({ ...tag, postCount: publicPosts.filter((post) => post.tagIds.includes(tag.tagId)).length }))
+        .filter((tag) => isAdmin || tag.postCount > 0)
 
     return successResult({ tags })
 }

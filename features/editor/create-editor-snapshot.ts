@@ -26,6 +26,7 @@ const EMPTY_SNAPSHOT: EditorSnapshot = {
 /**
  * Turns the admin editor response into the editor's starting state.
  * A published post opens its working copy when one exists; drafts and scheduled posts open the post row itself.
+ * A stale working copy takes notice · hide · comment settings from the public post, so publishing it cannot undo them.
  * @param response - `GET /api/blog/admin/posts/:id` data, or `null` for a new post
  */
 export const createEditorSnapshot = (response: PostEditorResponse | null): EditorSnapshot => {
@@ -47,9 +48,9 @@ export const createEditorSnapshot = (response: PostEditorResponse | null): Edito
               description: draft.description,
               categoryId: draft.categoryId,
               tagIds: draft.tagIds,
-              isNotice: draft.isNotice,
-              isHide: draft.isHide,
-              isComment: draft.isComment,
+              isNotice: draft.isStale ? post.isNotice : draft.isNotice,
+              isHide: draft.isStale ? post.isHide : draft.isHide,
+              isComment: draft.isStale ? post.isComment : draft.isComment,
           }
         : null
 

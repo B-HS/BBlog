@@ -32,6 +32,9 @@ const FUTURE_DAY_MS = 24 * 60 * 60 * 1000
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000
 const MAX_FAIL_PRINT = 40
 const UPLOAD_FIXTURE = 'seyanaprofile.png'
+const THUMBNAIL_CACHE_CONTROL = 'public, max-age=3600'
+const SMOKE_TAG = 'smoke'
+const TAG_IDS_OVER_LIMIT = 51
 
 const { values } = parseArgs({ options: { api: { type: 'string' } }, strict: true })
 const api = z.url().default(MOCK_API_ORIGIN).parse(values.api)
@@ -54,6 +57,7 @@ const draftSaveSchema = z.object({ data: z.object({ target: z.enum(['post', 'dra
 const discardSchema = z.object({ data: z.object({ discarded: z.boolean(), revision: z.string() }) })
 const editorSchema = z.object({ data: z.object({ draft: z.object({ isStale: z.boolean() }).nullable(), revision: z.string() }) })
 const errorCodeSchema = z.object({ error: z.object({ code: z.string() }) })
+const tagNamesSchema = z.object({ data: z.object({ tags: z.array(z.object({ tag: z.string(), postCount: z.number() })) }) })
 
 const readJson = (text: string): unknown => {
     if (!text) return undefined
@@ -172,7 +176,10 @@ await run({ label: 'detail non-numeric', path: '/api/blog/posts/abc', expectStat
 await run({
     label: 'thumbnail public',
     path: `/api/blog/posts/${MOCK_POST_ID.LONG}/thumbnail`,
-    expect: (response) => expectThat('image/png 아님', response.headers.get('content-type') === 'image/png'),
+    expect: (response) => [
+        ...expectThat('image/png 아님', response.headers.get('content-type') === 'image/png'),
+        ...expectThat('캐시 헤더가 public, max-age=3600 아님', response.headers.get('cache-control') === THUMBNAIL_CACHE_CONTROL),
+    ],
 })
 await run({ label: 'thumbnail scheduled', path: `/api/blog/posts/${MOCK_POST_ID.SCHEDULED}/thumbnail`, expectStatus: 404 })
 
@@ -298,6 +305,32 @@ const scheduled = pick(
     }),
     'schedule',
 )
+await run({
+    label: 'scheduled draft conflict first',
+    method: 'PUT',
+    path: `${postPath}/draft`,
+    viewer: 'admin',
+    body: { ...content, description: '', revision: 'stale' },
+    expectStatus: 409,
+    expect: expectErrorCode('BLOG_POST_CONFLICT'),
+})
+await run({
+    label: 'scheduled draft strict',
+    method: 'PUT',
+    path: `${postPath}/draft`,
+    viewer: 'admin',
+    body: { ...content, description: '', revision: scheduled?.data.revision ?? '' },
+    expectStatus: 400,
+    expect: expectErrorCode('VALIDATION_ERROR'),
+})
+await run({
+    label: 'update tagIds over limit',
+    method: 'PUT',
+    path: postPath,
+    viewer: 'admin',
+    body: { tagIds: Array.from({ length: TAG_IDS_OVER_LIMIT }, (_, index) => index + 1) },
+    expectStatus: 400,
+})
 const publishedNow = pick(
     idSchema,
     await run({
@@ -451,6 +484,37 @@ await run({
     body: { comment: '고친 댓글' },
     contract: [rootBody('commentMutationApiSchema')],
 })
+await run({
+    label: 'hide comment post',
+    method: 'PATCH',
+    path: `/api/blog/admin/posts/${MOCK_POST_ID.LONG}`,
+    viewer: 'admin',
+    body: { isHide: true },
+})
+await run({
+    label: 'comment update on hidden post',
+    method: 'PATCH',
+    path: `/api/blog/comments/${commentId}`,
+    viewer: 'user',
+    body: { comment: 'x' },
+    expectStatus: 404,
+    expect: expectErrorCode('BLOG_COMMENT_NOT_FOUND'),
+})
+await run({
+    label: 'comment delete on hidden post',
+    method: 'DELETE',
+    path: `/api/blog/comments/${commentId}`,
+    viewer: 'user',
+    expectStatus: 404,
+    expect: expectErrorCode('BLOG_COMMENT_NOT_FOUND'),
+})
+await run({
+    label: 'unhide comment post',
+    method: 'PATCH',
+    path: `/api/blog/admin/posts/${MOCK_POST_ID.LONG}`,
+    viewer: 'admin',
+    body: { isHide: false },
+})
 await run({ label: 'comment update guest', method: 'PATCH', path: `/api/blog/comments/${commentId}`, body: { comment: 'x' }, expectStatus: 401 })
 await run({
     label: 'comment update not owner',
@@ -512,8 +576,26 @@ await run({
     method: 'POST',
     path: '/api/blog/tags',
     viewer: 'admin',
-    body: { tag: 'smoke' },
+    body: { tag: SMOKE_TAG },
     contract: [rootBody('tagCreateApiSchema')],
+})
+const hasSmokeTag = (json: unknown) => pick(tagNamesSchema, json, 'tag names')?.data.tags.some((tag) => tag.tag === SMOKE_TAG) ?? false
+await run({
+    label: 'tags guest hides empty',
+    path: '/api/blog/tags',
+    expect: (_response, json) => [
+        ...expectThat('글 없는 태그가 손님에게 보임', !hasSmokeTag(json)),
+        ...expectThat(
+            'postCount 0 태그가 손님에게 보임',
+            pick(tagNamesSchema, json, 'tags guest')?.data.tags.every((tag) => tag.postCount > 0) ?? false,
+        ),
+    ],
+})
+await run({
+    label: 'tags admin includes empty',
+    path: '/api/blog/tags',
+    viewer: 'admin',
+    expect: (_response, json) => expectThat('글 없는 태그가 admin 에게 안 보임', hasSmokeTag(json)),
 })
 await run({ label: 'tag create guest', method: 'POST', path: '/api/blog/tags', body: { tag: 'x' }, expectStatus: 401 })
 
