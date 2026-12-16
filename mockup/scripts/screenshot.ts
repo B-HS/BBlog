@@ -4,6 +4,8 @@ import { parseArgs } from 'node:util'
 import { chromium, type Browser, type Page } from 'playwright'
 import { z } from 'zod'
 import { MOCK_SCREEN_KEYS, MOCK_SCREENS, type MockScreenEntry } from '../lib/mock/mock-screens.constant'
+import { MOCK_VIEWERS } from '../lib/mock/variant.constant'
+import { MOCK_API_ORIGIN, MOCK_VIEWER_COOKIE } from '../mock-api/mock-api.constant'
 import { DEV_OVERLAY_HIDDEN_STYLE } from './capture.constant'
 import { formatHorizontalDouble } from './line-audit/format-horizontal-double'
 import { formatLineMismatch } from './line-audit/format-line-mismatch'
@@ -12,8 +14,11 @@ import { LINE_AUDIT_PRINT_LIMIT, LINE_AUDIT_THRESHOLD_PX, LINE_AUDIT_VIEWPORTS, 
 import type { BottomGapMeasurement, LineAuditSummary } from './line-audit/line-audit.type'
 import { readBottomGap } from './line-audit/read-bottom-gap'
 import { runLineAudit } from './line-audit/run-line-audit'
+import { ROOT_SCREEN_SCENARIOS, ROOT_SCREENS, type RootScreenEntry } from './root-screens.constant'
 
 const DEFAULT_BASE_URL = 'http://localhost:3100'
+const DEFAULT_ROOT_BASE_URL = 'http://localhost:3000'
+const SCREEN_FILES = ['mockup', 'root'] as const
 const DEFAULT_WIDTHS = [380, 1280, 2560]
 const DEFAULT_THEMES = ['dark', 'light'] as const
 const LINE_AUDIT_THEMES = ['dark'] as const
@@ -162,7 +167,9 @@ const INTERACTION_STEPS: Record<number, readonly InteractionStep[]> = {
     67: [{ name: 'page-bar-more-menu', actions: [click("[aria-label='글 관리 더보기']")], widths: COMMON }],
 }
 
-type Capture = { entry: MockScreenEntry; viewport: Viewport; isViewportShot: boolean; theme: Theme; step: InteractionStep | null }
+type ScreenEntry = MockScreenEntry | RootScreenEntry
+
+type Capture = { entry: ScreenEntry; viewport: Viewport; isViewportShot: boolean; theme: Theme; step: InteractionStep | null }
 
 type Measurement = {
     overflowX: number
@@ -253,7 +260,11 @@ const argsSchema = z.object({
                 .optional(),
         ),
     out: z.string().min(1).default(DEFAULT_OUT),
-    base: z.url().default(DEFAULT_BASE_URL),
+    base: z.url().optional(),
+    screensFile: z.enum(SCREEN_FILES).default('mockup'),
+    viewer: z.enum(MOCK_VIEWERS).optional(),
+    scenario: z.enum(ROOT_SCREEN_SCENARIOS).default('default'),
+    apiOrigin: z.url().default(MOCK_API_ORIGIN),
     concurrency: z.coerce.number().int().min(1).max(16).default(DEFAULT_CONCURRENCY),
     noShots: z.boolean().default(false),
     noSteps: z.boolean().default(false),
@@ -272,6 +283,10 @@ const { values } = parseArgs({
         'viewports': { type: 'string' },
         'out': { type: 'string' },
         'base': { type: 'string' },
+        'screens-file': { type: 'string' },
+        'viewer': { type: 'string' },
+        'scenario': { type: 'string' },
+        'api-origin': { type: 'string' },
         'concurrency': { type: 'string' },
         'no-shots': { type: 'boolean' },
         'no-steps': { type: 'boolean' },
@@ -291,17 +306,24 @@ const args = argsSchema.parse({
     lineThreshold: values['line-threshold'],
     viewportShots: values['viewport-shots'],
     maxBottomGap: values['max-bottom-gap'],
+    screensFile: values['screens-file'],
+    apiOrigin: values['api-origin'],
 })
+const isRootScreens = args.screensFile === 'root'
+const baseUrl = args.base ?? (isRootScreens ? DEFAULT_ROOT_BASE_URL : DEFAULT_BASE_URL)
+const apiOrigin = new URL(args.apiOrigin).origin
 const isViewportMode = args.viewportShots || args.viewports !== undefined
 const widths = args.widths ?? (args.auditLines ? LINE_AUDIT_WIDTHS : DEFAULT_WIDTHS)
 const themes = args.themes ?? (args.auditLines && !isViewportMode ? LINE_AUDIT_THEMES : DEFAULT_THEMES)
 const viewports: readonly Viewport[] = isViewportMode
     ? (args.viewports ?? LINE_AUDIT_VIEWPORTS).filter((viewport) => args.widths === undefined || args.widths.includes(viewport.width))
     : widths.map((width) => ({ width, height: HEIGHT_BY_WIDTH[width] ?? FALLBACK_HEIGHT }))
-const baseOrigin = new URL(args.base).origin
+const baseOrigin = new URL(baseUrl).origin
 const outDir = resolve(args.out)
 
-const selectedEntries = MOCK_SCREENS.filter(
+const screenSource: readonly ScreenEntry[] = isRootScreens ? ROOT_SCREENS.filter((entry) => entry.scenario === args.scenario) : MOCK_SCREENS
+
+const selectedEntries = screenSource.filter(
     (entry) => (args.ids === undefined || args.ids.includes(entry.id)) && (args.screens === undefined || args.screens.includes(entry.screen)),
 )
 
@@ -317,7 +339,8 @@ const toFileName = (capture: Capture) => {
 
 const buildCaptures = () =>
     selectedEntries.flatMap((entry) => {
-        const steps = args.noSteps ? [] : (INTERACTION_STEPS[entry.id] ?? [])
+        const hasSteps = !args.noSteps && (!('hasSteps' in entry) || entry.hasSteps)
+        const steps = hasSteps ? (INTERACTION_STEPS[entry.id] ?? []) : []
         const pageCaptures = viewports.flatMap((viewport) =>
             themes.map((theme) => ({ entry, viewport, isViewportShot: isViewportMode, theme, step: null })),
         )
@@ -379,7 +402,8 @@ const openPage = async (page: Page, targetUrl: string) => {
 
 const runCapture = async (browser: Browser, capture: Capture) => {
     const { entry, viewport, isViewportShot, theme, step } = capture
-    const targetUrl = new URL(entry.url, args.base).href
+    const targetUrl = new URL(entry.url, baseUrl).href
+    const cookieViewer = args.viewer ?? (isRootScreens ? entry.viewer : undefined)
     const expectedHeaderHeight = viewport.width < MOBILE_BREAKPOINT ? HEADER_HEIGHT.mobile : HEADER_HEIGHT.desktop
     const fileName = toFileName(capture)
     const filePath = join(outDir, entry.screen, fileName)
@@ -418,11 +442,13 @@ const runCapture = async (browser: Browser, capture: Capture) => {
     })
 
     try {
+        if (cookieViewer) await context.addCookies([{ name: MOCK_VIEWER_COOKIE, value: cookieViewer, url: baseUrl }])
+
         const page = await context.newPage()
 
         await page.route('**/*', async (route) => {
             const requestUrl = new URL(route.request().url())
-            const isLocal = requestUrl.origin === baseOrigin || LOCAL_PROTOCOLS.has(requestUrl.protocol)
+            const isLocal = requestUrl.origin === baseOrigin || requestUrl.origin === apiOrigin || LOCAL_PROTOCOLS.has(requestUrl.protocol)
 
             if (isLocal) {
                 await route.continue()
@@ -743,8 +769,12 @@ const main = async () => {
             JSON.stringify(
                 {
                     generatedAt: new Date().toISOString(),
-                    base: args.base,
+                    base: baseUrl,
                     options: {
+                        screensFile: args.screensFile,
+                        viewer: args.viewer,
+                        scenario: isRootScreens ? args.scenario : undefined,
+                        apiOrigin,
                         ids: args.ids,
                         screens: args.screens,
                         viewports,

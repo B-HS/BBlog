@@ -3,6 +3,8 @@ import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { z } from 'zod'
+import { MOCK_VIEWERS } from '../lib/mock/variant.constant'
+import { MOCK_API_ORIGIN, MOCK_VIEWER_COOKIE } from '../mock-api/mock-api.constant'
 import { DEV_OVERLAY_HIDDEN_STYLE } from './capture.constant'
 import { formatHorizontalDouble } from './line-audit/format-horizontal-double'
 import { formatLineMismatch } from './line-audit/format-line-mismatch'
@@ -21,6 +23,8 @@ const DECIMAL_SCALE = 10
 const shotArgsSchema = z.object({
     url: z.string().startsWith('/'),
     base: z.url().default(DEFAULT_BASE_URL),
+    viewer: z.enum(MOCK_VIEWERS).optional(),
+    apiOrigin: z.url().default(MOCK_API_ORIGIN),
     width: z.coerce.number().int().positive().default(DEFAULT_WIDTH),
     height: z.coerce.number().int().positive().default(DEFAULT_HEIGHT),
     theme: z.enum(['dark', 'light']).default('dark'),
@@ -37,6 +41,8 @@ const { values } = parseArgs({
     options: {
         'url': { type: 'string' },
         'base': { type: 'string' },
+        'viewer': { type: 'string' },
+        'api-origin': { type: 'string' },
         'width': { type: 'string' },
         'height': { type: 'string' },
         'theme': { type: 'string' },
@@ -56,8 +62,10 @@ const args = shotArgsSchema.parse({
     auditLines: values['audit-lines'],
     lineThreshold: values['line-threshold'],
     listLines: values['list-lines'],
+    apiOrigin: values['api-origin'],
 })
 const baseOrigin = new URL(args.base).origin
+const apiOrigin = new URL(args.apiOrigin).origin
 const targetUrl = new URL(args.url, args.base).href
 const outPath = resolve(args.out)
 
@@ -75,11 +83,13 @@ try {
         colorScheme: args.theme,
         reducedMotion: 'reduce',
     })
+    if (args.viewer) await context.addCookies([{ name: MOCK_VIEWER_COOKIE, value: args.viewer, url: args.base }])
+
     const page = await context.newPage()
 
     await page.route('**/*', async (route) => {
         const requestUrl = new URL(route.request().url())
-        const isLocal = requestUrl.origin === baseOrigin || LOCAL_PROTOCOLS.has(requestUrl.protocol)
+        const isLocal = requestUrl.origin === baseOrigin || requestUrl.origin === apiOrigin || LOCAL_PROTOCOLS.has(requestUrl.protocol)
 
         if (isLocal) {
             await route.continue()
@@ -122,6 +132,7 @@ try {
     console.log(`url: ${targetUrl}`)
     console.log(`status: ${response?.status() ?? 'none'}`)
     console.log(`viewport: ${args.width}x${args.height} ${args.theme}${args.full ? ' full' : ''}`)
+    console.log(`viewer cookie: ${args.viewer ?? '(none)'}`)
     console.log(`overflowX: ${overflowX}`)
     console.log(`consoleErrors: ${consoleErrors.length}`)
     consoleErrors.forEach((message) => console.log(`  - ${message}`))

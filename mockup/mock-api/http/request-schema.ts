@@ -1,0 +1,138 @@
+import { z } from 'zod'
+import { POST_LIST_STATUSES } from '../domain/post-status'
+
+const POST_LIST_LIMIT_MAX = 100
+const POST_LIST_LIMIT_DEFAULT = 20
+const KEYWORD_MAX_LENGTH = 100
+const TAG_IDS_QUERY_MAX_COUNT = 10
+const TAG_IDS_SEPARATOR = ','
+const FEED_LIMIT_MAX = 5000
+const POST_TITLE_MAX_LENGTH = 255
+const POST_DESCRIPTION_MAX_LENGTH = 300_000
+const POST_TAG_IDS_MAX_COUNT = 50
+const COMMENT_MAX_LENGTH = 5000
+const MESSAGE_MAX_LENGTH = 10000
+const NAME_MAX_LENGTH = 255
+const MESSAGE_PAGE_SIZE_MAX = 100
+const MESSAGE_PAGE_SIZE_DEFAULT = 20
+
+const booleanQuerySchema = z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .optional()
+
+const tagIdsQuerySchema = z
+    .union([z.string(), z.array(z.string())])
+    .transform((value) =>
+        (Array.isArray(value) ? value : [value])
+            .flatMap((part) => part.split(TAG_IDS_SEPARATOR))
+            .map((part) => part.trim())
+            .filter((part) => part.length > 0)
+            .map(Number),
+    )
+    .pipe(z.array(z.number().int().positive()).max(TAG_IDS_QUERY_MAX_COUNT))
+
+const positiveIntSchema = z.number().int().positive()
+
+export const postListQuerySchema = z.object({
+    page: z.coerce.number().int().positive().default(1),
+    limit: z.coerce.number().int().min(1).max(POST_LIST_LIMIT_MAX).default(POST_LIST_LIMIT_DEFAULT),
+    view: z.enum(['full', 'summary']).default('full'),
+    keyword: z.string().trim().max(KEYWORD_MAX_LENGTH).optional(),
+    categoryId: z.coerce.number().int().positive().optional(),
+    tagId: z.coerce.number().int().positive().optional(),
+    tagIds: tagIdsQuerySchema.optional(),
+    tagMatch: z.enum(['any', 'all']).default('any'),
+    isPublished: booleanQuerySchema,
+    isHide: booleanQuerySchema,
+    isNotice: booleanQuerySchema,
+    status: z.enum(POST_LIST_STATUSES).optional(),
+})
+
+export type PostListQueryInput = z.infer<typeof postListQuerySchema>
+
+export const postFeedQuerySchema = z.object({ limit: z.coerce.number().int().min(1).max(FEED_LIMIT_MAX).default(FEED_LIMIT_MAX) })
+
+const postTitleSchema = z.string().max(POST_TITLE_MAX_LENGTH)
+const postDescriptionSchema = z.string().max(POST_DESCRIPTION_MAX_LENGTH)
+const postTagIdsSchema = z.array(positiveIntSchema).max(POST_TAG_IDS_MAX_COUNT)
+const publishedAtSchema = z.iso
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .nullable()
+    .optional()
+
+export const postContentSchema = z.object({
+    title: postTitleSchema,
+    description: postDescriptionSchema,
+    categoryId: positiveIntSchema.nullable(),
+    tagIds: postTagIdsSchema,
+    isNotice: z.boolean(),
+    isHide: z.boolean(),
+    isComment: z.boolean(),
+})
+
+export type PostContentInput = z.infer<typeof postContentSchema>
+
+export const postCreateSchema = z.object({
+    title: postTitleSchema.optional(),
+    description: postDescriptionSchema.optional(),
+    categoryId: positiveIntSchema.nullable().optional(),
+    tagIds: postTagIdsSchema.default([]),
+    isNotice: z.boolean().optional(),
+    isHide: z.boolean().optional(),
+    isComment: z.boolean().optional(),
+    isPublished: z.boolean().default(false),
+    publishedAt: publishedAtSchema,
+})
+
+export const postUpdateSchema = z.object({
+    title: postTitleSchema.min(1).optional(),
+    description: postDescriptionSchema.min(1).optional(),
+    categoryId: positiveIntSchema.optional(),
+    tagIds: z.array(positiveIntSchema).optional(),
+    isPublished: z.boolean().optional(),
+    isHide: z.boolean().optional(),
+    isNotice: z.boolean().optional(),
+    isComment: z.boolean().optional(),
+    publishedAt: publishedAtSchema,
+    revision: z.string().optional(),
+})
+
+export type PostUpdateInput = z.infer<typeof postUpdateSchema>
+
+export const postDraftSaveSchema = postContentSchema.extend({ revision: z.string(), force: z.boolean().default(false) })
+
+export const postPublishSchema = z.object({
+    content: postContentSchema,
+    publishedAt: publishedAtSchema,
+    revision: z.string(),
+    force: z.boolean().default(false),
+})
+
+export const postUnpublishSchema = z.object({ content: postContentSchema, revision: z.string(), force: z.boolean().default(false) })
+
+export const hideToggleSchema = z.object({ isHide: z.boolean() })
+
+export const commentListQuerySchema = z.object({ postId: z.coerce.number().int().positive() })
+
+export const commentCreateSchema = z.object({
+    postId: positiveIntSchema,
+    comment: z.string().min(1).max(COMMENT_MAX_LENGTH),
+    isHide: z.boolean().default(false),
+})
+
+export const commentUpdateSchema = z.object({ comment: z.string().min(1).max(COMMENT_MAX_LENGTH).optional(), isHide: z.boolean().optional() })
+
+export const categoryCreateSchema = z.object({ category: z.string().min(1).max(NAME_MAX_LENGTH) })
+
+export const tagCreateSchema = z.object({ tag: z.string().min(1).max(NAME_MAX_LENGTH) })
+
+export const messageListQuerySchema = z.object({
+    page: z.coerce.number().int().positive().default(1),
+    size: z.coerce.number().int().min(1).max(MESSAGE_PAGE_SIZE_MAX).default(MESSAGE_PAGE_SIZE_DEFAULT),
+})
+
+export const messageCreateSchema = z.object({ body: z.string().min(1).max(MESSAGE_MAX_LENGTH), imageIds: z.array(z.uuid()).default([]) })
+
+export const signInSocialSchema = z.object({ provider: z.string().min(1), callbackURL: z.string().optional() })

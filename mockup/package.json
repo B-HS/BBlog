@@ -8,7 +8,13 @@
         "start": "next start -p 3100",
         "typecheck": "tsc --noEmit",
         "shot": "bun scripts/shot.ts",
-        "shots": "bun scripts/screenshot.ts"
+        "shots": "bun scripts/screenshot.ts",
+        "mock-api": "bun mock-api/server.ts",
+        "mock-api:smoke": "bun mock-api/smoke/run-contract-smoke.ts",
+        "qa:http": "bun scripts/qa/qa-http.ts",
+        "qa:leak": "bun scripts/qa/qa-leak.ts",
+        "qa:images": "bun scripts/qa/qa-images.ts",
+        "qa:drafts": "bun scripts/qa/qa-drafts.ts"
     },
     "browserslist": [
         "chrome 111",
