@@ -1,3 +1,5 @@
+export const BODY_IMAGE_DEFAULT_HEIGHT = 300
+
 export const BODY_IMAGE_LAYOUT = [
     { minWidth: 1024, gutter: 344 },
     { minWidth: 640, gutter: 48 },

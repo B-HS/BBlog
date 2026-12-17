@@ -1,6 +1,7 @@
 import type { Root } from 'hast'
 import { visit } from 'unist-util-visit'
 import type { PostImageMeta } from '@entities/post.schema'
+import { BODY_IMAGE_DEFAULT_HEIGHT } from '@lib/image/image-sizes.constant'
 
 type RehypeProcessImagesOptions = { imageMeta?: readonly PostImageMeta[] }
 
@@ -42,9 +43,10 @@ const resolveImageSize = (altWidth: number | undefined, altHeight: number | unde
     if (altWidth && altHeight) return { width: altWidth, height: altHeight }
     if (!meta) return { width: altWidth, height: altHeight }
     if (altWidth) return { width: altWidth, height: Math.round((altWidth * meta.height) / meta.width) }
-    if (altHeight) return { width: Math.round((altHeight * meta.width) / meta.height), height: altHeight }
 
-    return { width: meta.width, height: meta.height }
+    const height = altHeight ?? Math.min(meta.height, BODY_IMAGE_DEFAULT_HEIGHT)
+
+    return { width: Math.round((height * meta.width) / meta.height), height }
 }
 
 export const rehypeProcessImages =

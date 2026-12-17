@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FC } from 'react'
 import { ImageOff } from 'lucide-react'
 import { cn } from '@sharpening/shadcn/lib/cn'
+import { BODY_IMAGE_DEFAULT_HEIGHT } from '@lib/image/image-sizes.constant'
 
 type MarkdownImageProps = {
     source: { src: string; srcSet?: string; sizes?: string }
@@ -73,8 +74,11 @@ export const MarkdownImage: FC<MarkdownImageProps> = ({ source, alt, caption, wi
                         decoding='async'
                         onLoad={() => setIsLoaded(true)}
                         onError={() => setHasFailed(true)}
-                        style={{ width: hasWidth && !hasHeight ? width : undefined, maxHeight: hasHeight && !hasWidth ? height : undefined }}
-                        className={cn('block h-auto max-w-full', !hasWidth && 'w-auto', !hasWidth && !hasHeight && 'max-h-128')}
+                        style={{
+                            width: hasWidth && !hasHeight ? width : undefined,
+                            maxHeight: hasWidth ? undefined : (height ?? BODY_IMAGE_DEFAULT_HEIGHT),
+                        }}
+                        className={cn('block h-auto max-w-full', !hasWidth && 'w-auto')}
                         sizes={source.sizes}
                         srcSet={source.srcSet}
                         src={source.src}
