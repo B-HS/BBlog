@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import { requireAdminUser } from '../auth/mock-session'
-import { localBody, rootBody } from '../contract/contract-target'
+import { localBody } from '../contract/contract-target'
 import { createMockApiError } from '../http/mock-api-error'
 import { successResult } from '../http/mock-result'
 import { jsonRoute, type MockRouteContext } from '../http/mock-route'
@@ -14,31 +14,33 @@ import { getMockData, updateMockData } from '../state/mock-store'
 const SITE_LINK_SECTIONS = ['about', 'tools'] as const satisfies readonly MockSiteLinkSection[]
 const SLUG_RANDOM_BYTES = 4
 
-const siteToolListSchema = z.object({
+const publicLinkSchema = z.object({ id: z.number(), slug: z.string(), label: z.string(), href: z.string(), icon: z.string(), sortOrder: z.number() })
+const adminLinkSchema = publicLinkSchema.extend({ isHide: z.boolean() })
+
+const siteToolListSchema = z.object({ success: z.literal(true), data: z.object({ tools: z.array(publicLinkSchema) }) })
+const siteLinksSchema = z.object({ success: z.literal(true), data: z.object({ about: z.array(publicLinkSchema), tools: z.array(publicLinkSchema) }) })
+const adminSiteLinksSchema = z.object({
     success: z.literal(true),
-    data: z.object({
-        tools: z.array(z.object({ id: z.number(), slug: z.string(), label: z.string(), href: z.string(), icon: z.string(), sortOrder: z.number() })),
-    }),
+    data: z.object({ about: z.array(adminLinkSchema), tools: z.array(adminLinkSchema), version: z.string() }),
 })
 
-const sortLinks = (links: readonly MockSiteLink[]) => links.toSorted((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
+export const sortLinks = (links: readonly MockSiteLink[]) => links.toSorted((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
 
-const toPublicLink = ({ isHide: _isHide, section: _section, ...link }: MockSiteLink) => link
+export const toPublicLink = ({ isHide: _isHide, section: _section, ...link }: MockSiteLink) => link
 
-const toAdminLink = ({ section: _section, ...link }: MockSiteLink) => link
+export const toAdminLink = ({ section: _section, ...link }: MockSiteLink) => link
 
-const listPublic = (section: MockSiteLinkSection) =>
+export const listPublic = (section: MockSiteLinkSection) =>
     sortLinks(getMockData().siteLinks.filter((link) => link.section === section && !link.isHide)).map(toPublicLink)
+
+export const toLinkVersionRows = (links: readonly MockSiteLink[]) =>
+    links
+        .toSorted((a, b) => a.id - b.id)
+        .map(({ id, section, label, href, icon, sortOrder, isHide }) => [id, section, label, href, icon, sortOrder, isHide])
 
 const createVersion = (links: readonly MockSiteLink[]) =>
     createHash('sha256')
-        .update(
-            JSON.stringify(
-                links
-                    .toSorted((a, b) => a.id - b.id)
-                    .map(({ id, section, label, href, icon, sortOrder, isHide }) => [id, section, label, href, icon, sortOrder, isHide]),
-            ),
-        )
+        .update(JSON.stringify(toLinkVersionRows(links)))
         .digest('hex')
 
 const createAdminView = () => {
@@ -72,12 +74,7 @@ const toSavedLink = (
     return { id: nextId(), slug: `${section}-${randomBytes(SLUG_RANDOM_BYTES).toString('hex')}`, ...fields }
 }
 
-const saveSiteLinks = async ({ viewer, request }: MockRouteContext) => {
-    requireAdminUser(viewer)
-    const input = parseInput(siteLinksSaveSchema, await readJsonBody(request))
-    const current = getMockData().siteLinks
-    if (input.version !== createVersion(current)) throw createMockApiError('BLOG_SITE_LINK_CONFLICT')
-
+export const buildSavedSiteLinks = (input: Record<MockSiteLinkSection, readonly SiteLinkInput[]>, current: readonly MockSiteLink[]) => {
     const ids = SITE_LINK_SECTIONS.flatMap((section) => input[section].flatMap((link) => (link.id === null ? [] : [link.id])))
     if (new Set(ids).size !== ids.length)
         throw createMockApiError('VALIDATION_ERROR', { data: input, issues: [{ code: 'custom', message: 'duplicate id', path: [] }] })
@@ -100,6 +97,17 @@ const saveSiteLinks = async ({ viewer, request }: MockRouteContext) => {
             ),
         ),
     )
+
+    return siteLinks
+}
+
+const saveSiteLinks = async ({ viewer, request }: MockRouteContext) => {
+    requireAdminUser(viewer)
+    const input = parseInput(siteLinksSaveSchema, await readJsonBody(request))
+    const current = getMockData().siteLinks
+    if (input.version !== createVersion(current)) throw createMockApiError('BLOG_SITE_LINK_CONFLICT')
+
+    const siteLinks = buildSavedSiteLinks(input, current)
     updateMockData((data) => ({ ...data, siteLinks }))
 
     return successResult(createAdminView())
@@ -107,7 +115,7 @@ const saveSiteLinks = async ({ viewer, request }: MockRouteContext) => {
 
 export const SITE_LINK_ROUTES = [
     jsonRoute('GET', '/api/blog/tools', [localBody('siteToolList', siteToolListSchema)], listTools),
-    jsonRoute('GET', '/api/blog/site-links', [rootBody('siteLinksApiSchema')], listSiteLinks),
-    jsonRoute('GET', '/api/blog/admin/site-links', [rootBody('adminSiteLinksApiSchema')], getAdminSiteLinks),
-    jsonRoute('PUT', '/api/blog/admin/site-links', [rootBody('adminSiteLinksApiSchema')], saveSiteLinks),
+    jsonRoute('GET', '/api/blog/site-links', [localBody('siteLinks', siteLinksSchema)], listSiteLinks),
+    jsonRoute('GET', '/api/blog/admin/site-links', [localBody('adminSiteLinks', adminSiteLinksSchema)], getAdminSiteLinks),
+    jsonRoute('PUT', '/api/blog/admin/site-links', [localBody('adminSiteLinks', adminSiteLinksSchema)], saveSiteLinks),
 ]

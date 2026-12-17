@@ -72,6 +72,16 @@ export const MOCK_ABOUT_LINKS = [
     { slug: 'email', label: '이메일', href: 'mailto:hs@gumyo.net', icon: 'mail' },
 ] as const
 
+export const MOCK_SITE_PROFILE = {
+    name: 'Hyunseok Byun',
+    handle: '@B-HS',
+    roleLabel: 'Frontend Developer',
+    tagline: '잡식성 개발자',
+    logBio: 'テッテレー',
+    startedOn: '2023-04-01',
+    location: 'South Korea @ Seoul',
+} as const
+
 export const MOCK_POST_FIGURES = [
     { path: '/fixtures/post/build-output-diff.svg', width: 1200, height: 640, sizeBytes: 5120, createdAt: '2026-11-18T04:50:00.000Z' },
     { path: '/fixtures/post/cookies-isr-lanes.svg', width: 1200, height: 640, sizeBytes: 4864, createdAt: '2026-11-18T04:55:00.000Z' },

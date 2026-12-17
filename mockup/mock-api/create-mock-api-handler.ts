@@ -13,6 +13,7 @@ import { IMAGE_ROUTES } from './routes/image-routes'
 import { MESSAGE_ROUTES } from './routes/message-routes'
 import { POST_ROUTES } from './routes/post-routes'
 import { SITE_LINK_ROUTES } from './routes/site-link-routes'
+import { SITE_SETTINGS_ROUTES } from './routes/site-settings-routes'
 import { SITE_ROUTES } from './routes/site-routes'
 import { TAXONOMY_ROUTES } from './routes/taxonomy-routes'
 import { takeMockFault } from './state/mock-faults'
@@ -21,6 +22,7 @@ const MOCK_ROUTES: readonly MockRoute[] = [
     ...CONTROL_ROUTES,
     ...SITE_ROUTES,
     ...SITE_LINK_ROUTES,
+    ...SITE_SETTINGS_ROUTES,
     ...POST_ROUTES,
     ...ADMIN_ROUTES,
     ...COMMENT_ROUTES,

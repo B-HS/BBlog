@@ -21,6 +21,7 @@ import {
     MOCK_ABOUT_LINKS,
     MOCK_STALE_DRAFT,
     MOCK_TOOL_ICON_BY_SLUG,
+    MOCK_SITE_PROFILE,
     MOCK_TOOL_SORT_STEP,
     MOCK_UNCATEGORIZED_DRAFT,
 } from './mock-seed.constant'
@@ -242,6 +243,7 @@ export const createMockSeed = (now: Date, dataset: MockDataset): MockData => {
             messages: [],
             images: [],
             siteLinks: createSeedSiteLinks(),
+            siteProfile: { ...MOCK_SITE_PROFILE },
             uploads: [],
             files: [],
         }
@@ -259,6 +261,7 @@ export const createMockSeed = (now: Date, dataset: MockDataset): MockData => {
         messages: createSeedMessages(),
         images: createSeedImages(),
         siteLinks: createSeedSiteLinks(),
+        siteProfile: { ...MOCK_SITE_PROFILE },
         uploads: [],
         files: [],
     }

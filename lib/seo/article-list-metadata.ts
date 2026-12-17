@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { Paginated } from '@lib/api/api-response.schema'
 import { BLOG_NAME } from '@entities/owner.constant'
 import type { PostListItem } from '@entities/post.schema'
+import type { SiteOgSource } from '@lib/seo/og-image-url'
 import { SITE_OG_IMAGE_ALT } from '@lib/seo/seo.constant'
 import { createAlternates, createSiteOgImage, createSocialMetadata, NOINDEX_FOLLOW_ROBOTS } from '@lib/seo/site-metadata'
 
@@ -63,7 +64,7 @@ export const buildArticleListTitle = (source: ArticleListSeoSource) => {
     return source.query.page > 1 ? `${title} - ${source.query.page}쪽` : title
 }
 
-export const buildArticleListMetadata = (source: ArticleListSeoSource): Metadata => {
+export const buildArticleListMetadata = (source: ArticleListSeoSource, ogSource: SiteOgSource): Metadata => {
     const title = buildArticleListTitle(source)
     const { page } = source.query
     const { totalPages } = source.result.pagination
@@ -79,7 +80,7 @@ export const buildArticleListMetadata = (source: ArticleListSeoSource): Metadata
             title,
             description,
             path: source.canonicalPath,
-            image: createSiteOgImage(SITE_OG_IMAGE_ALT.ARTICLE_LIST),
+            image: createSiteOgImage(SITE_OG_IMAGE_ALT.ARTICLE_LIST, ogSource),
         }),
     }
 }

@@ -1,5 +1,3 @@
-export const SITE_OG_VERSION = '2'
-
 export const SITE_LOCALE = 'ko_KR'
 
 export const SITE_LANGUAGE = 'ko'

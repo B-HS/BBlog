@@ -181,3 +181,33 @@ export const siteLinksSaveSchema = z.object({
 })
 
 export type SiteLinkInput = z.infer<typeof siteLinksSaveSchema>['about'][number]
+
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const CONTROL_CHARACTER_PATTERN = /\p{Cc}/u
+const SITE_PROFILE_LIMIT = { NAME: 100, HANDLE: 50, ROLE_LABEL: 100, TAGLINE: 200, LOG_BIO: 200, LOCATION: 100 } as const
+
+const createProfileTextSchema = (min: number, max: number) =>
+    z
+        .string()
+        .trim()
+        .min(min)
+        .max(max)
+        .refine((value) => !CONTROL_CHARACTER_PATTERN.test(value))
+
+const isRealDate = (value: string) => {
+    const time = Date.parse(`${value}T00:00:00Z`)
+
+    return DATE_ONLY_PATTERN.test(value) && !Number.isNaN(time) && new Date(time).toISOString().startsWith(value)
+}
+
+export const siteSettingsSaveSchema = siteLinksSaveSchema.extend({
+    profile: z.object({
+        name: createProfileTextSchema(1, SITE_PROFILE_LIMIT.NAME),
+        handle: createProfileTextSchema(1, SITE_PROFILE_LIMIT.HANDLE),
+        roleLabel: createProfileTextSchema(1, SITE_PROFILE_LIMIT.ROLE_LABEL),
+        tagline: createProfileTextSchema(1, SITE_PROFILE_LIMIT.TAGLINE),
+        logBio: createProfileTextSchema(0, SITE_PROFILE_LIMIT.LOG_BIO),
+        startedOn: z.string().refine(isRealDate).nullable(),
+        location: createProfileTextSchema(0, SITE_PROFILE_LIMIT.LOCATION),
+    }),
+})

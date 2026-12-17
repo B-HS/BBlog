@@ -65,6 +65,15 @@ const adminSiteLinksSchema = z.object({
         tools: z.array(z.object({ id: z.number(), label: z.string(), href: z.string(), icon: z.string(), isHide: z.boolean() })),
     }),
 })
+const siteSettingsSchema = z.object({ data: z.object({ profile: z.object({ name: z.string() }).nullable(), about: z.array(z.unknown()) }) })
+const adminSiteSettingsSchema = z.object({
+    data: z.object({
+        version: z.string(),
+        profile: z.object({ name: z.string(), startedOn: z.string().nullable() }).nullable(),
+        about: z.array(z.object({ id: z.number(), label: z.string(), href: z.string(), icon: z.string(), isHide: z.boolean() })),
+        tools: z.array(z.object({ id: z.number(), label: z.string(), href: z.string(), icon: z.string(), isHide: z.boolean() })),
+    }),
+})
 const tagNamesSchema = z.object({ data: z.object({ tags: z.array(z.object({ tag: z.string(), postCount: z.number() })) }) })
 
 const readJson = (text: string): unknown => {
@@ -200,7 +209,7 @@ await run({
 })
 const publicSiteLinks = pick(
     siteLinksSchema,
-    await run({ label: 'site-links', path: '/api/blog/site-links', contract: [rootBody('siteLinksApiSchema')] }),
+    await run({ label: 'site-links', path: '/api/blog/site-links', contract: [localBody('siteLinks', siteLinksSchema)] }),
     'site-links',
 )
 assertThat('site-links', 'about 4 · tools 7 이 아님', publicSiteLinks?.data.about.length === 4 && publicSiteLinks.data.tools.length === 7)
@@ -208,7 +217,12 @@ await run({ label: 'admin site-links guest', path: '/api/blog/admin/site-links',
 await run({ label: 'admin site-links user', path: '/api/blog/admin/site-links', viewer: 'user', expectStatus: 403 })
 const adminSiteLinks = pick(
     adminSiteLinksSchema,
-    await run({ label: 'admin site-links', path: '/api/blog/admin/site-links', viewer: 'admin', contract: [rootBody('adminSiteLinksApiSchema')] }),
+    await run({
+        label: 'admin site-links',
+        path: '/api/blog/admin/site-links',
+        viewer: 'admin',
+        contract: [localBody('adminSiteLinks', adminSiteLinksSchema)],
+    }),
     'admin site-links',
 )
 if (adminSiteLinks) {
@@ -229,7 +243,7 @@ if (adminSiteLinks) {
                     { id: null, label: '스모크 도구', href: 'https://smoke.example.com', icon: 'wrench', isHide: true },
                 ],
             },
-            contract: [rootBody('adminSiteLinksApiSchema')],
+            contract: [localBody('adminSiteLinks', adminSiteLinksSchema)],
         }),
         'admin site-links save',
     )
@@ -282,6 +296,97 @@ if (adminSiteLinks) {
         method: 'PUT',
         path: '/api/blog/admin/site-links',
         body: { version, about: [], tools: [] },
+        expectStatus: 401,
+    })
+}
+const SMOKE_PROFILE = {
+    name: '스모크 이름',
+    handle: '@smoke',
+    roleLabel: 'Smoke Role',
+    tagline: '스모크 소개',
+    logBio: '',
+    startedOn: null,
+    location: '',
+}
+const publicSettings = pick(
+    siteSettingsSchema,
+    await run({ label: 'site-settings', path: '/api/blog/site-settings', contract: [rootBody('siteSettingsApiSchema')] }),
+    'site-settings',
+)
+assertThat(
+    'site-settings',
+    '프로필 또는 링크 목록이 비어 있음',
+    publicSettings?.data.profile !== null && (publicSettings?.data.about.length ?? 0) > 0,
+)
+await run({ label: 'admin site-settings guest', path: '/api/blog/admin/site-settings', expectStatus: 401 })
+await run({ label: 'admin site-settings user', path: '/api/blog/admin/site-settings', viewer: 'user', expectStatus: 403 })
+const adminSettings = pick(
+    adminSiteSettingsSchema,
+    await run({
+        label: 'admin site-settings',
+        path: '/api/blog/admin/site-settings',
+        viewer: 'admin',
+        contract: [rootBody('adminSiteSettingsApiSchema')],
+    }),
+    'admin site-settings',
+)
+if (adminSettings) {
+    const { version, about, tools } = adminSettings.data
+    const toInput = ({ id, label, href, icon, isHide }: (typeof about)[number]) => ({ id, label, href, icon, isHide })
+    const linkInputs = { about: about.map(toInput), tools: tools.map(toInput) }
+    const savedSettings = pick(
+        adminSiteSettingsSchema,
+        await run({
+            label: 'admin site-settings save',
+            method: 'PUT',
+            path: '/api/blog/admin/site-settings',
+            viewer: 'admin',
+            body: { version, profile: SMOKE_PROFILE, ...linkInputs },
+            contract: [rootBody('adminSiteSettingsApiSchema')],
+        }),
+        'admin site-settings save',
+    )
+    assertThat(
+        'admin site-settings save',
+        '프로필이 반영되지 않았거나 version 이 그대로임',
+        savedSettings?.data.profile?.name === SMOKE_PROFILE.name &&
+            savedSettings.data.profile.startedOn === null &&
+            savedSettings.data.version !== version,
+    )
+    const publicAfterSave = pick(
+        siteSettingsSchema,
+        await run({ label: 'site-settings after save', path: '/api/blog/site-settings' }),
+        'site-settings after save',
+    )
+    assertThat('site-settings after save', '공개 조회에 새 프로필이 없음', publicAfterSave?.data.profile?.name === SMOKE_PROFILE.name)
+    await run({
+        label: 'admin site-settings stale version',
+        method: 'PUT',
+        path: '/api/blog/admin/site-settings',
+        viewer: 'admin',
+        body: { version, profile: SMOKE_PROFILE, ...linkInputs },
+        expectStatus: 409,
+        expect: expectErrorCode('BLOG_SITE_LINK_CONFLICT'),
+    })
+    for (const [label, profile] of [
+        ['empty name', { ...SMOKE_PROFILE, name: '  ' }],
+        ['newline tagline', { ...SMOKE_PROFILE, tagline: '줄\n바꿈' }],
+        ['impossible date', { ...SMOKE_PROFILE, startedOn: '2023-02-30' }],
+    ] as const) {
+        await run({
+            label: `admin site-settings ${label}`,
+            method: 'PUT',
+            path: '/api/blog/admin/site-settings',
+            viewer: 'admin',
+            body: { version: savedSettings?.data.version ?? '', profile, ...linkInputs },
+            expectStatus: 400,
+        })
+    }
+    await run({
+        label: 'admin site-settings guest save',
+        method: 'PUT',
+        path: '/api/blog/admin/site-settings',
+        body: { version, profile: SMOKE_PROFILE, ...linkInputs },
         expectStatus: 401,
     })
 }

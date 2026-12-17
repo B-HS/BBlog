@@ -5,5 +5,5 @@ export const CACHE_TAG = {
     CATEGORIES: 'categories',
     TAGS: 'tags',
     LOGS: 'logs',
-    SITE_LINKS: 'site-links',
+    SITE_SETTINGS: 'site-settings',
 } as const

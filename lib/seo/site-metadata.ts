@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next'
-import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_OWNER } from '@entities/owner.constant'
+import { BLOG_DESCRIPTION, BLOG_NAME } from '@entities/owner.constant'
+import type { SiteSettings } from '@entities/site-settings'
 import { SITE_URL } from '@lib/constants'
-import { buildSiteOgUrl, SITE_OG_IMAGE_SIZE } from '@lib/seo/og-image-url'
+import { buildSiteOgUrl, SITE_OG_IMAGE_SIZE, type SiteOgSource } from '@lib/seo/og-image-url'
 import { RSS_FEED_PATH, SITE_LOCALE, SITE_THEME_COLOR } from '@lib/seo/seo.constant'
 
 type SocialImage = { url: string; width: number; height: number; alt: string }
@@ -36,7 +37,7 @@ const createVerification = () => {
     return { google: readOptionalEnv('GOOGLE_SITE_VERIFICATION'), other }
 }
 
-export const createSiteOgImage = (alt: string) => ({ url: buildSiteOgUrl(), ...SITE_OG_IMAGE_SIZE, alt })
+export const createSiteOgImage = (alt: string, source: SiteOgSource) => ({ url: buildSiteOgUrl(source), ...SITE_OG_IMAGE_SIZE, alt })
 
 export const createAlternates = (path: string, types: Record<string, string> = {}) => ({
     canonical: path,
@@ -56,31 +57,37 @@ export const createSocialMetadata = ({ title, description, path, image, article 
     twitter: { card: 'summary_large_image' as const, title, description, images: [image] },
 })
 
-export const ROOT_METADATA = {
-    metadataBase: new URL(SITE_URL),
-    title: { default: BLOG_NAME, template: `%s | ${BLOG_NAME}` },
-    description: BLOG_DESCRIPTION,
-    applicationName: BLOG_NAME,
-    authors: [{ name: BLOG_OWNER.name, url: `${SITE_URL}/` }],
-    creator: BLOG_OWNER.name,
-    publisher: BLOG_OWNER.name,
-    alternates: { types: { 'application/rss+xml': RSS_FEED_PATH } },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: { 'index': true, 'follow': true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
-    },
-    verification: createVerification(),
-    openGraph: {
-        type: 'website',
-        locale: SITE_LOCALE,
-        siteName: BLOG_NAME,
-        title: BLOG_NAME,
+export const buildRootMetadata = (siteSettings: SiteSettings) =>
+    ({
+        metadataBase: new URL(SITE_URL),
+        title: { default: BLOG_NAME, template: `%s | ${BLOG_NAME}` },
         description: BLOG_DESCRIPTION,
-        images: [createSiteOgImage(BLOG_NAME)],
-    },
-    twitter: { card: 'summary_large_image', title: BLOG_NAME, description: BLOG_DESCRIPTION, images: [createSiteOgImage(BLOG_NAME)] },
-} satisfies Metadata
+        applicationName: BLOG_NAME,
+        authors: [{ name: siteSettings.profile.name, url: `${SITE_URL}/` }],
+        creator: siteSettings.profile.name,
+        publisher: siteSettings.profile.name,
+        alternates: { types: { 'application/rss+xml': RSS_FEED_PATH } },
+        robots: {
+            index: true,
+            follow: true,
+            googleBot: { 'index': true, 'follow': true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+        },
+        verification: createVerification(),
+        openGraph: {
+            type: 'website',
+            locale: SITE_LOCALE,
+            siteName: BLOG_NAME,
+            title: BLOG_NAME,
+            description: BLOG_DESCRIPTION,
+            images: [createSiteOgImage(BLOG_NAME, siteSettings)],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: BLOG_NAME,
+            description: BLOG_DESCRIPTION,
+            images: [createSiteOgImage(BLOG_NAME, siteSettings)],
+        },
+    }) satisfies Metadata
 
 export const ROOT_VIEWPORT = {
     themeColor: [

@@ -47,6 +47,16 @@ export type MockSiteLink = {
     isHide: boolean
 }
 
+export type MockSiteProfile = {
+    name: string
+    handle: string
+    roleLabel: string
+    tagline: string
+    logBio: string
+    startedOn: string | null
+    location: string
+}
+
 export type MockPendingUpload = {
     assetId: string
     s3Key: string
@@ -72,6 +82,7 @@ export type MockData = {
     messages: readonly MessageRecord[]
     images: readonly MockImageAsset[]
     siteLinks: readonly MockSiteLink[]
+    siteProfile: MockSiteProfile | null
     uploads: readonly MockPendingUpload[]
     files: readonly MockUploadedFile[]
 }

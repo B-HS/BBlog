@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import { cn } from '@sharpening/shadcn/lib/cn'
 import type { MessageRecord } from '@entities/message.schema'
 import { formatDateTime, formatKstIso } from '@lib/format/date'
-import { HOME_SECTION_CLASS } from '@widgets/home/home-layout.constant'
+import { HOME_LOG_REVEAL_STEPS, HOME_SECTION_CLASS } from '@widgets/home/home-layout.constant'
 import { LinkRow } from '@widgets/link-row/link-row'
 import { LinkRowList } from '@widgets/link-row/link-row-list'
 import { SectionBar } from '@widgets/section-bar/section-bar'
@@ -27,9 +27,10 @@ export const HomeLogSection: FC<HomeLogSectionProps> = ({ messages, total, class
             action={{ href: '/log', ariaLabel: '로그 전체' }}
         />
         <LinkRowList>
-            {messages.map((message) => (
+            {messages.map((message, index) => (
                 <LinkRow
                     key={message.id}
+                    className={HOME_LOG_REVEAL_STEPS.findLast((step) => index >= step.fromIndex)?.className}
                     href='/log'
                     title={
                         <time dateTime={formatKstIso(message.createdAt)} className='font-mono tabular-nums'>

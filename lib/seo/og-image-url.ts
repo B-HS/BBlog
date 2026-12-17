@@ -1,5 +1,5 @@
+import type { SiteSettings } from '@entities/site-settings'
 import { SITE_URL } from '@lib/constants'
-import { SITE_OG_VERSION } from '@lib/seo/seo.constant'
 
 type OgImageSize = { width: number; height: number }
 
@@ -10,6 +10,10 @@ type ArticleOgImageAltSource = { title: string; categoryName: string | null }
 const OG_VERSION_RADIX = 36
 const MS_PER_SECOND = 1000
 const OG_IMAGE_ALT_SEPARATOR = ' — '
+const FNV_OFFSET_BASIS = 0x811c9dc5
+const FNV_PRIME = 0x01000193
+
+export type SiteOgSource = Pick<SiteSettings, 'profile' | 'githubHref'>
 
 export const OG_IMAGE_VARIANTS = ['card', 'wide', 'standard', 'square'] as const
 
@@ -30,7 +34,26 @@ const createArticleOgVersion = ({ updatedAt, publishedAt }: ArticleOgImageSource
     return Math.floor(changedAt / MS_PER_SECOND).toString(OG_VERSION_RADIX)
 }
 
-export const buildSiteOgUrl = () => `${SITE_URL}/og/site?v=${SITE_OG_VERSION}`
+const createSiteOgVersion = ({ profile, githubHref }: SiteOgSource) => {
+    const source = JSON.stringify([
+        profile.name,
+        profile.handle,
+        profile.roleLabel,
+        profile.tagline,
+        profile.logBio,
+        profile.startedOn,
+        profile.location,
+        githubHref,
+    ])
+    const hash = Array.from(source).reduce(
+        (value, character) => Math.imul(value ^ (character.codePointAt(0) ?? 0), FNV_PRIME) >>> 0,
+        FNV_OFFSET_BASIS,
+    )
+
+    return hash.toString(OG_VERSION_RADIX)
+}
+
+export const buildSiteOgUrl = (source: SiteOgSource) => `${SITE_URL}/og/site?v=${createSiteOgVersion(source)}`
 
 export const buildArticleOgUrl = (post: ArticleOgImageSource, variant: OgImageVariant) =>
     `${SITE_URL}/og/article/${post.postId}/${variant}?v=${createArticleOgVersion(post)}`

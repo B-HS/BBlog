@@ -2,8 +2,8 @@ import { ArrowUpRight } from 'lucide-react'
 import type { FC } from 'react'
 import { UserCard } from '@sharpening/shadcn/components/user-card'
 import { cn } from '@sharpening/shadcn/lib/cn'
-import { BLOG_OWNER } from '@entities/owner.constant'
-import { getSiteLinks } from '@entities/site-link'
+import { OWNER_AVATAR_SRC } from '@entities/owner.constant'
+import { getSiteSettings } from '@entities/site-settings'
 import { toExternalLinkItem } from '@entities/to-external-link-item'
 import { formatLinkHost } from '@lib/format/link-host'
 import { LinkRow } from '@widgets/link-row/link-row'
@@ -14,20 +14,21 @@ type OwnerCardProps = {
 }
 
 export const OwnerCard: FC<OwnerCardProps> = async ({ className }) => {
-    const links = (await getSiteLinks()).about.map(toExternalLinkItem)
+    const { profile, about } = await getSiteSettings()
+    const links = about.map(toExternalLinkItem)
 
     return (
         <div data-slot='owner-card' className={cn('flex flex-col bg-card', className)}>
             <UserCard
-                name={BLOG_OWNER.name}
-                handle={BLOG_OWNER.handle}
-                roleLabel={BLOG_OWNER.roleLabel}
-                bio={BLOG_OWNER.bio}
-                avatarSrc={BLOG_OWNER.avatarSrc}
+                name={profile.name}
+                handle={profile.handle}
+                roleLabel={profile.roleLabel}
+                bio={profile.tagline}
+                avatarSrc={OWNER_AVATAR_SRC}
                 className='border-0'
             />
             {links.length > 0 ? (
-                <LinkRowList aria-label={`${BLOG_OWNER.name} 링크`} className='border-t border-border'>
+                <LinkRowList aria-label={`${profile.name} 링크`} className='border-t border-border'>
                     {links.map((link) => (
                         <LinkRow
                             key={link.id}

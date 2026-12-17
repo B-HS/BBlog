@@ -1,9 +1,8 @@
 import { ArrowUpRight } from 'lucide-react'
 import type { FC } from 'react'
 import { cn } from '@sharpening/shadcn/lib/cn'
-import { BLOG_OWNER } from '@entities/owner.constant'
 import type { ExternalLinkItem } from '@entities/owner.type'
-import { getSiteLinks } from '@entities/site-link'
+import { getSiteSettings } from '@entities/site-settings'
 import { toExternalLinkItem } from '@entities/to-external-link-item'
 import { formatLinkHost } from '@lib/format/link-host'
 import { LineClipFrame } from '@lib/layout/line-clip-frame'
@@ -41,7 +40,7 @@ const TOOLS_SECTION = {
 } as const satisfies Omit<FooterLinkSection, 'links'>
 
 export const SiteFooter: FC = async () => {
-    const { about, tools } = await getSiteLinks()
+    const { profile, about, tools } = await getSiteSettings()
     const copyrightYear = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: COPYRIGHT_TIME_ZONE }).format(new Date())
     const sections: readonly FooterLinkSection[] = [
         { ...ABOUT_SECTION, links: about.map(toExternalLinkItem) },
@@ -89,7 +88,7 @@ export const SiteFooter: FC = async () => {
                 data-slot='site-footer-copyright'
                 className='col-span-full flex h-9 items-center bg-sidebar px-3.5 text-2xs leading-none text-muted-foreground'>
                 © <span className='ms-1 me-1.5 font-mono tabular-nums'>{copyrightYear}</span>
-                {BLOG_OWNER.name}
+                {profile.name}
             </p>
         </footer>
     )

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createApiDataSchema, entityIdSchema } from '@lib/api/api-response.schema'
+import { entityIdSchema } from '@lib/api/api-response.schema'
 
 export const SITE_LINK_SECTIONS = ['about', 'tools'] as const
 
@@ -59,18 +59,6 @@ export const adminSiteLinkSchema = siteLinkSchema.extend({ isHide: z.boolean() }
 
 export type AdminSiteLink = z.infer<typeof adminSiteLinkSchema>
 
-export const siteLinksSchema = z.object({ about: z.array(siteLinkSchema), tools: z.array(siteLinkSchema) })
-
-export type SiteLinks = z.infer<typeof siteLinksSchema>
-
-export const adminSiteLinksSchema = z.object({
-    about: z.array(adminSiteLinkSchema),
-    tools: z.array(adminSiteLinkSchema),
-    version: z.string(),
-})
-
-export type AdminSiteLinks = z.infer<typeof adminSiteLinksSchema>
-
 export const siteLinkInputSchema = z.object({
     id: entityIdSchema.nullable(),
     label: z.string().trim().min(1).max(SITE_LINK_LIMIT.LABEL_MAX),
@@ -80,17 +68,3 @@ export const siteLinkInputSchema = z.object({
 })
 
 export type SiteLinkInput = z.infer<typeof siteLinkInputSchema>
-
-export const siteLinksSaveRequestSchema = z.object({
-    version: z.string(),
-    about: z.array(siteLinkInputSchema).max(SITE_LINK_LIMIT.PER_SECTION),
-    tools: z
-        .array(siteLinkInputSchema.extend({ href: siteLinkInputSchema.shape.href.refine((href) => !href.startsWith(MAILTO_PROTOCOL)) }))
-        .max(SITE_LINK_LIMIT.PER_SECTION),
-})
-
-export type SiteLinksSaveRequest = z.infer<typeof siteLinksSaveRequestSchema>
-
-export const siteLinksApiSchema = createApiDataSchema(siteLinksSchema)
-
-export const adminSiteLinksApiSchema = createApiDataSchema(adminSiteLinksSchema)

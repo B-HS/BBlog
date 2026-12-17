@@ -4,12 +4,13 @@ import { SITE_SPLIT } from '@lib/layout/site-track.constant'
 import { HomeIntro } from '@widgets/home/home-intro'
 
 type HomeLayoutProps = {
+    tagline: string
     notice?: ReactNode
     latest: ReactNode
     more?: ReactNode
 }
 
-export const HomeLayout: FC<HomeLayoutProps> = ({ notice, latest, more }) => {
+export const HomeLayout: FC<HomeLayoutProps> = ({ tagline, notice, latest, more }) => {
     const hasMore = more !== undefined && more !== null
 
     return (
@@ -21,7 +22,7 @@ export const HomeLayout: FC<HomeLayoutProps> = ({ notice, latest, more }) => {
                 hasMore ? 'xl:grid-rows-[auto_minmax(0,1fr)]' : 'xl:grid-rows-[minmax(0,1fr)]',
             )}>
             <div data-slot='home-lead' className='grid gap-px bg-border md:grid-cols-2 xl:col-start-1 xl:row-start-1 xl:grid-cols-1'>
-                <HomeIntro />
+                <HomeIntro tagline={tagline} />
                 {notice}
             </div>
             <div

@@ -2,10 +2,11 @@ import localFont from 'next/font/local'
 import { GoogleAnalytics, GoogleTagManager } from '@next/third-parties/google'
 import { Analytics } from '@vercel/analytics/next'
 import type { FC, PropsWithChildren } from 'react'
+import { getSiteSettings } from '@entities/site-settings'
 import '@app/globals.css'
 import { GA_MEASUREMENT_ID, GTM_CONTAINER_ID } from '@lib/constants'
 import { AppProviders } from '@lib/providers/app-providers.client'
-import { ROOT_METADATA, ROOT_VIEWPORT } from '@lib/seo/site-metadata'
+import { buildRootMetadata, ROOT_VIEWPORT } from '@lib/seo/site-metadata'
 import { SiteHeader } from '@widgets/site-header/site-header'
 
 const jetbrainsMono = localFont({
@@ -22,7 +23,7 @@ const jetbrainsMono = localFont({
 
 const IS_ANALYTICS_ENABLED = process.env.VERCEL === '1'
 
-export const metadata = ROOT_METADATA
+export const generateMetadata = async () => buildRootMetadata(await getSiteSettings())
 
 export const viewport = ROOT_VIEWPORT
 

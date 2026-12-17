@@ -1,14 +1,21 @@
 import { BLOG_DESCRIPTION, BLOG_NAME } from '@entities/owner.constant'
 import type { PostListItem } from '@entities/post.schema'
-import type { SiteLink } from '@entities/site-link.schema'
 import { formatKstIso } from '@lib/format/date'
 import { getArticlePath, getArticlePublishedAt } from '@lib/seo/article-metadata'
-import { createOwnerNode, createWebSiteNode, OWNER_NODE_ID, SITE_HOME_URL, toAbsoluteUrl, WEBSITE_NODE_ID } from '@lib/seo/json-ld/site-json-ld'
+import {
+    createOwnerNode,
+    createWebSiteNode,
+    type JsonLdSiteSource,
+    OWNER_NODE_ID,
+    SITE_HOME_URL,
+    toAbsoluteUrl,
+    WEBSITE_NODE_ID,
+} from '@lib/seo/json-ld/site-json-ld'
 import { HOME_JSON_LD_POST_LIMIT, SITE_LANGUAGE } from '@lib/seo/seo.constant'
 
-export const buildHomeJsonLd = (recentPosts: PostListItem[], aboutLinks: readonly SiteLink[]) => [
-    createWebSiteNode(),
-    createOwnerNode(aboutLinks),
+export const buildHomeJsonLd = (recentPosts: PostListItem[], siteSource: JsonLdSiteSource) => [
+    createWebSiteNode(siteSource),
+    createOwnerNode(siteSource),
     {
         '@type': 'Blog',
         '@id': `${SITE_HOME_URL}#blog`,

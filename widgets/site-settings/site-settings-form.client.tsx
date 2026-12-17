@@ -9,14 +9,14 @@ import { Button } from '@sharpening/shadcn/components/button'
 import { Marker } from '@sharpening/shadcn/components/marker'
 import { Spinner } from '@sharpening/shadcn/components/spinner'
 import { cn } from '@sharpening/shadcn/lib/cn'
-import { saveSiteLinksAction } from '@entities/site-link.action'
-import { fetchAdminSiteLinks } from '@entities/site-link.client'
-import type { AdminSiteLinks } from '@entities/site-link.schema'
+import { saveSiteSettingsAction } from '@entities/site-settings.action'
+import { fetchAdminSiteSettings } from '@entities/site-settings.client'
+import type { AdminSiteSettings } from '@entities/site-settings.schema'
 import { EditorNotice } from '@features/editor/editor-notice'
 import { formatKstTime } from '@features/editor/format-kst-time'
 import {
     siteSettingsFormSchema,
-    toSiteLinksSaveRequest,
+    toSiteSettingsSaveRequest,
     toSiteSettingsFormValues,
     type SiteSettingsFormValues,
 } from '@features/site-settings/site-settings-form.schema'
@@ -24,22 +24,23 @@ import type { ApiFailureCode } from '@lib/api/api-response.schema'
 import { runServerAction } from '@lib/api/run-server-action'
 import { PageBar } from '@widgets/page-bar/page-bar'
 import { SiteLinkSectionEditor } from '@widgets/site-settings/site-link-section-editor.client'
+import { SiteProfileSectionEditor } from '@widgets/site-settings/site-profile-section-editor.client'
 
-type SiteSettingsFormProps = { initial: AdminSiteLinks }
+type SiteSettingsFormProps = { initial: AdminSiteSettings }
 
 type SaveProblem = 'conflict' | 'failed'
 
 const INVALID_FIELD_SELECTOR = '[aria-invalid="true"], [data-section-error]'
 const SAVE_ERROR_FALLBACK = '저장하지 못했습니다. 입력한 내용은 그대로 남아 있으니 잠시 뒤 다시 시도해 주세요.'
 const SAVE_ERROR_MESSAGE: Partial<Record<ApiFailureCode, string>> = {
-    VALIDATION_ERROR: '서버가 입력을 받지 않았습니다. 이름과 주소를 확인해 주세요.',
+    VALIDATION_ERROR: '서버가 입력을 받지 않았습니다. 프로필과 링크의 이름 · 주소를 확인해 주세요.',
     UNAUTHORIZED: '로그인이 풀렸습니다. 입력한 내용을 따로 복사해 두고 다시 로그인해 주세요.',
     FORBIDDEN: '사이트 설정을 바꿀 권한이 없습니다.',
     NETWORK: '서버에 연결하지 못했습니다. 입력한 내용은 그대로 남아 있으니 연결을 확인한 뒤 다시 시도해 주세요.',
 }
 const RELOAD_FAILED_MESSAGE = '최신 내용을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
 
-const toPayloadKey = (values: SiteSettingsFormValues) => JSON.stringify(toSiteLinksSaveRequest(values, ''))
+const toPayloadKey = (values: SiteSettingsFormValues) => JSON.stringify(toSiteSettingsSaveRequest(values, ''))
 
 export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial }) => {
     const formRef = useRef<HTMLFormElement>(null)
@@ -56,14 +57,14 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial }) => {
         defaultValues: savedValues,
         shouldFocusError: false,
     })
-    const [about, tools] = useWatch({ control, name: ['about', 'tools'] })
+    const [profile, about, tools] = useWatch({ control, name: ['profile', 'about', 'tools'] })
     const { errors } = useFormState({ control })
 
-    const isDirty = toPayloadKey({ about, tools }) !== toPayloadKey(savedValues)
+    const isDirty = toPayloadKey({ profile, about, tools }) !== toPayloadKey(savedValues)
     const hasErrors = Object.keys(errors).length > 0
     const isBusy = isSaving || isReloading
 
-    const applyLatest = (latest: AdminSiteLinks) => {
+    const applyLatest = (latest: AdminSiteSettings) => {
         const values = toSiteSettingsFormValues(latest)
         reset(values)
         setSavedValues(values)
@@ -72,7 +73,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial }) => {
 
     const save = async (values: SiteSettingsFormValues, baseVersion: string) => {
         setIsSaving(true)
-        const result = await runServerAction(() => saveSiteLinksAction(toSiteLinksSaveRequest(values, baseVersion)))
+        const result = await runServerAction(() => saveSiteSettingsAction(toSiteSettingsSaveRequest(values, baseVersion)))
         setIsSaving(false)
 
         if (result.ok) {
@@ -103,7 +104,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial }) => {
     const loadLatest = async () => {
         setIsReloading(true)
         try {
-            return await fetchAdminSiteLinks()
+            return await fetchAdminSiteSettings()
         } catch {
             toast.error(RELOAD_FAILED_MESSAGE)
             return null
@@ -200,6 +201,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial }) => {
                     }
                 />
             ) : null}
+            <SiteProfileSectionEditor control={control} />
             <SiteLinkSectionEditor control={control} section='about' eyebrow='ABOUT' title='소개' />
             <SiteLinkSectionEditor control={control} section='tools' eyebrow='TOOLS' title='도구' />
             <div aria-hidden='true' className='min-h-12 flex-1' />

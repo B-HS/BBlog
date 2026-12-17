@@ -1,5 +1,6 @@
-import { BLOG_DESCRIPTION, BLOG_NAME, BLOG_OWNER, BLOG_TAGLINE } from '@entities/owner.constant'
-import { MAILTO_PROTOCOL, type SiteLink } from '@entities/site-link.schema'
+import { BLOG_DESCRIPTION, BLOG_NAME } from '@entities/owner.constant'
+import type { SiteSettings } from '@entities/site-settings'
+import { MAILTO_PROTOCOL } from '@entities/site-link.schema'
 import { SITE_URL } from '@lib/constants'
 import ownerProfileImage from '@lib/images/profile.jpeg'
 import { SITE_LANGUAGE } from '@lib/seo/seo.constant'
@@ -14,30 +15,30 @@ export const WEBSITE_NODE_ID = `${SITE_URL}/#website`
 
 export const OWNER_NODE_ID = `${SITE_URL}/#owner`
 
-export const OWNER_JOB_TITLE = 'Frontend Developer'
+export type JsonLdSiteSource = Pick<SiteSettings, 'profile' | 'about'>
 
 export const toAbsoluteUrl = (pathOrUrl: string) => new URL(pathOrUrl, SITE_HOME_URL).toString()
 
-export const createWebSiteNode = (): JsonLdNode => ({
+export const createWebSiteNode = ({ profile }: JsonLdSiteSource): JsonLdNode => ({
     '@type': 'WebSite',
     '@id': WEBSITE_NODE_ID,
     'name': BLOG_NAME,
-    'alternateName': `${BLOG_OWNER.name} — ${BLOG_TAGLINE}`,
+    'alternateName': `${profile.name} — ${profile.tagline}`,
     'url': SITE_HOME_URL,
     'description': BLOG_DESCRIPTION,
     'inLanguage': SITE_LANGUAGE,
     'publisher': { '@id': OWNER_NODE_ID },
 })
 
-export const createOwnerNode = (aboutLinks: readonly SiteLink[]): JsonLdNode => ({
+export const createOwnerNode = ({ profile, about }: JsonLdSiteSource): JsonLdNode => ({
     '@type': 'Person',
     '@id': OWNER_NODE_ID,
-    'name': BLOG_OWNER.name,
-    'alternateName': BLOG_OWNER.handle,
+    'name': profile.name,
+    'alternateName': profile.handle,
     'url': SITE_HOME_URL,
     'image': toAbsoluteUrl(ownerProfileImage.src),
-    'jobTitle': OWNER_JOB_TITLE,
-    'sameAs': aboutLinks.filter((link) => !link.href.startsWith(MAILTO_PROTOCOL)).map((link) => link.href),
+    'jobTitle': profile.roleLabel,
+    'sameAs': about.filter((link) => !link.href.startsWith(MAILTO_PROTOCOL)).map((link) => link.href),
 })
 
 export const createBreadcrumbNode = (id: string, items: BreadcrumbItem[]): JsonLdNode => ({

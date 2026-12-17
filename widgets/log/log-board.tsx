@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { MESSAGE_PAGE_SIZE } from '@entities/message.constant'
 import type { MessagePage } from '@entities/message.schema'
-import { LOG_PROFILE } from '@entities/owner.constant'
+import { LOG_AVATAR_SRC } from '@entities/owner.constant'
 import { LogComposer } from '@features/log/log-composer.client'
 import { LogEmpty } from '@features/log/log-empty.client'
 import { LogEntryRow } from '@features/log/log-entry-row'
@@ -15,15 +15,16 @@ import { LogPageNav } from '@widgets/log/log-page-nav'
 type LogBoardProps = {
     page: MessagePage
     pageNumber: number
+    authorName: string
 }
 
 const BOARD_CLASS_NAME = 'flex min-w-0 flex-1 flex-col'
 const LIST_CLASS_NAME = 'flex flex-1 flex-col bg-card'
 
-export const LogBoard: FC<LogBoardProps> = ({ page, pageNumber }) => {
+export const LogBoard: FC<LogBoardProps> = ({ page, pageNumber, authorName }) => {
     const entries = page.content.map(toLogEntry)
     const oldestCreatedAt = entries.at(-1)?.createdAt ?? null
-    const rows = entries.map((entry) => <LogEntryRow key={entry.id} entry={entry} avatarSrc={LOG_PROFILE.avatarSrc} />)
+    const rows = entries.map((entry) => <LogEntryRow key={entry.id} entry={entry} avatarSrc={LOG_AVATAR_SRC} />)
 
     if (pageNumber > LOG_FIRST_PAGE) {
         return (
@@ -48,9 +49,9 @@ export const LogBoard: FC<LogBoardProps> = ({ page, pageNumber }) => {
             serverOldestCreatedAt={oldestCreatedAt}
             serverHasMore={pageNumber < page.totalPages}
             total={page.totalElements}
-            avatarSrc={LOG_PROFILE.avatarSrc}>
+            avatarSrc={LOG_AVATAR_SRC}>
             <div data-slot='log-board' className={BOARD_CLASS_NAME}>
-                <LogComposer authorName={LOG_PROFILE.name} avatarSrc={LOG_PROFILE.avatarSrc} />
+                <LogComposer authorName={authorName} avatarSrc={LOG_AVATAR_SRC} />
                 {entries.length === 0 ? (
                     <LogEmpty />
                 ) : (

@@ -103,6 +103,7 @@ const describeState = () => {
             messages: data.messages.length,
             images: data.images.length,
             siteLinks: data.siteLinks.length,
+            siteProfile: data.siteProfile === null ? 0 : 1,
         },
         posts: data.posts
             .toSorted((a, b) => b.postId - a.postId)
