@@ -273,7 +273,7 @@
 
     "@sharpening/scrollbar-toc": ["@sharpening/scrollbar-toc@../vendor/sharpening/sharpening-scrollbar-toc-0.1.0.tgz", { "hasInstallScript": true }, "sha512-KsV8IpOHP6Rl1Mcz20R8vtI5BiPBLW2T1KKjIz7wivCOWFR6TAcbf+p8CF7/YC1nvRKwJVEyxtchLeP78pAOgA=="],
 
-    "@sharpening/shadcn": ["@sharpening/shadcn@../vendor/sharpening/sharpening-shadcn-0.1.0.tgz", { "peerDependencies": { "@sharpening/css": "^0.1.0", "@sharpening/scrollbar-toc": "^0.1.0", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "lucide-react": "^1.0.0", "radix-ui": "^1.0.0", "react": "^19.0.0", "sonner": "^2.0.0", "tailwind-merge": "^3.0.0" } }, "sha512-Cnr2UeJ8QuYHeeMgqdpzkM42EVQVV/enbw8fLpcuTS9suYP9YIyaB3N2CDTgtizLZY7SiNbpJg65wRGSNVQpiQ=="],
+    "@sharpening/shadcn": ["@sharpening/shadcn@../vendor/sharpening/sharpening-shadcn-0.1.0.tgz", { "peerDependencies": { "@sharpening/css": "^0.1.0", "@sharpening/scrollbar-toc": "^0.1.0", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "lucide-react": "^1.0.0", "radix-ui": "^1.0.0", "react": "^19.0.0", "sonner": "^2.0.0", "tailwind-merge": "^3.0.0" } }, "sha512-ZEQLhCM6pJibw8dFO/6dQg8Qgax6oBTHVDTW3jYyIiSDu7h/nvCWWH9AEnJC4+wCNGnh+18LIg4qibx7REnlUA=="],
 
     "@standard-schema/utils": ["@standard-schema/utils@0.3.0", "", {}, "sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g=="],
 
