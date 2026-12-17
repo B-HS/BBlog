@@ -119,6 +119,18 @@
 - [x] e. bblog 운영 반영(`vercel` `72ea251`, 사용자가 직접 푸시). 운영 글 5편의 코드 블록 104개에 브라우저 스크롤바 없음, 푸터와 글 왼쪽 패널의 소개 링크가 DB 값, `/settings` 손님 404
 - [ ] f. 운영에서 사용자 확인: `/settings` 저장
 
+## 작업 9 — 표 가상 스크롤 · 프로필 설정 · 홈 빈칸 · b-hub 취약 패키지 (2026-12-17)
+
+> 계약: [docs/memory/site-links/02-profile-contract.md](./memory/site-links/02-profile-contract.md)
+
+- [x] a. Sharpening `Table` 가로 스크롤을 `VirtualScroll` 로 변경, `VirtualScroll` 이 RTL 범위를 다루게 수정(Sharpening `86db5dc`), 새 패키지 반영. 운영 글에는 아직 표가 없다
+- [x] b. b-hub: `site_profile` 테이블과 시드, `GET /api/blog/site-settings`, `GET · PUT /api/blog/admin/site-settings`(프로필과 링크를 한 트랜잭션으로 저장). 운영 배포 `a0e675b`
+- [x] c. bblog: `/settings` 에 프로필 구역, 이름 · 핸들 · 직함 · 한 줄 소개 · 로그 문구 · 시작일 · 위치를 DB 값으로 변경. 사이트 OG 이미지는 300초 ISR, 주소 버전은 값의 해시
+- [x] d. 홈 최근 로그를 공지 · 주제 수와 폭에 따라 5 ~ 10개. 운영 데이터 1440 폭의 왼쪽 빈칸 약 320px -> 35px(안쪽 여백 포함), 오른쪽 빈칸 없음
+- [x] e. b-hub 취약 패키지: `mongodb` 7.10.1, `satori` 0.66.1(레이아웃 기본값이 바뀌어 썸네일 · 배지에 `box-sizing` 보정), `deploy/upload-server` 의 `sharp` 0.35.6
+- [ ] f. bblog 운영 반영(`vercel`)
+- [ ] g. 업로드 서버 Docker 재배포(사용자), metrics 수집이 다시 쓰일 때 동작 확인(토큰 마지막 사용 2026-07-22)
+
 ## 진행 로그
 
 - 2026-07-10: 정찰 완료(기준선 tsc PASS · 테스트 없음), 합의 문서 기록, 체크리스트 작성.
