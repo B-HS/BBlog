@@ -148,6 +148,17 @@
 - [x] c. 검증 — Next 의 `resolveRobots` 로 실제 출력 확인, `next typegen` 뒤 `tsc --noEmit` 0, prettier 통과
 - [ ] d. 운영 반영(사용자 병합 뒤 Vercel 배포). robots.txt 는 크롤러가 다시 받아 갈 때부터 적용된다
 
+## 작업 11 — 반복 요청에 약한 곳 줄이기 (2026-12-18)
+
+> ClaudeBot 일(작업 10) 뒤 다른 크롤러 · 반복 요청에 약한 곳을 점검했다. 브랜치 `fix/article-crawl-abuse`, PR 로 올리고 병합은 사용자가 한다. b-hub 쪽(키워드 검색 · 댓글 쓰기 레이트 리밋)은 b-hub 의 `fix/blog-public-rate-limit` PR 이다.
+
+- [x] a. `app/robots.ts` — 글 목록의 `tagIds` · `tagId` · `keyword` · `notice` · `status` 조합과 로그인 · 에디터 경로를 모든 크롤러에 차단. 이미지 최적화 · OG · `/md/` 차단은 ClaudeBot 에만 남김(검색 이미지 · 링크 미리보기용)
+- [x] b. 필터 레일 · 조건 바 링크에 `prefetch={false}`, 태그 · 해제 · 초기화 링크는 `rel='nofollow'`, 카테고리 링크는 색인 대상 목록에서만 따라가게 함(`isArticleListIndexable`)
+- [x] c. 목록 `page` 상한 1000(`ARTICLE_LIST_PAGE_MAX`) — 큰 페이지 번호마다 캐시 키가 새로 생기는 것을 막음
+- [x] d. `getServerSession` 은 better-auth 세션 쿠키가 있을 때만 b-hub 세션 조회(분석 쿠키만 있는 방문마다 캐시 없는 조회가 나가던 것)
+- [x] e. 검증 — `next typegen` 뒤 `tsc --noEmit` 0, 바꾼 파일 prettier 통과, Next 의 `resolveRobots` 로 robots.txt 출력 확인. `next build` 는 컴파일 · 타입 검사까지 통과하고 정적 생성에서 이 환경이 `api.gumyo.net` 에 닿지 못해 멈춤(코드 문제 아님, Vercel 미리 보기 빌드로 확인)
+- [ ] f. 운영 반영(사용자 병합 뒤 Vercel 배포)
+
 ## 진행 로그
 
 - 2026-07-10: 정찰 완료(기준선 tsc PASS · 테스트 없음), 합의 문서 기록, 체크리스트 작성.
@@ -171,6 +182,7 @@
 - 2026-12-17: 작업 7-3 i-2 완료. 새 블로그 운영 반영. 되돌리기는 Vercel 의 이전 배포 승격 또는 `vercel-v1`.
 - 2026-12-17: 작업 9 a · b 완료. `mdast-util-to-hast` 13.2.2, `bun audit` 0건. PR 로 올림.
 - 2026-12-18: 작업 10 a ~ c 완료. ClaudeBot 전용 robots 그룹(Crawl-delay 10, 무한 조합 경로 차단). PR 로 올림.
+- 2026-12-18: 작업 11 a ~ e 완료. 모든 크롤러 대상 robots 조합 차단 · 필터 링크 nofollow · 페이지 상한 · 세션 쿠키 없으면 세션 조회 생략. PR 로 올림.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
