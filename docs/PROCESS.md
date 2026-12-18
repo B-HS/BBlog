@@ -139,6 +139,15 @@
 - [x] b. 검증(Bun 1.3.14, Vercel 과 같은 버전): `bun install --frozen-lockfile` 통과, `bun audit` 0건(323 패키지), `next build` 컴파일 · TypeScript 통과, 이후 `bunx tsc --noEmit` 0. 정적 페이지 생성은 이 환경에서 `api.gumyo.net` 에 닿지 못해 멈췄다(의존성과 무관). remark-parse → remark-gfm → remark-rehype 로 코드 블록 · 각주 변환 확인
 - [ ] c. 운영 반영(사용자 병합 뒤 Vercel 배포)
 
+## 작업 10 — ClaudeBot 크롤링 양 줄이기 (2026-12-18)
+
+> Cloudflare 에서 ClaudeBot 요청이 하루 약 93.9만 건. 막지 않고 양만 줄인다. 브랜치 `chore/claudebot-crawl-delay`, PR 로 올리고 병합은 사용자가 한다.
+
+- [x] a. 끝없이 늘어나는 주소 확인 — 글 목록 태그 필터가 선택한 태그에 하나씩 덧붙인 링크를 만들어(최대 10개, 순서 포함) 카테고리 · 페이지와 곱해진다. 모든 페이지의 로그인 링크가 `?next=` 로 주소마다 다르다. `/_next/image` 는 이미지마다 폭 · 품질 조합이 생긴다
+- [x] b. `app/robots.ts` 에 ClaudeBot 그룹 추가 — `Crawl-delay: 10`, 기본 그룹의 `/api/` 반복, 이미지 최적화 · OG · `/md/` 내부 경로 · 로그인 · 에디터 경로, 글 목록의 `tagIds` · `tagId` · `keyword` · `notice` · `status` 조합 차단. 글 본문, `categoryId` · `page` 목록, `.md` 원문, sitemap · feed · llms.txt 는 그대로 허용. 다른 봇 규칙은 그대로
+- [x] c. 검증 — Next 의 `resolveRobots` 로 실제 출력 확인, `next typegen` 뒤 `tsc --noEmit` 0, prettier 통과
+- [ ] d. 운영 반영(사용자 병합 뒤 Vercel 배포). robots.txt 는 크롤러가 다시 받아 갈 때부터 적용된다
+
 ## 진행 로그
 
 - 2026-07-10: 정찰 완료(기준선 tsc PASS · 테스트 없음), 합의 문서 기록, 체크리스트 작성.
@@ -161,6 +170,7 @@
 - 2026-12-17: 작업 7-3 f ~ i-1 완료. 실제 운영 데이터로 빌드해 본문의 폭 없는 공백 때문에 OG 이미지 6장의 요약이 겹치는 문제와 요약의 구분선 잔재를 발견해 고침.
 - 2026-12-17: 작업 7-3 i-2 완료. 새 블로그 운영 반영. 되돌리기는 Vercel 의 이전 배포 승격 또는 `vercel-v1`.
 - 2026-12-17: 작업 9 a · b 완료. `mdast-util-to-hast` 13.2.2, `bun audit` 0건. PR 로 올림.
+- 2026-12-18: 작업 10 a ~ c 완료. ClaudeBot 전용 robots 그룹(Crawl-delay 10, 무한 조합 경로 차단). PR 로 올림.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
