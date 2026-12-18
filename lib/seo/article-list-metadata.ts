@@ -55,7 +55,7 @@ const buildBaseDescription = (source: ArticleListSeoSource) => {
     return `${BLOG_NAME} 의 글 ${total}편을 최신순으로 모았습니다.`
 }
 
-export const isArticleListIndexable = ({ query }: ArticleListSeoSource) =>
+export const isArticleListIndexable = ({ query }: Pick<ArticleListSeoSource, 'query'>) =>
     !query.keyword && query.tagIds.length === 0 && !query.isNoticeOnly && !query.status
 
 export const buildArticleListTitle = (source: ArticleListSeoSource) => {

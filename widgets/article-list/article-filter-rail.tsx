@@ -10,6 +10,7 @@ import type { ArticleFilterOption, ArticleListQuery } from '@features/article-li
 import { buildArticleListHref } from '@features/article-list/build-article-list-href'
 import { CountText } from '@features/state/count-text'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'
+import { isArticleListIndexable } from '@lib/seo/article-list-metadata'
 import { SectionBar } from '@widgets/section-bar/section-bar'
 
 const CATEGORY_TITLE_ID = 'article-rail-category-title'
@@ -34,6 +35,7 @@ export const ArticleFilterRail: FC<ArticleFilterRailProps> = ({ query, categorie
     const categoryRows = [{ id: undefined, label: '전체', count: undefined }, ...categories]
     const selectedCount = query.tagIds.length
     const isTagLimitReached = selectedCount >= ARTICLE_TAG_FILTER_MAX
+    const categoryLinkRel = isArticleListIndexable({ query }) ? undefined : 'nofollow'
 
     return (
         <aside
@@ -52,6 +54,8 @@ export const ArticleFilterRail: FC<ArticleFilterRailProps> = ({ query, categorie
                                     <Link
                                         href={buildArticleListHref({ ...base, categoryId: isActive ? undefined : category.id })}
                                         scroll={false}
+                                        prefetch={false}
+                                        rel={categoryLinkRel}
                                         aria-current={isActive ? 'true' : undefined}
                                         data-slot='article-rail-category'
                                         data-category-id={category.id ?? 'all'}
@@ -87,6 +91,8 @@ export const ArticleFilterRail: FC<ArticleFilterRailProps> = ({ query, categorie
                                     <Link
                                         href={buildArticleListHref({ ...base, tagIds: [] })}
                                         scroll={false}
+                                        prefetch={false}
+                                        rel='nofollow'
                                         aria-label='태그 선택 해제'
                                         data-action='clear-tags'>
                                         <X aria-hidden='true' className='size-3' />
@@ -115,6 +121,8 @@ export const ArticleFilterRail: FC<ArticleFilterRailProps> = ({ query, categorie
                                             tagIds: isSelected ? query.tagIds.filter((id) => id !== tag.id) : [...query.tagIds, tag.id],
                                         })}
                                         scroll={false}
+                                        prefetch={false}
+                                        rel='nofollow'
                                         aria-current={isSelected ? 'true' : undefined}
                                         aria-disabled={isDisabled || undefined}
                                         data-slot='article-rail-tag'

@@ -84,6 +84,8 @@ export const ArticleConditionBar: FC<ArticleConditionBarProps> = ({ query, categ
                                 <Link
                                     href={item.removeHref}
                                     scroll={false}
+                                    prefetch={false}
+                                    rel='nofollow'
                                     aria-label={`${item.name} 조건 빼기`}
                                     data-slot='article-condition-remove'
                                     className={cn(
@@ -106,7 +108,12 @@ export const ArticleConditionBar: FC<ArticleConditionBarProps> = ({ query, categ
                         variant='ghost'
                         size='xs'
                         className={cn('relative text-muted-foreground hover:text-foreground', COARSE_POINTER_TOUCH_TARGET)}>
-                        <Link href={buildArticleListResetHref(query.status)} scroll={false} data-action='reset-filter'>
+                        <Link
+                            href={buildArticleListResetHref(query.status)}
+                            scroll={false}
+                            prefetch={false}
+                            rel='nofollow'
+                            data-action='reset-filter'>
                             <RotateCcw aria-hidden='true' />
                             초기화
                             <ArticleLinkPending />
