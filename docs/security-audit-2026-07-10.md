@@ -72,3 +72,4 @@ pnpm audit 실행 결과 총 3건 (high 1, moderate 2):
 - 컨벤션 리팩토링(커밋 82dd88c)으로 캐시 태그 상수가 QUERY_KEY 에서 분리돼 `CACHE_TAG` 로 옮겨졌다. BBLOG-2 가 지목한 `QUERY_KEY.POST.MAIN='mainPostLists'` 는 현재 `CACHE_TAG.POST_MAIN='mainPostLists'` 로, 문자열 값·태깅 동작·영향 범위는 동일하다. `/api/revalidate` 의 화이트리스트도 `Object.values(CACHE_TAG)` 기준으로 갱신됐다.
 - 근본원인 문단에서 인가 재사용 근거로 든 서버 레이아웃 중 `app/admin/layout.tsx` 는 제거됐고, 현재는 `app/(editor)/layout.tsx` 의 동일 getServerSession 경로가 남아 세션 게이트 근거로 유효하다.
 - BBLOG-3 는 admin UI 관련 클릭재킹을 예시로 들었으나 admin 제거 후에도 콘텐츠 작성은 editor 라우트(작성자 전용)로 유지되므로 CSP 부재 하드닝 판단은 그대로 유효하다.
+- BBLOG-4 는 2026-12-17 기준 해소됐다. defu 6.1.5 · postcss 8.5.33 은 이전 의존성 갱신으로, `mdast-util-to-hast` 는 13.2.2 로 올려(PROCESS 작업 9) `bun audit` 0건이다.

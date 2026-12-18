@@ -131,6 +131,14 @@
 - [x] f. bblog 운영 반영(`vercel` `815b6fe`, 사용자가 직접 푸시)
 - [ ] g. 업로드 서버 Docker 재배포(사용자), metrics 수집이 다시 쓰일 때 동작 확인(토큰 마지막 사용 2026-07-22)
 
+## 작업 9 — CVE 대응 의존성 갱신 (2026-12-17)
+
+> 브랜치 `chore/cve-deps`(`origin/vercel` 에서 분기), PR 로 올리고 병합은 사용자가 한다. `bun audit` 결과 `mdast-util-to-hast` 13.2.0(moderate, class 속성 미살균, GHSA-4fh9-h7wg-q85m, remark-rehype 경유) 1건.
+
+- [x] a. `bun.lock` 의 `mdast-util-to-hast` 항목(버전 · integrity)과 `remark-rehype` 의 의존 표기만 13.2.2 로 변경. `bun install` 로 다시 풀면 락파일이 v2 로 바뀌므로 항목만 고쳤다. lockfileVersion 1 유지
+- [x] b. 검증(Bun 1.3.14, Vercel 과 같은 버전): `bun install --frozen-lockfile` 통과, `bun audit` 0건(323 패키지), `next build` 컴파일 · TypeScript 통과, 이후 `bunx tsc --noEmit` 0. 정적 페이지 생성은 이 환경에서 `api.gumyo.net` 에 닿지 못해 멈췄다(의존성과 무관). remark-parse → remark-gfm → remark-rehype 로 코드 블록 · 각주 변환 확인
+- [ ] c. 운영 반영(사용자 병합 뒤 Vercel 배포)
+
 ## 진행 로그
 
 - 2026-07-10: 정찰 완료(기준선 tsc PASS · 테스트 없음), 합의 문서 기록, 체크리스트 작성.
@@ -152,12 +160,13 @@
 - 2026-12-17: 작업 7-3 d · e 완료. 프로덕션 빌드에서 HTTP 162건 · 이미지 118건 · 임시저장 32건 검사(HTTP 1건은 홈 주소 끝 `/` 비교식 문제로 검사 쪽을 고침).
 - 2026-12-17: 작업 7-3 f ~ i-1 완료. 실제 운영 데이터로 빌드해 본문의 폭 없는 공백 때문에 OG 이미지 6장의 요약이 겹치는 문제와 요약의 구분선 잔재를 발견해 고침.
 - 2026-12-17: 작업 7-3 i-2 완료. 새 블로그 운영 반영. 되돌리기는 Vercel 의 이전 배포 승격 또는 `vercel-v1`.
+- 2026-12-17: 작업 9 a · b 완료. `mdast-util-to-hast` 13.2.2, `bun audit` 0건. PR 로 올림.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
 > 합의 6번(운영 지장 이슈만 즉시 수정)에 따라 아래 low/info 는 의도적으로 이번 세션에서 제외했다. 상세는 [docs/security-audit-2026-07-10.md](./security-audit-2026-07-10.md).
 
 - [ ] BBLOG-3 [low] 보안 헤더/CSP 부재 (next.config.ts headers() 없음, 현재도 미적용) — 하드닝.
-- [ ] BBLOG-4 [low] 전이 의존성 취약점 3건(defu·mdast-util-to-hast·postcss) — package.json 에 overrides 미추가(현행 유지). 정기 갱신 대상.
+- [x] BBLOG-4 [low] 전이 의존성 취약점 3건(defu·mdast-util-to-hast·postcss) — defu 6.1.5 · postcss 8.5.33 은 이전 갱신으로 해소, mdast-util-to-hast 는 작업 9 에서 13.2.2 로 갱신.
 - [ ] BBLOG-6 [info] user-card 외부 링크 rel='noopener' 누락(현재도 target='_blank'만) — 신뢰 정적 URL이라 실위험 없음.
 - [ ] revalidate 인가를 admin/author role 로 좁히는 강화(현재 로그인 사용자 전원 허용) — 흐름 변경이라 별도 단계.
