@@ -1,5 +1,6 @@
 import {
     ARTICLE_KEYWORD_MAX_LENGTH,
+    ARTICLE_LIST_PAGE_MAX,
     ARTICLE_LIST_PARAM,
     ARTICLE_LIST_STATUSES,
     ARTICLE_NOTICE_PARAM_VALUE,
@@ -44,6 +45,6 @@ export const parseArticleListQuery = (params: RawSearchParams, context: ParseCon
         keyword: keyword ? keyword : undefined,
         isNoticeOnly: readFirst(params[ARTICLE_LIST_PARAM.NOTICE]) === ARTICLE_NOTICE_PARAM_VALUE,
         status: ARTICLE_LIST_STATUSES.find((status) => status === rawStatus),
-        page: toPositiveInteger(readFirst(params[ARTICLE_LIST_PARAM.PAGE])) ?? 1,
+        page: Math.min(toPositiveInteger(readFirst(params[ARTICLE_LIST_PARAM.PAGE])) ?? 1, ARTICLE_LIST_PAGE_MAX),
     }
 }

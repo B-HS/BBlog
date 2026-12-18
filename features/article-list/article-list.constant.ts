@@ -14,6 +14,8 @@ export const ARTICLE_LIST_PARAM = {
 
 export const ARTICLE_LIST_PAGE_SIZE = 24
 
+export const ARTICLE_LIST_PAGE_MAX = 1000
+
 export const ARTICLE_LIST_STATUSES = ['all', 'public', 'scheduled', 'draft', 'revising', 'hidden'] as const
 
 export type ArticleListStatus = (typeof ARTICLE_LIST_STATUSES)[number]
