@@ -2,7 +2,7 @@
 
 import { useState, type FC, type MouseEvent } from 'react'
 import { ImageIcon, TriangleAlert } from 'lucide-react'
-import { Alert, AlertDescription } from '@sharpening/shadcn/components/alert'
+import { Alert, AlertDescription } from '@sharpening/core/components/alert'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -12,10 +12,10 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@sharpening/shadcn/components/alert-dialog'
-import { Empty } from '@sharpening/shadcn/components/empty'
-import { Skeleton } from '@sharpening/shadcn/components/skeleton'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+} from '@sharpening/core/components/alert-dialog'
+import { Empty } from '@sharpening/core/components/empty'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { Spinner } from '@sharpening/core/components/spinner'
 import type { ImageAsset } from '@entities/image.type'
 import { EditorImageTile } from '@features/editor/editor-image-tile.client'
 import { useEditorSession } from '@features/editor/use-editor-session'

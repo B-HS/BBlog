@@ -2,8 +2,8 @@
 
 import type { FC, ReactNode } from 'react'
 import { useFormState } from 'react-hook-form'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/shadcn/components/tabs'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/core/components/tabs'
+import { cn } from '@sharpening/core/lib/cn'
 import { EDITOR_TABS, SPLIT_LAYOUT_MEDIA_QUERY } from '@features/editor/editor.constant'
 import type { EditorFormValues } from '@features/editor/editor-form.schema'
 import { EDITOR_LAYOUT_CLASS, EDITOR_PANE_VISIBILITY, EDITOR_TAB_CLASS } from '@features/editor/editor-layout-class.constant'

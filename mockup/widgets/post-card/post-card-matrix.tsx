@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { LineClipFrame } from '@lib/layout/line-clip-frame'
 import type { PostCardMatrixBreakpoint, PostCardMatrixColumnCount, PostCardMatrixColumns } from '@widgets/post-card/post-card-matrix.type'
 

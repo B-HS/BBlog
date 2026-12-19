@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Marker } from '@sharpening/shadcn/components/marker'
+import { Marker } from '@sharpening/core/components/marker'
 import type { PostListItem } from '@entities/post.type'
 import { formatDate } from '@lib/format/date'
 import { HOME_SECTION_CLASS } from '@widgets/home/home-layout.constant'

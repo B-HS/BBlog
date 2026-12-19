@@ -1,4 +1,4 @@
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 
 export const POST_DETAIL_GRID_CLASS_NAME = cn(
     'grid min-w-0 flex-1 grid-rows-[auto_auto_auto_1fr] gap-px bg-border lg:grid-rows-[auto_1fr]',

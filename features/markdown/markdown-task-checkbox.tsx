@@ -1,7 +1,7 @@
 import type { ComponentProps, FC } from 'react'
 import { Check } from 'lucide-react'
 import type { Element } from 'hast'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 
 type MarkdownTaskCheckboxProps = ComponentProps<'input'> & { node?: Element }
 

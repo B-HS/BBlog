@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { ComponentProps, FC } from 'react'
 import { CornerLeftUp, Hash } from 'lucide-react'
 import type { Element } from 'hast'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { COARSE_POINTER_TOUCH_TARGET } from '@lib/layout/touch-target.constant'
 
 type MarkdownLinkProps = ComponentProps<'a'> & { node?: Element }

@@ -1,9 +1,9 @@
 'use client'
 
 import type { FC } from 'react'
-import { DatePicker } from '@sharpening/shadcn/components/date-picker'
-import { Field, FieldError, FieldLabel } from '@sharpening/shadcn/components/field'
-import { NativeSelect } from '@sharpening/shadcn/components/native-select'
+import { DatePicker } from '@sharpening/core/components/date-picker'
+import { Field, FieldError, FieldLabel } from '@sharpening/core/components/field'
+import { NativeSelect } from '@sharpening/core/components/native-select'
 import { EDITOR_ELEMENT_ID, KST_LABEL, SCHEDULE_STEP_MINUTES } from '@features/editor/editor.constant'
 import { useEditorSession } from '@features/editor/use-editor-session'
 

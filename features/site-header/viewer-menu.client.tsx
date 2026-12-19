@@ -6,9 +6,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarClock, Check, ChevronDown, EyeOff, FileDiff, FilePenLine, LogOut, Settings } from 'lucide-react'
 import { useState, type FC } from 'react'
 import { toast } from 'sonner'
-import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/shadcn/components/avatar'
-import { Badge } from '@sharpening/shadcn/components/badge'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
+import { Badge } from '@sharpening/core/components/badge'
+import { Button } from '@sharpening/core/components/button'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -16,8 +16,8 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@sharpening/shadcn/components/dropdown-menu'
-import { cn } from '@sharpening/shadcn/lib/cn'
+} from '@sharpening/core/components/dropdown-menu'
+import { cn } from '@sharpening/core/lib/cn'
 import type { SessionUser } from '@lib/auth/session.schema'
 import { adminPostCountsQueryOptions } from '@entities/post.client'
 import { signOutAndRefresh } from '@entities/session.client'

@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import type { PostListItem } from '@entities/post.schema'
 import { formatDate, formatKstIso } from '@lib/format/date'
 import { LinkRow } from '@widgets/link-row/link-row'

@@ -1,7 +1,7 @@
 'use client'
 
 import type { FC } from 'react'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/shadcn/components/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 import { SITE_LINK_ICON_COMPONENT } from '@entities/site-link-icon.constant'
 import { SITE_LINK_ICONS, siteLinkIconSchema, type SiteLinkIcon } from '@entities/site-link.schema'
 

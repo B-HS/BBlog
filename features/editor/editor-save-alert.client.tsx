@@ -2,8 +2,8 @@
 
 import { RotateCw, TriangleAlert, X } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+import { Button } from '@sharpening/core/components/button'
+import { Spinner } from '@sharpening/core/components/spinner'
 import type { EditorOperation } from '@features/editor/editor.type'
 import { EDITOR_ERROR_MESSAGE } from '@features/editor/editor-error-message.constant'
 import { EditorNotice } from '@features/editor/editor-notice'

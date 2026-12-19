@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import type { ExternalLinkItem } from '@entities/owner.type'
 import { getSiteSettings } from '@entities/site-settings'
 import { toExternalLinkItem } from '@entities/to-external-link-item'

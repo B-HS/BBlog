@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { CountText } from '@features/state/count-text'
 import { SiteMain } from '@lib/layout/site-main'
 import { SITE_SPLIT } from '@lib/layout/site-track.constant'

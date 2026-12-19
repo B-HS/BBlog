@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/shadcn/components/table'
-import { Badge } from '@sharpening/shadcn/components/badge'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/core/components/table'
+import { Badge } from '@sharpening/core/components/badge'
 import type { MockScreenEntry, MockScreenGroup } from '@lib/mock/mock-screens.constant'
 import { MockupApiBadge } from '@widgets/mockup-index/mockup-api-badge'
 import { MockupSectionBar } from '@widgets/mockup-index/mockup-section-bar'

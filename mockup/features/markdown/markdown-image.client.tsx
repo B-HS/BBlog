@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState, type FC } from 'react'
 import { ImageOff } from 'lucide-react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { isRenderableImageSrc } from '@features/markdown/is-renderable-image-src'
 
 type MarkdownImageProps = {

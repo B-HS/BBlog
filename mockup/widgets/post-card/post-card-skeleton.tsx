@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { Skeleton } from '@sharpening/shadcn/components/skeleton'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { cn } from '@sharpening/core/lib/cn'
 
 type PostCardSkeletonProps = {
     hasTags?: boolean

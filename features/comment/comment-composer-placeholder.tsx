@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { Skeleton } from '@sharpening/shadcn/components/skeleton'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { cn } from '@sharpening/core/lib/cn'
 import { COMMENT_COMPOSER_MIN_HEIGHT_CLASS_NAME } from '@features/comment/comment.constant'
 
 export const CommentComposerPlaceholder: FC = () => (

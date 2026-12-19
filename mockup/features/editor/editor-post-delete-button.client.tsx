@@ -14,9 +14,9 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@sharpening/shadcn/components/alert-dialog'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+} from '@sharpening/core/components/alert-dialog'
+import { Button } from '@sharpening/core/components/button'
+import { Spinner } from '@sharpening/core/components/spinner'
 import { DELETE_SIMULATION_MS, EDITOR_TOAST } from '@features/editor/editor.constant'
 import { wait } from '@features/editor/wait'
 

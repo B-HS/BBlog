@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { Skeleton } from '@sharpening/shadcn/components/skeleton'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { cn } from '@sharpening/core/lib/cn'
 import { ARTICLE_LIST_PAGE_SIZE } from '@features/article-list/article-list.constant'
 import { SiteMain } from '@lib/layout/site-main'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'

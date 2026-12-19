@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { SITE_SPLIT } from '@lib/layout/site-track.constant'
 import { HomeIntro } from '@widgets/home/home-intro'
 

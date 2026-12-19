@@ -1,8 +1,8 @@
 'use client'
 
 import type { FC } from 'react'
-import { Badge } from '@sharpening/shadcn/components/badge'
-import { Marker } from '@sharpening/shadcn/components/marker'
+import { Badge } from '@sharpening/core/components/badge'
+import { Marker } from '@sharpening/core/components/marker'
 import { EDITOR_REQUIRED_FIELD_LABEL } from '@features/editor/editor.constant'
 import type { EditorPostStatus, EditorSession } from '@features/editor/editor.type'
 import { formatKstTime } from '@features/editor/format-kst-time'

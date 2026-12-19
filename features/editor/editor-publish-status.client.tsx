@@ -1,7 +1,7 @@
 'use client'
 
 import type { FC } from 'react'
-import { Badge } from '@sharpening/shadcn/components/badge'
+import { Badge } from '@sharpening/core/components/badge'
 import { formatDateTime, formatKstIso } from '@lib/format/date'
 import { KST_LABEL } from '@features/editor/editor.constant'
 import { useEditorSession } from '@features/editor/use-editor-session'

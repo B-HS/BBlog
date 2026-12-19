@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { HEADER_CELL_STATE_CLASS } from '@features/site-header/header-cell-state-class.constant'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'
 

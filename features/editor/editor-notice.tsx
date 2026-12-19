@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from 'react'
-import { Alert, AlertDescription } from '@sharpening/shadcn/components/alert'
+import { Alert, AlertDescription } from '@sharpening/core/components/alert'
 
 type EditorNoticeProps = {
     slot: string

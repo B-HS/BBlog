@@ -1,7 +1,7 @@
 'use client'
 
 import { use, type FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { CommentCountContext } from '@features/comment/comment-count-context.client'
 
 type CommentCountValueProps = { className?: string }

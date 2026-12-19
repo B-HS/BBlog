@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { BRAND_LABEL } from '@entities/owner.constant'
 import { AccountCell } from '@features/site-header/account-cell.client'
 import { SiteNav } from '@features/site-header/site-nav.client'

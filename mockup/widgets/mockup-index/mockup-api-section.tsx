@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/shadcn/components/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/core/components/table'
 import { MOCK_API_PRIORITY_DEFINITIONS, MOCK_API_PROPOSALS, MOCK_SCREENS, type MockApiId } from '@lib/mock/mock-screens.constant'
 import { MockupPriorityBadge } from '@widgets/mockup-index/mockup-priority-badge'
 import { MockupSectionBar } from '@widgets/mockup-index/mockup-section-bar'

@@ -3,9 +3,9 @@
 import { useTheme } from 'next-themes'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/shadcn/components/tooltip'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Button } from '@sharpening/core/components/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
+import { cn } from '@sharpening/core/lib/cn'
 import { HEADER_CELL_STATE_CLASS } from '@features/site-header/header-cell-state-class.constant'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'
 

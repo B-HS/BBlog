@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { MediaImage } from '@sharpening/shadcn/components/media-image'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { MediaImage } from '@sharpening/core/components/media-image'
+import { cn } from '@sharpening/core/lib/cn'
 import { LOG_PROFILE } from '@entities/owner.constant'
 import { LogInfoCollapsible } from '@features/log/log-info-collapsible.client'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'

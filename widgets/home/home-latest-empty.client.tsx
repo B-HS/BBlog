@@ -2,7 +2,7 @@
 
 import { FileText } from 'lucide-react'
 import type { FC } from 'react'
-import { Empty } from '@sharpening/shadcn/components/empty'
+import { Empty } from '@sharpening/core/components/empty'
 import { FirstPostLinkButton } from '@features/home/first-post-link-button'
 import { useViewer } from '@features/state/use-viewer.client'
 

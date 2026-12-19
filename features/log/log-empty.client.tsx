@@ -2,7 +2,7 @@
 
 import { MessageSquareText } from 'lucide-react'
 import type { FC } from 'react'
-import { Empty } from '@sharpening/shadcn/components/empty'
+import { Empty } from '@sharpening/core/components/empty'
 import { LOG_EMPTY_DESCRIPTION } from '@features/log/log-feed.constant'
 import { useViewer } from '@features/state/use-viewer.client'
 

@@ -4,9 +4,9 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Check, ChevronDown, EyeOff, FilePenLine, LogOut } from 'lucide-react'
 import type { FC } from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/shadcn/components/avatar'
-import { Badge } from '@sharpening/shadcn/components/badge'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
+import { Badge } from '@sharpening/core/components/badge'
+import { Button } from '@sharpening/core/components/button'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -14,8 +14,8 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@sharpening/shadcn/components/dropdown-menu'
-import { cn } from '@sharpening/shadcn/lib/cn'
+} from '@sharpening/core/components/dropdown-menu'
+import { cn } from '@sharpening/core/lib/cn'
 import type { getAdminPostCounts } from '@entities/home.mock'
 import type { SessionUser } from '@entities/session.type'
 import { HEADER_CELL_STATE_CLASS } from '@features/site-header/header-cell-state-class.constant'

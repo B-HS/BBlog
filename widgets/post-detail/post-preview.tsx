@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { ScrollbarToc } from '@sharpening/shadcn/components/scrollbar-toc'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { ScrollbarToc } from '@sharpening/core/components/scrollbar-toc'
+import { cn } from '@sharpening/core/lib/cn'
 import type { CategoryItem } from '@entities/category.schema'
 import type { PostEditorResponse } from '@entities/post-admin.schema'
 import type { TagItem } from '@entities/tag.schema'

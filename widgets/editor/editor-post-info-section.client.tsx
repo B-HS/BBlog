@@ -1,7 +1,7 @@
 'use client'
 
 import type { FC } from 'react'
-import { Typography } from '@sharpening/shadcn/components/typography'
+import { Typography } from '@sharpening/core/components/typography'
 import { formatDate, formatDateTime, formatKstIso } from '@lib/format/date'
 import { EDITOR_PATH } from '@features/editor/editor.constant'
 import { EditorPostDeleteButton } from '@features/editor/editor-post-delete-button.client'

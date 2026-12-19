@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { ArrowRight, EyeOff, FilePenLine } from 'lucide-react'
 import type { FC } from 'react'
-import { Alert, AlertDescription, AlertTitle } from '@sharpening/shadcn/components/alert'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Alert, AlertDescription, AlertTitle } from '@sharpening/core/components/alert'
+import { Button } from '@sharpening/core/components/button'
 import type { PostDetail } from '@entities/post.type'
 
 type PostStatusAlertProps = {

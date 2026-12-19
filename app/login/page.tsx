@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { GoToTopRail } from '@sharpening/shadcn/components/go-to-top'
+import { GoToTopRail } from '@sharpening/core/components/go-to-top'
 import { getHomeStats } from '@entities/home'
 import { getPostList } from '@entities/post'
 import { resolveNextPath } from '@features/login/resolve-next-path'

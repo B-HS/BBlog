@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { GoToTopRail } from '@sharpening/shadcn/components/go-to-top'
+import { GoToTopRail } from '@sharpening/core/components/go-to-top'
 
 const SiteLayout = ({ children }: { children: ReactNode }) => (
     <>

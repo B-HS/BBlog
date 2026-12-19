@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { PAGE_BAR_END_CELL_TRACK, type PageBarEndPosition } from '@widgets/page-bar/page-bar-end-cell.constant'
 
 type PageBarEndCellProps = {

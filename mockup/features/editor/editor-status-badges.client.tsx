@@ -2,8 +2,8 @@
 
 import type { FC } from 'react'
 import { useFormState } from 'react-hook-form'
-import { Badge } from '@sharpening/shadcn/components/badge'
-import { Marker } from '@sharpening/shadcn/components/marker'
+import { Badge } from '@sharpening/core/components/badge'
+import { Marker } from '@sharpening/core/components/marker'
 import type { EditorFormValues } from '@features/editor/editor-form.schema'
 import { useEditorSession } from '@features/editor/use-editor-session'
 

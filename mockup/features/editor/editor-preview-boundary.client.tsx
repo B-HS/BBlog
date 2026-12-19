@@ -2,7 +2,7 @@
 
 import { Component, type ReactNode } from 'react'
 import { TriangleAlert } from 'lucide-react'
-import { Alert, AlertDescription } from '@sharpening/shadcn/components/alert'
+import { Alert, AlertDescription } from '@sharpening/core/components/alert'
 
 type EditorPreviewBoundaryProps = { resetKey: string; children: ReactNode }
 type EditorPreviewBoundaryState = { hasError: boolean; renderedKey: string }

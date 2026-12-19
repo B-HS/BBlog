@@ -2,9 +2,9 @@
 
 import { ChevronDown } from 'lucide-react'
 import type { FC } from 'react'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/shadcn/components/collapsible'
-import { Typography } from '@sharpening/shadcn/components/typography'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
+import { Typography } from '@sharpening/core/components/typography'
+import { cn } from '@sharpening/core/lib/cn'
 import type { TocItem } from '@entities/toc.type'
 import { CountText } from '@features/state/count-text'
 

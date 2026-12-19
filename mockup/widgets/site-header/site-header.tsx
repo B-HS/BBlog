@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { getAdminPostCounts } from '@entities/home.mock'
 import { BRAND_LABEL } from '@entities/owner.constant'
 import { getSession } from '@entities/session.mock'

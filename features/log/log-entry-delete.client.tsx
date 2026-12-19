@@ -12,9 +12,9 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@sharpening/shadcn/components/alert-dialog'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+} from '@sharpening/core/components/alert-dialog'
+import { Button } from '@sharpening/core/components/button'
+import { Spinner } from '@sharpening/core/components/spinner'
 import { deleteMessageAction } from '@entities/message.action'
 import { LogFeedContext } from '@features/log/log-feed-context.client'
 import { LOG_DELETE_ERROR_FALLBACK, LOG_DELETE_ERROR_MESSAGE, LOG_TOAST } from '@features/log/log-feed.constant'

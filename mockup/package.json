@@ -25,9 +25,9 @@
     "dependencies": {
         "@fontsource/jetbrains-mono": "^5.3.1",
         "@hookform/resolvers": "^7.0.20",
-        "@sharpening/css": "../vendor/sharpening/sharpening-css-0.1.0.tgz",
-        "@sharpening/scrollbar-toc": "../vendor/sharpening/sharpening-scrollbar-toc-0.1.0.tgz",
-        "@sharpening/shadcn": "../vendor/sharpening/sharpening-shadcn-0.1.0.tgz",
+        "@sharpening/core": "0.3.0",
+        "@sharpening/css": "0.3.0",
+        "@sharpening/scrollbar-toc": "0.3.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "hast-util-sanitize": "^5.0.2",

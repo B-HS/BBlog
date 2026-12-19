@@ -2,8 +2,8 @@
 
 import { CalendarClock, Send } from 'lucide-react'
 import type { FC } from 'react'
-import { Label } from '@sharpening/shadcn/components/label'
-import { ToggleGroup, ToggleGroupItem } from '@sharpening/shadcn/components/toggle-group'
+import { Label } from '@sharpening/core/components/label'
+import { ToggleGroup, ToggleGroupItem } from '@sharpening/core/components/toggle-group'
 import { createDefaultSchedule } from '@features/editor/create-default-schedule'
 import { EditorPublishStatus } from '@features/editor/editor-publish-status.client'
 import { EditorScheduleFields } from '@features/editor/editor-schedule-fields.client'

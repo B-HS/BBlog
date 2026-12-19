@@ -4,8 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { use, type FC, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import type { z } from 'zod'
-import { Empty } from '@sharpening/shadcn/components/empty'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Empty } from '@sharpening/core/components/empty'
+import { cn } from '@sharpening/core/lib/cn'
 import {
     adminDeleteCommentAction,
     adminHideCommentAction,

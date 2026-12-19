@@ -1,6 +1,6 @@
 import type { Options as RehypeReactOptions } from 'rehype-react'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/shadcn/components/table'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/core/components/table'
+import { cn } from '@sharpening/core/lib/cn'
 import { MarkdownCodeBlock } from '@features/markdown/markdown-code-block'
 import { MarkdownHeading } from '@features/markdown/markdown-heading'
 import { MarkdownImageElement } from '@features/markdown/markdown-image-element'

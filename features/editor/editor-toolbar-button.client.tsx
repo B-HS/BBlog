@@ -1,10 +1,10 @@
 'use client'
 
 import type { FC, ReactNode } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Kbd } from '@sharpening/shadcn/components/kbd'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/shadcn/components/tooltip'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Button } from '@sharpening/core/components/button'
+import { Kbd } from '@sharpening/core/components/kbd'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
+import { cn } from '@sharpening/core/lib/cn'
 import { useIsMacPlatform } from '@features/editor/use-is-mac-platform'
 
 type EditorToolbarButtonProps = {

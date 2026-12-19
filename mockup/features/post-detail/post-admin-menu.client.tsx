@@ -13,8 +13,8 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@sharpening/shadcn/components/alert-dialog'
-import { Button } from '@sharpening/shadcn/components/button'
+} from '@sharpening/core/components/alert-dialog'
+import { Button } from '@sharpening/core/components/button'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -23,8 +23,8 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@sharpening/shadcn/components/dropdown-menu'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+} from '@sharpening/core/components/dropdown-menu'
+import { Spinner } from '@sharpening/core/components/spinner'
 import type { PostFlags } from '@entities/post.type'
 import { POST_ADMIN_MOCK_LATENCY_MS, POST_ADMIN_TOAST, POST_LIST_PATH } from '@features/post-detail/post-detail.constant'
 

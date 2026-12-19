@@ -2,9 +2,9 @@
 
 import type { FC, KeyboardEvent } from 'react'
 import { useFormContext, useFormState, useWatch } from 'react-hook-form'
-import { Field, FieldError, FieldLabel } from '@sharpening/shadcn/components/field'
-import { Input } from '@sharpening/shadcn/components/input'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Field, FieldError, FieldLabel } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
+import { cn } from '@sharpening/core/lib/cn'
 import { EDITOR_ELEMENT_ID, TITLE_MAX_LENGTH } from '@features/editor/editor.constant'
 import type { EditorFormValues } from '@features/editor/editor-form.schema'
 import { useEditorSession } from '@features/editor/use-editor-session'

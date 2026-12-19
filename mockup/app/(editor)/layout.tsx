@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { FC, PropsWithChildren } from 'react'
-import { GoToTopRail } from '@sharpening/shadcn/components/go-to-top'
+import { GoToTopRail } from '@sharpening/core/components/go-to-top'
 import { getSession } from '@entities/session.mock'
 
 const EditorLayout: FC<PropsWithChildren> = async ({ children }) => {

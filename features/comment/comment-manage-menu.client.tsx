@@ -2,7 +2,7 @@
 
 import { Ellipsis, Lock, Trash2 } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Button } from '@sharpening/core/components/button'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -10,7 +10,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@sharpening/shadcn/components/dropdown-menu'
+} from '@sharpening/core/components/dropdown-menu'
 
 type CommentManageMenuProps = {
     authorName: string

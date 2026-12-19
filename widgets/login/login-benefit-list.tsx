@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Item } from '@sharpening/shadcn/components/item'
+import { Item } from '@sharpening/core/components/item'
 import { LOGIN_BENEFITS } from '@widgets/login/login-benefits.constant'
 import { SectionBar } from '@widgets/section-bar/section-bar'
 

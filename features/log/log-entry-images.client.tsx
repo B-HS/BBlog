@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FC } from 'react'
-import { ImageLightbox } from '@sharpening/shadcn/components/image-lightbox'
+import { ImageLightbox } from '@sharpening/core/components/image-lightbox'
 import type { LogEntryImage } from '@features/log/log-entry.type'
 
 type LogEntryImagesProps = {

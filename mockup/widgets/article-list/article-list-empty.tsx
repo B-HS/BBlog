@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { FileText, PenLine, RotateCcw, SearchX } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Empty } from '@sharpening/shadcn/components/empty'
+import { Button } from '@sharpening/core/components/button'
+import { Empty } from '@sharpening/core/components/empty'
 import type { ArticleListStatus } from '@features/article-list/article-list.constant'
 
 const NO_POSTS_TITLE = {

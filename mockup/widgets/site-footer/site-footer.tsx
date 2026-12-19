@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { BLOG_OWNER, TOOL_LINKS } from '@entities/owner.constant'
 import { MOCK_TODAY } from '@lib/constants'
 import { formatLinkHost } from '@lib/format/link-host'

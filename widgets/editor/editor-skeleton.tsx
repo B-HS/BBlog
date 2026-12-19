@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { Skeleton } from '@sharpening/shadcn/components/skeleton'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { cn } from '@sharpening/core/lib/cn'
 import { EDITOR_LAYOUT_CLASS, EDITOR_TAB_CLASS, EDITOR_TOOLBAR_CELL_CLASS } from '@features/editor/editor-layout-class.constant'
 import { PageBar } from '@widgets/page-bar/page-bar'
 

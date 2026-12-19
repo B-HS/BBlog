@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { House, TriangleAlert } from 'lucide-react'
 import type { FC, ReactNode } from 'react'
-import { Alert, AlertDescription } from '@sharpening/shadcn/components/alert'
-import { Button } from '@sharpening/shadcn/components/button'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Alert, AlertDescription } from '@sharpening/core/components/alert'
+import { Button } from '@sharpening/core/components/button'
+import { cn } from '@sharpening/core/lib/cn'
 import { RetryButton } from '@features/state/retry-button.client'
 
 const DEFAULT_TITLE = '페이지를 불러오지 못했습니다'

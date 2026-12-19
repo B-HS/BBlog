@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { CalendarClock, Eye, FileCheck2, Save, Send } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Button } from '@sharpening/core/components/button'
 import { EDITOR_PATH } from '@features/editor/editor.constant'
 import { EditorSaveButton } from '@features/editor/editor-save-button.client'
 import { EditorStatusBadges } from '@features/editor/editor-status-badges.client'

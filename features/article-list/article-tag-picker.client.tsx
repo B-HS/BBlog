@@ -2,11 +2,11 @@
 
 import { useState, type FC } from 'react'
 import { Check, ChevronsUpDown, Search } from 'lucide-react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Input } from '@sharpening/shadcn/components/input'
-import { InputGroup, InputGroupAddon } from '@sharpening/shadcn/components/input-group'
-import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/shadcn/components/popover'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { InputGroup, InputGroupAddon } from '@sharpening/core/components/input-group'
+import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
+import { cn } from '@sharpening/core/lib/cn'
 import { ARTICLE_TAG_FILTER_MAX } from '@features/article-list/article-list.constant'
 import type { ArticleFilterOption } from '@features/article-list/article-list-query.type'
 

@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/shadcn/components/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
 import type { LogEntry } from '@features/log/log-entry.type'
 import { LogEntryDelete } from '@features/log/log-entry-delete.client'
 import { LogEntryImages } from '@features/log/log-entry-images.client'

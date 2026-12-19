@@ -2,7 +2,7 @@
 
 import { FileClock, FileX, PenLine } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Button } from '@sharpening/core/components/button'
 import { EditorDiscardDraftDialog } from '@features/editor/editor-discard-draft-dialog.client'
 import { EditorNotice } from '@features/editor/editor-notice'
 import { useEditorSession } from '@features/editor/use-editor-session'

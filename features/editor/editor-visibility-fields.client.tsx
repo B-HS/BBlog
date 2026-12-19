@@ -2,8 +2,8 @@
 
 import type { FC } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
-import { Label } from '@sharpening/shadcn/components/label'
-import { Switch } from '@sharpening/shadcn/components/switch'
+import { Label } from '@sharpening/core/components/label'
+import { Switch } from '@sharpening/core/components/switch'
 import type { EditorFormValues } from '@features/editor/editor-form.schema'
 
 const FLAG_FIELDS = [

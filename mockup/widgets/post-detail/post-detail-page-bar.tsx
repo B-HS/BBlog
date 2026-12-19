@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { PenLine } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Button } from '@sharpening/core/components/button'
 import type { PostDetail } from '@entities/post.type'
 import { PostAdminMenu } from '@features/post-detail/post-admin-menu.client'
 import { PageBar } from '@widgets/page-bar/page-bar'

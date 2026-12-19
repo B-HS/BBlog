@@ -2,7 +2,7 @@
 
 import { ArchiveRestore, Copy, HardDriveDownload, X } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Button } from '@sharpening/core/components/button'
 import { formatDateTime, formatKstIso } from '@lib/format/date'
 import { EditorNotice } from '@features/editor/editor-notice'
 import { useEditorSession } from '@features/editor/use-editor-session'

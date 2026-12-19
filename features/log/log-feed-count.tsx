@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { LOG_FEED_CELL_TEXT_CLASS_NAME } from '@features/log/log-feed-bar.constant'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'
 

@@ -2,8 +2,8 @@
 
 import { ChevronDown } from 'lucide-react'
 import type { FC, ReactNode } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/shadcn/components/collapsible'
+import { Button } from '@sharpening/core/components/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
 
 type LogInfoCollapsibleProps = {
     label: string

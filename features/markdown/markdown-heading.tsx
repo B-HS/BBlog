@@ -1,6 +1,6 @@
 import type { ComponentProps, FC } from 'react'
 import type { Element } from 'hast'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 
 type MarkdownHeadingProps = ComponentProps<'h2'> & {
     as: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'

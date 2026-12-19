@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/shadcn/components/avatar'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
+import { cn } from '@sharpening/core/lib/cn'
 import { LOG_AVATAR_SRC } from '@entities/owner.constant'
 
 type LogProfileIdentityProps = {

@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { LogInfoList } from '@sharpening/shadcn/components/log-info-list'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { LogInfoList } from '@sharpening/core/components/log-info-list'
+import { cn } from '@sharpening/core/lib/cn'
 import type { LogProfileInfoItem } from '@widgets/log/log-profile-info-items'
 
 type LogProfileInfoProps = { items: readonly LogProfileInfoItem[]; className?: string }

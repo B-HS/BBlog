@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import type { PostDetailResponse } from '@entities/post.schema'
 import { HyphenSafeTitle } from '@features/post-detail/hyphen-safe-title'
 import { formatDate, formatKstIso } from '@lib/format/date'

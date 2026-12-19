@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FC } from 'react'
 import { ImageOff } from 'lucide-react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { BODY_IMAGE_DEFAULT_HEIGHT } from '@lib/image/image-sizes.constant'
 
 type MarkdownImageProps = {

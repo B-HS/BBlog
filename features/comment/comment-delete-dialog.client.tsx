@@ -10,8 +10,8 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@sharpening/shadcn/components/alert-dialog'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+} from '@sharpening/core/components/alert-dialog'
+import { Spinner } from '@sharpening/core/components/spinner'
 
 type CommentDeleteDialogProps = {
     isOpen: boolean

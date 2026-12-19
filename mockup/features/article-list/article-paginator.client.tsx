@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import type { FC } from 'react'
-import { Paginator } from '@sharpening/shadcn/components/paginator'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Paginator } from '@sharpening/core/components/paginator'
+import { cn } from '@sharpening/core/lib/cn'
 import type { ArticleListQuery } from '@features/article-list/article-list-query.type'
 import { buildArticleListHref } from '@features/article-list/build-article-list-href'
 

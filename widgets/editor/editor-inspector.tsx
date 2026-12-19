@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { VirtualScroll } from '@sharpening/shadcn/components/virtual-scroll'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
+import { cn } from '@sharpening/core/lib/cn'
 import { EditorCategoryField } from '@features/editor/editor-category-field.client'
 import { EditorImageGrid } from '@features/editor/editor-image-grid.client'
 import { EditorImageUploadButton } from '@features/editor/editor-image-upload-button.client'

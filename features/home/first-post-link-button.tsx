@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { PenLine } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Button } from '@sharpening/core/components/button'
 
 const WRITE_PATH = '/write'
 

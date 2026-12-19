@@ -1,5 +1,5 @@
 import type { FC, PropsWithChildren } from 'react'
-import { GoToTopRail } from '@sharpening/shadcn/components/go-to-top'
+import { GoToTopRail } from '@sharpening/core/components/go-to-top'
 import { requireEditorAdmin } from '@widgets/editor/require-editor-admin'
 
 const EditorLayout: FC<PropsWithChildren> = async ({ children }) => {

@@ -1,6 +1,6 @@
 import { ImageIcon } from 'lucide-react'
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import type { MessageRecord } from '@entities/message.schema'
 import { formatDateTime, formatKstIso } from '@lib/format/date'
 import { HOME_LOG_REVEAL_STEPS, HOME_SECTION_CLASS } from '@widgets/home/home-layout.constant'

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { FC, ReactNode } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 
 type LinkRowProps = {
     href: string

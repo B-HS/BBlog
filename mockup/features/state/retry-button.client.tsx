@@ -3,8 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { RotateCw } from 'lucide-react'
 import { useTransition, type FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+import { Button } from '@sharpening/core/components/button'
+import { Spinner } from '@sharpening/core/components/spinner'
 import { MOCK_QUERY_KEY } from '@lib/mock/variant.constant'
 
 type RetryButtonProps = {

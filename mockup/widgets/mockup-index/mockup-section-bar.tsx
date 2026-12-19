@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from 'react'
-import { Typography } from '@sharpening/shadcn/components/typography'
+import { Typography } from '@sharpening/core/components/typography'
 
 type MockupSectionBarProps = { eyebrow: string; title: string; count?: number; end?: ReactNode }
 

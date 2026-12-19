@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import type { ArticleListQuery } from '@features/article-list/article-list-query.type'
 import { ArticlePaginator } from '@features/article-list/article-paginator.client'
 import { CountText } from '@features/state/count-text'

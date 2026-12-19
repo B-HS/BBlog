@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { ScrollbarToc } from '@sharpening/shadcn/components/scrollbar-toc'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { ScrollbarToc } from '@sharpening/core/components/scrollbar-toc'
+import { cn } from '@sharpening/core/lib/cn'
 import type { PostDetailResponse } from '@entities/post.type'
 import { CommentCountProvider } from '@features/comment/comment-count-provider.client'
 import { CommentCountValue } from '@features/comment/comment-count-value.client'

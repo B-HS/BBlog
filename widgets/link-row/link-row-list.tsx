@@ -1,5 +1,5 @@
 import type { ComponentProps, FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { LineClipFrame } from '@lib/layout/line-clip-frame'
 
 type LinkRowListProps = ComponentProps<'ul'>

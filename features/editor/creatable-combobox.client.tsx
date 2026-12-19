@@ -2,10 +2,10 @@
 
 import { useId, useState, type ChangeEvent, type FC, type KeyboardEvent, type Ref } from 'react'
 import { Check, ChevronsUpDown, Plus } from 'lucide-react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Input } from '@sharpening/shadcn/components/input'
-import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/shadcn/components/popover'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
+import { cn } from '@sharpening/core/lib/cn'
 
 type CreatableComboboxOption = { value: number; label: string; count: number }
 

@@ -2,10 +2,10 @@
 
 import { ThemeProvider } from 'next-themes'
 import type { FC, PropsWithChildren } from 'react'
-import { GoToTop } from '@sharpening/shadcn/components/go-to-top'
-import { Toaster } from '@sharpening/shadcn/components/toast'
-import { TooltipProvider } from '@sharpening/shadcn/components/tooltip'
-import { VirtualScroll } from '@sharpening/shadcn/components/virtual-scroll'
+import { GoToTop } from '@sharpening/core/components/go-to-top'
+import { Toaster } from '@sharpening/core/components/toast'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
+import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 
 const TOOLTIP_DELAY_MS = 200
 const TOASTER_OFFSET = { top: 'calc(var(--sp-dim-header-height) + 0.5rem)' }

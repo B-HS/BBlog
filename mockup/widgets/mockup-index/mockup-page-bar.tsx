@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Blocks, Type } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Button } from '@sharpening/core/components/button'
 import { formatDate } from '@lib/format/date'
 import { MOCK_TODAY } from '@lib/constants'
 import { PageBar } from '@widgets/page-bar/page-bar'

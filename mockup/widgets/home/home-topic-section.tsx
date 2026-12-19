@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import type { CategoryItem } from '@entities/category.type'
 import { CountText } from '@features/state/count-text'
 import { HOME_SECTION_CLASS } from '@widgets/home/home-layout.constant'

@@ -1,7 +1,7 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
-import { Badge } from '@sharpening/shadcn/components/badge'
-import { Typography } from '@sharpening/shadcn/components/typography'
+import { cn } from '@sharpening/core/lib/cn'
+import { Badge } from '@sharpening/core/components/badge'
+import { Typography } from '@sharpening/core/components/typography'
 import { MOCK_STATES, MOCK_VIEWERS } from '@lib/mock/variant.constant'
 import { MockupSectionBar } from '@widgets/mockup-index/mockup-section-bar'
 

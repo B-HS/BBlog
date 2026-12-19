@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Badge } from '@sharpening/shadcn/components/badge'
+import { Badge } from '@sharpening/core/components/badge'
 import type { MockViewer } from '@lib/mock/variant.constant'
 
 const VARIANT_BY_VIEWER = {

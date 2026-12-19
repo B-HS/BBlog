@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { House, Newspaper, SearchX } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Typography } from '@sharpening/shadcn/components/typography'
+import { Button } from '@sharpening/core/components/button'
+import { Typography } from '@sharpening/core/components/typography'
 
 const TITLE_ID = 'not-found-title'
 

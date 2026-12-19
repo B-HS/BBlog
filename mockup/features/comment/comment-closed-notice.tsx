@@ -1,6 +1,6 @@
 import { MessageSquareOff } from 'lucide-react'
 import type { FC } from 'react'
-import { Alert, AlertDescription, AlertTitle } from '@sharpening/shadcn/components/alert'
+import { Alert, AlertDescription, AlertTitle } from '@sharpening/core/components/alert'
 
 export const CommentClosedNotice: FC = () => (
     <div data-slot='comment-closed' className='p-4'>

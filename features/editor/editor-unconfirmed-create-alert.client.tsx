@@ -2,8 +2,8 @@
 
 import { ExternalLink, FileQuestion, RotateCw } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+import { Button } from '@sharpening/core/components/button'
+import { Spinner } from '@sharpening/core/components/spinner'
 import { EDITOR_PATH } from '@features/editor/editor.constant'
 import { EditorNotice } from '@features/editor/editor-notice'
 import { useEditorSession } from '@features/editor/use-editor-session'

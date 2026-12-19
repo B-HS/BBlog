@@ -1,7 +1,7 @@
 'use client'
 
 import { use, type FC } from 'react'
-import { Skeleton } from '@sharpening/shadcn/components/skeleton'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { CommentCountContext } from '@features/comment/comment-count-context.client'
 import { CountText } from '@features/state/count-text'
 

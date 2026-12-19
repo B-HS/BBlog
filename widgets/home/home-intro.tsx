@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Typography } from '@sharpening/shadcn/components/typography'
+import { Typography } from '@sharpening/core/components/typography'
 import { BLOG_DESCRIPTION, BLOG_NAME } from '@entities/owner.constant'
 
 type HomeIntroProps = { tagline: string }

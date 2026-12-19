@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react'
-import { Typography } from '@sharpening/shadcn/components/typography'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Typography } from '@sharpening/core/components/typography'
+import { cn } from '@sharpening/core/lib/cn'
 import { CountText } from '@features/state/count-text'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'
 

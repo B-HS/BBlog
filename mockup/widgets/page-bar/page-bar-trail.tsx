@@ -8,7 +8,7 @@ import {
     BreadcrumbList,
     BreadcrumbPage,
     BreadcrumbSeparator,
-} from '@sharpening/shadcn/components/breadcrumb'
+} from '@sharpening/core/components/breadcrumb'
 
 type PageBarTrailItem = { label: string; href?: string }
 

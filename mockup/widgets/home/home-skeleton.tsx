@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { Skeleton } from '@sharpening/shadcn/components/skeleton'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { cn } from '@sharpening/core/lib/cn'
 import { SiteMain } from '@lib/layout/site-main'
 import { getHomeLatestRevealClass } from '@widgets/home/get-home-latest-reveal-class'
 import { HomeLayout } from '@widgets/home/home-layout'

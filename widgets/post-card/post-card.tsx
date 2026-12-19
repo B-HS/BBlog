@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import type { FC } from 'react'
-import { Badge } from '@sharpening/shadcn/components/badge'
-import { Marker } from '@sharpening/shadcn/components/marker'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Badge } from '@sharpening/core/components/badge'
+import { Marker } from '@sharpening/core/components/marker'
+import { cn } from '@sharpening/core/lib/cn'
 import type { PostListItem } from '@entities/post.schema'
 import { formatDate, formatKstIso } from '@lib/format/date'
 

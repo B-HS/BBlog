@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import { formatLinkHost } from '@lib/format/link-host'
 import type { LogProfileInfoItem } from '@widgets/log/log-profile-info-items'
 

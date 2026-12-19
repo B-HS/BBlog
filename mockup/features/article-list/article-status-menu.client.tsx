@@ -2,7 +2,7 @@
 
 import type { FC } from 'react'
 import { ListFilter } from 'lucide-react'
-import { Button } from '@sharpening/shadcn/components/button'
+import { Button } from '@sharpening/core/components/button'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -10,8 +10,8 @@ import {
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
-} from '@sharpening/shadcn/components/dropdown-menu'
-import { cn } from '@sharpening/shadcn/lib/cn'
+} from '@sharpening/core/components/dropdown-menu'
+import { cn } from '@sharpening/core/lib/cn'
 import { ARTICLE_LIST_STATUSES, ARTICLE_STATUS_LABEL } from '@features/article-list/article-list.constant'
 import type { ArticleListQuery } from '@features/article-list/article-list-query.type'
 import { useArticleListNavigation } from '@features/article-list/use-article-list-navigation'

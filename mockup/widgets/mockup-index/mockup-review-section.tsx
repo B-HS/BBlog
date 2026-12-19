@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/shadcn/components/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/core/components/table'
 import { MOCKUP_REVIEW_DOC_PATHS, MOCKUP_REVIEW_ITEMS } from '@widgets/mockup-index/mockup-review.constant'
 import { MockupSectionBar } from '@widgets/mockup-index/mockup-section-bar'
 

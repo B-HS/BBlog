@@ -10,8 +10,8 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@sharpening/shadcn/components/dropdown-menu'
-import { MediaImage } from '@sharpening/shadcn/components/media-image'
+} from '@sharpening/core/components/dropdown-menu'
+import { MediaImage } from '@sharpening/core/components/media-image'
 import type { ImageAsset } from '@entities/image.type'
 import { EDITOR_TOAST } from '@features/editor/editor.constant'
 import { useEditorSession } from '@features/editor/use-editor-session'

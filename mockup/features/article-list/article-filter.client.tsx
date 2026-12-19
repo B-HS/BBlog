@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, type FC } from 'react'
-import { Toggle } from '@sharpening/shadcn/components/toggle'
-import { VirtualScroll } from '@sharpening/shadcn/components/virtual-scroll'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Toggle } from '@sharpening/core/components/toggle'
+import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
+import { cn } from '@sharpening/core/lib/cn'
 import type { ArticleFilterOption, ArticleListQuery } from '@features/article-list/article-list-query.type'
 import { ArticleSearchForm } from '@features/article-list/article-search-form.client'
 import { ArticleTagPicker } from '@features/article-list/article-tag-picker.client'

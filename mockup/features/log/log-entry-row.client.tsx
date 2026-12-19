@@ -2,9 +2,9 @@
 
 import { Trash2 } from 'lucide-react'
 import type { FC } from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/shadcn/components/avatar'
-import { Button } from '@sharpening/shadcn/components/button'
-import { MediaImage } from '@sharpening/shadcn/components/media-image'
+import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
+import { Button } from '@sharpening/core/components/button'
+import { MediaImage } from '@sharpening/core/components/media-image'
 import type { LogEntry } from '@features/log/log-entry.type'
 
 type LogEntryRowProps = {

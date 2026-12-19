@@ -159,6 +159,17 @@
 - [x] e. 검증 — `next typegen` 뒤 `tsc --noEmit` 0, 바꾼 파일 prettier 통과, Next 의 `resolveRobots` 로 robots.txt 출력 확인. `next build` 는 컴파일 · 타입 검사까지 통과하고 정적 생성에서 이 환경이 `api.gumyo.net` 에 닿지 못해 멈춤(코드 문제 아님, Vercel 미리 보기 빌드로 확인)
 - [ ] f. 운영 반영(사용자 병합 뒤 Vercel 배포)
 
+## 작업 10 — Sharpening 을 npm 패키지로 전환 (2026-12-19)
+
+> 지시: Sharpening 이 npm 에 게시됐으므로 `vendor/` tarball 대신 npm 에서 설치한다. 컴포넌트 패키지의 이름은 `@sharpening/shadcn` 에서 `@sharpening/core` 로 바뀌었다.
+
+- [x] a. `style/sharpening` 을 `origin/vercel`(10커밋 앞)까지 fast-forward 한 뒤 진행
+- [x] b. 의존성: 루트 앱과 `mockup/` 의 tarball 3개(`vendor/sharpening/`) 의존을 지우고 `@sharpening/core` · `@sharpening/css` · `@sharpening/scrollbar-toc` `0.3.0` 을 npm 에서 설치. 루트 `bun.lock` 은 `lockfileVersion` 1 그대로(`mockup/bun.lock` 은 2 그대로). tarball 파일 삭제
+- [x] c. import 경로 `@sharpening/shadcn/*` → `@sharpening/core/*`(코드 258개 파일, 두 `globals.css` 의 테마 import 포함). 쓰던 tarball 과 `0.3.0` 의 패키지 소스는 같다
+- [x] d. 검증: 루트 `bunx tsc --noEmit` 오류 0 · `bun run build` 통과, `mockup` `bun run typecheck` 오류 0 · `bun run build` 통과
+- `docs/memory/redesign-v2/03-sharpening-brief.md` 6절의 tarball 설치 절차는 그때의 기록으로 남긴다. 지금 설치는 `bun add @sharpening/core @sharpening/css @sharpening/scrollbar-toc` 이다
+- 운영 배포 브랜치 `vercel` 에는 아직 반영하지 않았다(이 브랜치는 `vercel` 보다 1커밋 앞)
+
 ## 진행 로그
 
 - 2026-07-10: 정찰 완료(기준선 tsc PASS · 테스트 없음), 합의 문서 기록, 체크리스트 작성.

@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import type { HomeStats } from '@entities/home.type'
 import type { PostListItem } from '@entities/post.type'
 import type { SessionUser } from '@entities/session.type'

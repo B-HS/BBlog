@@ -5,10 +5,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Search } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Input } from '@sharpening/shadcn/components/input'
-import { InputGroup, InputGroupAddon } from '@sharpening/shadcn/components/input-group'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { InputGroup, InputGroupAddon } from '@sharpening/core/components/input-group'
+import { cn } from '@sharpening/core/lib/cn'
 import {
     ARTICLE_KEYWORD_MAX_LENGTH,
     ARTICLE_LIST_PARAM,

@@ -11,8 +11,8 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@sharpening/shadcn/components/alert-dialog'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
+} from '@sharpening/core/components/alert-dialog'
+import { Spinner } from '@sharpening/core/components/spinner'
 
 type EditorConfirmDialogProps = {
     trigger: ReactNode

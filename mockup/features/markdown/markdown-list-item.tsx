@@ -1,6 +1,6 @@
 import type { ComponentProps, FC } from 'react'
 import type { Element, ElementContent } from 'hast'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 
 type MarkdownListItemProps = ComponentProps<'li'> & { node?: Element }
 

@@ -12,9 +12,9 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@sharpening/shadcn/components/alert-dialog'
-import { Empty } from '@sharpening/shadcn/components/empty'
-import { ImageLightbox, type LightboxImageItem } from '@sharpening/shadcn/components/image-lightbox'
+} from '@sharpening/core/components/alert-dialog'
+import { Empty } from '@sharpening/core/components/empty'
+import { ImageLightbox, type LightboxImageItem } from '@sharpening/core/components/image-lightbox'
 import type { MockState } from '@lib/mock/variant.constant'
 import { LogComposer } from '@features/log/log-composer.client'
 import type { LogEntry } from '@features/log/log-entry.type'

@@ -1,7 +1,7 @@
 import type { ComponentProps, FC } from 'react'
 import type { Element } from 'hast'
 import { toString } from 'hast-util-to-string'
-import { CodeBlock } from '@sharpening/shadcn/components/code-block'
+import { CodeBlock } from '@sharpening/core/components/code-block'
 
 type MarkdownCodeBlockProps = ComponentProps<'pre'> & { node?: Element }
 

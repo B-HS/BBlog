@@ -1,9 +1,9 @@
 'use client'
 
 import type { FC, ReactNode } from 'react'
-import { Button } from '@sharpening/shadcn/components/button'
-import { Spinner } from '@sharpening/shadcn/components/spinner'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { Button } from '@sharpening/core/components/button'
+import { Spinner } from '@sharpening/core/components/spinner'
+import { cn } from '@sharpening/core/lib/cn'
 
 type EditorSaveButtonProps = {
     intent: 'publish' | 'update' | 'draft'

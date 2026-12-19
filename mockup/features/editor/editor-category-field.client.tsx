@@ -2,7 +2,7 @@
 
 import type { FC } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
-import { Field, FieldError, FieldLabel } from '@sharpening/shadcn/components/field'
+import { Field, FieldError, FieldLabel } from '@sharpening/core/components/field'
 import { CreatableCombobox } from '@features/editor/creatable-combobox.client'
 import { EDITOR_ELEMENT_ID } from '@features/editor/editor.constant'
 import type { EditorFormValues } from '@features/editor/editor-form.schema'

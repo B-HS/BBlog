@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { cn } from '@sharpening/shadcn/lib/cn'
+import { cn } from '@sharpening/core/lib/cn'
 import type { SiteSettings } from '@entities/site-settings'
 import { LogInfoCollapsible } from '@features/log/log-info-collapsible.client'
 import { SITE_TRACK } from '@lib/layout/site-track.constant'
