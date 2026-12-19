@@ -168,7 +168,7 @@
 - [x] c. import 경로 `@sharpening/shadcn/*` → `@sharpening/core/*`(코드 258개 파일, 두 `globals.css` 의 테마 import 포함). 쓰던 tarball 과 `0.3.0` 의 패키지 소스는 같다
 - [x] d. 검증: 루트 `bunx tsc --noEmit` 오류 0 · `bun run build` 통과, `mockup` `bun run typecheck` 오류 0 · `bun run build` 통과
 - `docs/memory/redesign-v2/03-sharpening-brief.md` 6절의 tarball 설치 절차는 그때의 기록으로 남긴다. 지금 설치는 `bun add @sharpening/core @sharpening/css @sharpening/scrollbar-toc` 이다
-- 운영 배포 브랜치 `vercel` 에는 아직 반영하지 않았다(이 브랜치는 `vercel` 보다 1커밋 앞)
+- [x] e. 운영 반영: `vercel` 을 `54fd275` 로 fast-forward push, Vercel 운영 배포 success(2026-12-19)
 
 ## 진행 로그
 
